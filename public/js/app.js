@@ -349,7 +349,7 @@ async function iniciarApp(datos) {
 
   window.SELAH = {
     estado, api, ir, voz, enviarMensaje, alternarVoz,
-    navegar, abrirTerminal, cargarAvisos,
+    navegar, abrirTerminal, cargarAvisos, cerrarSesion,
     configurarSonido, probarSonido
   };
 

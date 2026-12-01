@@ -1,5 +1,20 @@
 # Pendientes y punto de continuación
 
+## Punto exacto de continuación (Fase 12.3, interrumpida por límite de uso)
+
+Hecho y con commit: G2 (a623498), bloqueo del chat (cf466e9), historial (15fe89e), C1 tarjetas de plan (a12e55d),
+D modales + logout unificado (este commit). **La Fase 12.3 no está completa.**
+
+Siguiente, en orden:
+1. D: verificar el modal en tema claro: el valor real es `data-tema="amanecer"`; en la prueba se usó "claro", así que no se verificó.
+   Con 360 px el modal cabe (18–332 px). Falta añadir pruebas automatizadas de los modales.
+2. C3 logout por la interfaz: sesión invalidada, EventSource cerrado, volver atrás sin datos. Los 3 botones ya usan `cerrarSesion`.
+3. C2 invitado por la interfaz (Invitado Sintetico).
+4. E feria.js (document.hidden → return sin reprogramar); después los bloques P2 y PWA; documentación de 12.3 en SEGURIDAD, PRUEBAS y CAMBIOS.
+Notas: cancelar un plan en AWAITING_APPROVAL no emite `plan.cancelled` por SSE (solo borra la aprobación pendiente).
+El borrado inesperado del historial no se reprodujo; ahora cada borrado se audita con `origen`.
+
+
 ## Punto exacto de continuación (tras Fase 12.2)
 
 Los 8 bloques de la Fase 12.2 (A–H) tienen código, pruebas y commit (193/193). **La Fase 12 no está completa.**

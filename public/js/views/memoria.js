@@ -2,7 +2,7 @@
 // js/views/memoria.js · Memory Engine (panel de memoria)
 // Recuerdos autorizados, clasificados y recuperables por relevancia.
 // ==========================================================
-import { $, $$, esc, api, icono, toast, confirmar, cargando, fecha } from "../core.js";
+import { $, $$, esc, api, icono, toast, confirmar, modal, cargando, fecha } from "../core.js";
 
 const ETIQUETA_ESTADO = {
   ACTIVE: "activo", SUPERSEDED: "actualizado", ARCHIVED: "archivado", EXPIRED: "vencido", DELETED: "eliminado"
@@ -128,13 +128,32 @@ function pintar(root, recuerdos, categorias, configuracion) {
   $$("[data-mem-editar]", root).forEach((boton) => boton.addEventListener("click", async () => {
     const id = Number(boton.dataset.memEditar);
     const fila = recuerdos.find((m) => Number(m.id) === id);
-    const texto = window.prompt("Editar recuerdo", fila?.contenido || "");
-    if (!texto || !texto.trim()) return;
-    try {
-      await api(`/api/memory/${id}`, { method: "PATCH", body: { contenido: texto.trim().slice(0, 240) } });
-      await recargar(root, root._q || "");
-      toast("Recuerdo actualizado.", "ok");
-    } catch (error) { toast(error.message, "error"); }
+    modal({
+      titulo: "Editar recuerdo",
+      ancho: "480px",
+      cuerpo: `<label class="campo">Texto del recuerdo (máximo 240 caracteres)
+          <textarea id="memEditarTexto" rows="4" maxlength="240" required aria-describedby="memEditarError">${esc(fila?.contenido || "")}</textarea>
+        </label>
+        <p id="memEditarError" class="error-campo" role="alert" aria-live="assertive"></p>`,
+      acciones: [
+        { texto: "Cancelar" },
+        {
+          texto: "Guardar", clase: "btn--oro",
+          onClick: async (caja) => {
+            const campo = caja.querySelector("#memEditarTexto");
+            const error = caja.querySelector("#memEditarError");
+            const texto = campo.value.trim();
+            error.textContent = texto ? "" : "Escribe el texto del recuerdo.";
+            if (!texto) { campo.focus(); return false; }
+            try {
+              await api(`/api/memory/${id}`, { method: "PATCH", body: { contenido: texto } });
+            } catch (e) { error.textContent = e.message; return false; }
+            toast("Recuerdo actualizado.", "ok");
+            recargar(root, root._q || "").catch(() => {});
+          }
+        }
+      ]
+    });
   }));
 
   $$("[data-mem-archivar]", root).forEach((boton) => boton.addEventListener("click", async () => {

@@ -122,10 +122,7 @@ async function usuarios(root, ctx) {
     });
   });
 
-  $("#adminLogout", root).addEventListener("click", () => {
-    if (!confirm("¿Cerrar sesión ahora?")) return;
-    api("/api/auth/logout", { method: "POST" }).finally(() => location.reload());
-  });
+  $("#adminLogout", root).addEventListener("click", () => window.SELAH.cerrarSesion());
 }
 
 // ==========================================================
@@ -708,9 +705,5 @@ async function sistema(root, ctx) {
   $("#sysPin", root).addEventListener("click", () => ir("seguridad", "contrasenas"));
   $("#sysPrivacidad", root).addEventListener("click", () => ir("seguridad", "privacidad"));
   $("#sysFeria", root).addEventListener("click", () => ir("feria", "crisis"));
-  $("#sysSalir", root).addEventListener("click", async () => {
-    if (!(await confirmar("Cerrar sesión", "Tu información queda guardada. Puedes volver con tu nombre.", "Salir"))) return;
-    await api("/api/auth/logout", { method: "POST" }).catch(() => {});
-    location.reload();
-  });
+  $("#sysSalir", root).addEventListener("click", () => window.SELAH.cerrarSesion());
 }

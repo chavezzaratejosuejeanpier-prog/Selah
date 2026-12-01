@@ -173,15 +173,21 @@ export function toast(mensaje, tipo = "info", ms = 4200) {
 
 // ---------- MODAL ----------
 let cerrarModalActual = null;
+let ocultarModal = null;
+const ENFOCABLES = "button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex=\"-1\"])";
 export function modal({ titulo, cuerpo, acciones = [], ancho = "520px", alCerrar = null }) {
   const capa = $("#modal");
   const caja = $("#modalCaja");
   if (!capa || !caja) return null;
 
+  cerrarModalActual?.();
+  clearTimeout(ocultarModal); // un modal abierto justo al cerrar otro no debe ocultarse con el temporizador del anterior
+  const previo = document.activeElement;
   caja.style.maxWidth = ancho;
+  caja.setAttribute("aria-labelledby", "modalTitulo");
   caja.innerHTML = `
     <header class="modal__cab">
-      <h3>${esc(titulo)}</h3>
+      <h3 id="modalTitulo">${esc(titulo)}</h3>
       <button class="icono-btn" data-cerrar aria-label="Cerrar">${icono("close", 18)}</button>
     </header>
     <div class="modal__cuerpo">${cuerpo}</div>
@@ -197,12 +203,29 @@ export function modal({ titulo, cuerpo, acciones = [], ancho = "520px", alCerrar
     if (e.target === capa) cerrar();
   };
 
+  // Tab y Mayús+Tab no salen del diálogo.
+  const atrapar = (e) => {
+    if (e.key !== "Tab") return;
+    const lista = [...caja.querySelectorAll(ENFOCABLES)];
+    if (!lista.length) return;
+    const [primero, ultimo] = [lista[0], lista.at(-1)];
+    if (e.shiftKey ? document.activeElement === primero || !caja.contains(document.activeElement) : document.activeElement === ultimo) {
+      e.preventDefault();
+      (e.shiftKey ? ultimo : primero).focus();
+    }
+  };
+
+  let cerrado = false;
   const cerrar = () => {
+    if (cerrado) return;
+    cerrado = true;
     capa.classList.remove("visible");
-    setTimeout(() => { capa.hidden = true; }, 180);
+    ocultarModal = setTimeout(() => { capa.hidden = true; }, 180);
     capa.removeEventListener("click", alClicFondo);
-    cerrarModalActual = null;
+    document.removeEventListener("keydown", atrapar);
+    if (cerrarModalActual === cerrar) cerrarModalActual = null;
     alCerrar?.();
+    if (previo?.isConnected && !cerrarModalActual) previo.focus?.();
   };
   cerrarModalActual = cerrar;
 
@@ -215,7 +238,8 @@ export function modal({ titulo, cuerpo, acciones = [], ancho = "520px", alCerrar
       if (resultado !== false) cerrar();
     });
   });
-  $("#modalFoco")?.focus();
+  document.addEventListener("keydown", atrapar);
+  (caja.querySelector(".modal__cuerpo " + ENFOCABLES) || caja.querySelector(".modal__pie .btn") || caja.querySelector("[data-cerrar]"))?.focus();
   return { cerrar, caja };
 }
 export function cerrarModal() {
