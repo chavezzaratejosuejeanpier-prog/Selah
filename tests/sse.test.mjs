@@ -1,0 +1,91 @@
+// Fase 12.2 E: SSE con servidor temporal y cuentas sintéticas.
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import { servidorTemporal, cliente, dormir } from "./sse-prolongada.mjs";
+import { crearBusEventos } from "../lib/intelligence/events.mjs";
+
+let srv, c, admin, usuaria, usuariaOtra;
+const esperarCierre = async (con, ms = 1500) => { for (let t = 0; t < ms && !con.cerrada; t += 50) await dormir(50); return con.cerrada; };
+
+before(async () => {
+  srv = await servidorTemporal();
+  c = cliente(srv.base);
+  admin = await c.entrar("Admin Sintetico", "135790");
+  assert.equal((await c.pedir("POST", "/api/admin/users", { nombre: "Usuaria Sintetica", pin: "246802", role: "usuario" }, admin)).status, 201);
+  usuaria = await c.entrar("Usuaria Sintetica", "246802");
+  usuariaOtra = await c.entrar("Usuaria Sintetica", "246802"); // segunda sesión de la misma cuenta
+});
+after(() => srv?.cerrar());
+
+test("SSE: autenticación, aislamiento por usuario y reanudación sin duplicados", async () => {
+  const anonima = await c.abrirSSE("");
+  assert.equal(anonima.status, 401);
+
+  const deAdmin = await c.abrirSSE(admin);
+  const deUsuaria = await c.abrirSSE(usuaria);
+  assert.equal(deAdmin.status, 200);
+  const r = await c.pedir("POST", "/api/intelligence/run", { mensaje: "crea una tarea para Revisar el informe" }, admin);
+  const planId = (await r.json()).plan.id;
+  await dormir(300);
+  assert.ok(deAdmin.eventos.some((e) => e.datos.planId === planId), "el dueño recibe los eventos de su plan");
+  assert.equal(deUsuaria.eventos.length, 0, "otra cuenta no recibe nada");
+
+  const primero = deAdmin.eventos[0].id;
+  const reanudada = await c.abrirSSE(admin, primero);
+  await dormir(200);
+  assert.deepEqual(reanudada.eventos.map((e) => e.id), deAdmin.eventos.slice(1).map((e) => e.id), "solo lo posterior al último recibido");
+  const desconocida = await c.abrirSSE(admin, "id-que-no-existe");
+  await dormir(200);
+  assert.equal(desconocida.eventos.length, 0, "tras reiniciar no se reenvía historial viejo");
+  for (const x of [deAdmin, deUsuaria, reanudada, desconocida]) x.cerrar();
+  await dormir(300);
+  assert.deepEqual((await srv.salud()).sse, { conexiones: 0, suscripciones: 0 }, "cerrar libera conexión y suscripción");
+});
+
+test("SSE: límite de conexiones por cuenta con Retry-After", async () => {
+  const abiertas = [];
+  for (let i = 0; i < 4; i++) abiertas.push(await c.abrirSSE(admin));
+  assert.ok(abiertas.every((x) => x.status === 200));
+  const quinta = await c.abrirSSE(admin);
+  assert.equal(quinta.status, 429);
+  assert.equal(quinta.headers["retry-after"], "30");
+  const otraCuenta = await c.abrirSSE(usuaria);
+  assert.equal(otraCuenta.status, 200, "el límite es por cuenta");
+  for (const x of [...abiertas, otraCuenta]) x.cerrar();
+  await dormir(300);
+  assert.equal((await srv.salud()).sse.conexiones, 0);
+});
+
+test("SSE: cambiar el PIN propio corta las otras sesiones y sus eventos; restablecerlo corta todas", async () => {
+  const actual = await c.abrirSSE(usuaria);
+  const otra = await c.abrirSSE(usuariaOtra);
+  const r = await c.pedir("POST", "/api/me/pin", { actual: "246802", pin: "975310" }, usuaria);
+  assert.equal(r.status, 200);
+  assert.ok(await esperarCierre(otra), "la otra sesión pierde su conexión SSE al momento");
+  assert.equal(actual.cerrada, false, "la sesión que cambió el PIN sigue");
+  assert.equal((await c.pedir("GET", "/api/me", null, usuariaOtra)).status, 401, "y la otra sesión ya no vale");
+
+  assert.equal((await c.pedir("PUT", "/api/admin/users/2/pin", { pin: "864200" }, admin)).status, 200);
+  assert.ok(await esperarCierre(actual), "el restablecimiento por el admin corta la conexión restante");
+});
+
+test("SSE: el logout corta la conexión de esa sesión", async () => {
+  const otraAdmin = await c.entrar("Admin Sintetico", "135790");
+  const con = await c.abrirSSE(otraAdmin);
+  const ajena = await c.abrirSSE(admin);
+  assert.equal((await c.pedir("POST", "/api/auth/logout", null, otraAdmin)).status, 200);
+  assert.ok(await esperarCierre(con));
+  assert.equal(ajena.cerrada, false, "otras sesiones de la misma cuenta siguen");
+  ajena.cerrar();
+});
+
+test("bus: desuscribir no deja conjuntos vacíos por usuario", () => {
+  const bus = crearBusEventos();
+  const quitar = [1, 2, 3].map((u) => bus.suscribir(u, () => {}));
+  assert.equal(bus.suscritos(), 3);
+  quitar.forEach((q) => q());
+  quitar[0]();
+  assert.equal(bus.suscritos(), 0);
+  bus.emitir(1, "x");
+  assert.deepEqual(bus.listar(1, "desconocido"), []);
+});

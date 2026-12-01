@@ -191,7 +191,7 @@ function limpiarSesiones() {
   run("DELETE FROM sessions WHERE expires_at <= ?", ahora());
 }
 limpiarSesiones();
-setInterval(limpiarSesiones, 10 * 60_000).unref();
+setInterval(() => { limpiarSesiones(); revisarSSE(); }, 10 * 60_000).unref();
 
 // Intenciones esperando aprobación (5 minutos; viven solo en memoria).
 const intencionesPendientes = new Map();
@@ -514,6 +514,7 @@ ruta("GET", "/api/health", async (ctx) => {
     uptimeSeg: Math.round((Date.now() - INICIO) / 1000),
     // Identifica al hijo del supervisor (no es secreto): así el watchdog no confunde otro proceso en el puerto.
     instancia: process.env.SELAH_INSTANCIA || null,
+    sse: { conexiones: conexionesSSE.size, suscripciones: busEventos.suscritos() }, // solo conteos, para medir fugas
     baseDatos: { motor: "SQLite nativo (node:sqlite)", archivo: "selah.db", bytes: tamanoDb },
     ia: { claves: clavesIA(), proveedor: proveedorPreferido(), modelos: modelosSugeridos() },
     voz: estadoVoz(),
@@ -591,8 +592,24 @@ ruta("POST", "/api/intelligence/cancel", async (ctx) => {
   json(ctx.res, ok ? 200 : 400, { ok });
 });
 
+// Conexiones SSE abiertas: se cortan en cuanto su sesión deja de valer (logout, PIN cambiado, expiración, inactividad).
+const MAX_SSE_USUARIO = 4;
+const MAX_SSE_TOTAL = 64;
+const conexionesSSE = new Set();
+function revisarSSE() {
+  for (const c of conexionesSSE) {
+    const s = sesionDe(c.req);
+    if (!s || s.inactiva) c.res.end();
+  }
+}
+
 ruta("GET", "/api/intelligence/events", async (ctx) => {
   const u = exigir(ctx);
+  const propias = [...conexionesSSE].filter((c) => c.userId === u.id).length;
+  if (propias >= MAX_SSE_USUARIO || conexionesSSE.size >= MAX_SSE_TOTAL) {
+    ctx.res.setHeader("Retry-After", "30");
+    throw new HttpError(429, "Demasiadas conexiones de eventos abiertas.", "SSE_LIMITE");
+  }
   ctx.res.writeHead(200, {
     "Content-Type": "text/event-stream; charset=utf-8",
     "Cache-Control": "no-cache, no-transform",
@@ -600,9 +617,17 @@ ruta("GET", "/api/intelligence/events", async (ctx) => {
     "X-Accel-Buffering": "no"
   });
   ctx.res.write(": SELAH conectado\n\n");
+  const conexion = { req: ctx.req, res: ctx.res, userId: u.id };
+  conexionesSSE.add(conexion);
+  // Reconexión: solo los eventos posteriores al último recibido, sin duplicados.
+  const desde = String(ctx.req.headers["last-event-id"] || ctx.query.get("desde") || "");
+  if (desde) for (const evento of busEventos.listar(u.id, desde)) ctx.res.write(busEventos.formatearSSE(evento));
   const cancelar = busEventos.suscribir(u.id, (evento) => ctx.res.write(busEventos.formatearSSE(evento)));
-  const latido = setInterval(() => ctx.res.write(": ping\n\n"), 20_000);
-  ctx.req.on("close", () => { clearInterval(latido); cancelar(); });
+  const latido = setInterval(() => {
+    const s = sesionDe(ctx.req);
+    if (!s || s.inactiva) ctx.res.end(); else ctx.res.write(": ping\n\n");
+  }, 20_000);
+  ctx.res.on("close", () => { clearInterval(latido); cancelar(); conexionesSSE.delete(conexion); });
 });
 
 // ---------- CONNECTORS & INTEGRATIONS ----------
@@ -1067,6 +1092,7 @@ ruta("POST", "/api/auth/logout", async (ctx) => {
   if (token) {
     run("DELETE FROM sessions WHERE token_hash = ?", hashToken(token));
     auditar(ctx.usuario?.id, "logout", ctx.req);
+    revisarSSE();
   }
   ctx.res.setHeader("Set-Cookie", `selah_sid=; ${atributosCookie(ctx.req, 0)}`);
   json(ctx.res, 200, { ok: true });
@@ -1103,6 +1129,9 @@ ruta("POST", "/api/me/pin", async (ctx) => {
     throw new HttpError(403, "El PIN actual no coincide.", "PIN_INCORRECTO");
   }
   run("UPDATE users SET pin_hash = ? WHERE id = ?", hashPin(pin), u.id);
+  // Cambiar el PIN propio cierra las demás sesiones de la cuenta (y sus eventos); conserva la actual.
+  run("DELETE FROM sessions WHERE user_id = ? AND token_hash != ?", u.id, hashToken(leerCookies(ctx.req).selah_sid || ""));
+  revisarSSE();
   limitePin.reiniciar(clavePin);
   auditar(u.id, "pin_actualizado", ctx.req);
   json(ctx.res, 200, { ok: true, mensaje: "PIN guardado con scrypt." });
@@ -2549,6 +2578,7 @@ ruta("PUT", "/api/admin/users/:id/pin", async (ctx) => {
   run("UPDATE users SET pin_hash = ? WHERE id = ?", hashPin(pin), id);
   // Restablecer el PIN cierra las sesiones abiertas de esa cuenta (salvo las del propio admin).
   if (id !== admin.id) run("DELETE FROM sessions WHERE user_id = ?", id);
+  revisarSSE();
   auditar(admin.id, "pin_restablecido", ctx.req, String(id));
   json(ctx.res, 200, { ok: true });
 });

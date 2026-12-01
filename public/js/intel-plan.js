@@ -120,29 +120,34 @@ document.addEventListener("click", async (evento) => {
   }
 });
 
+// Una sola conexión por pestaña. Al caer, reconecta con espera creciente y pide solo lo posterior al último
+// evento recibido (sin duplicar avisos). close() la detiene del todo (cierre de sesión).
 export function conectarEventos() {
   if (!("EventSource" in window)) return null;
-  const fuente = new EventSource("/api/intelligence/events");
-  fuente.addEventListener("plan.created", (e) => {
-    try {
-      const dato = JSON.parse(e.data || "{}");
-      toast(`Plan iniciado: ${dato.mensaje || dato.datos?.planId || ""}`, "info", 3500);
-    } catch {}
-  });
-  fuente.addEventListener("step.failed", (e) => {
-    try {
-      const dato = JSON.parse(e.data || "{}");
-      toast(dato.mensaje || "Paso fallido", "error", 4000);
-    } catch {}
-  });
-  for (const tipo of ["plan.started", "approval.required", "step.failed", "plan.completed", "plan.failed", "plan.cancelled"]) {
-    fuente.addEventListener(tipo, (e) => {
-      try {
-        const dato = JSON.parse(e.data || "{}");
-        window.SELAH?.voz?.narrarEvento({ ...dato, tipo });
-      } catch {}
-    });
+  let fuente = null;
+  let ultimo = "";
+  let espera = 2000;
+  let reintento = null;
+  let cerrado = false;
+  const recibir = (fn) => (e) => {
+    if (e.lastEventId) ultimo = e.lastEventId;
+    try { fn(JSON.parse(e.data || "{}")); } catch {}
+  };
+  function abrir() {
+    fuente = new EventSource(`/api/intelligence/events${ultimo ? `?desde=${encodeURIComponent(ultimo)}` : ""}`);
+    fuente.onopen = () => { espera = 2000; };
+    fuente.addEventListener("plan.created", recibir((dato) => toast(`Plan iniciado: ${dato.mensaje || dato.datos?.planId || ""}`, "info", 3500)));
+    fuente.addEventListener("step.failed", recibir((dato) => toast(dato.mensaje || "Paso fallido", "error", 4000)));
+    for (const tipo of ["plan.started", "approval.required", "step.failed", "plan.completed", "plan.failed", "plan.cancelled"]) {
+      fuente.addEventListener(tipo, recibir((dato) => window.SELAH?.voz?.narrarEvento({ ...dato, tipo })));
+    }
+    fuente.onerror = () => {
+      fuente.close();
+      if (cerrado) return;
+      reintento = setTimeout(abrir, espera);
+      espera = Math.min(espera * 2, 60_000);
+    };
   }
-  fuente.onerror = () => fuente.close();
-  return fuente;
+  abrir();
+  return { close() { cerrado = true; clearTimeout(reintento); fuente?.close(); } };
 }
