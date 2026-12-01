@@ -208,3 +208,15 @@ test("directorio de ayuda: plantilla, alta y edición", async () => {
 
   await pedir("DELETE", `/api/directorio/${id}`);
 });
+
+test("Fase 12.1: el CSV exportado neutraliza fórmulas y el tipo no se inyecta en el nombre", async () => {
+  assert.equal((await pedir("POST", "/api/tasks", { title: '=HYPERLINK("http://ejemplo.invalid","x")' })).status, 201);
+  assert.equal((await pedir("POST", "/api/tasks", { title: "  @SUMA(A1)" })).status, 201);
+  const r = await pedir("GET", '/api/reports/export?formato=csv&tipo=metas"x');
+  assert.equal(r.status, 200);
+  assert.match(r.headers.get("content-disposition"), /filename="selah-animo-\d{4}-\d{2}-\d{2}\.csv"$/);
+  const csv = await (await pedir("GET", "/api/reports/export?formato=csv&tipo=metas")).text();
+  assert.match(csv, /"'=HYPERLINK\(""http:\/\/ejemplo\.invalid"",""x""\)"/);
+  assert.match(csv, /"'@SUMA\(A1\)"/, "limpiarTexto recorta los espacios al guardar");
+  assert.ok(!/(^|,)"[=+\-@]/m.test(csv), "ninguna celda empieza por un carácter de fórmula");
+});

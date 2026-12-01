@@ -165,3 +165,19 @@ test("42. migración aditiva y compatibilidad con Campos anteriores", () => {
   assert.ok(all("SELECT id, done, priority FROM tasks WHERE user_id = 1").length > 0);
 });
 
+
+test("Fase 12.1: celdas CSV/XLSX — fórmulas como texto, números intactos, sin <f> ni caracteres de control", () => {
+  for (const malo of ["=1+1", "+1", "-1+cmd", "@SUM(A1)", " =1", "\t=1", "\r=1", "\nhola"]) assert.ok(protegerCelda(malo).startsWith("'"), JSON.stringify(malo));
+  for (const bueno of ["hola", "1+1", "correo@x.pe", "a=b"]) assert.equal(protegerCelda(bueno), bueno);
+  assert.equal(protegerCelda(-5), "-5", "números reales no se alteran");
+  assert.equal(aCSV({ filas: [["a,b", 'di "hola"', "lin\nea"]] }), '﻿"a,b","di ""hola""","lin\nea"');
+
+  const xlsx = generarExcelPro({ titulo: "Prueba", hojas: [{ nombre: "H", filas: [["=CMD()", 42, "ctl\u0001x"]] }] });
+  const texto = Buffer.from(xlsx.datos).toString("latin1");
+  const hoja = texto.slice(texto.indexOf("<worksheet"), texto.indexOf("</worksheet>"));
+  assert.ok(!/<f[ >]/.test(hoja), "sin fórmulas");
+  assert.match(hoja, /t="inlineStr"[^>]*><is><t>'=CMD\(\)<\/t>/);
+  assert.match(hoja, /<c r="B1"><v>42<\/v><\/c>/);
+  assert.ok(!hoja.includes("\u0001"));
+  assert.ok(!/vbaProject|macro/i.test(texto), "sin macros");
+});

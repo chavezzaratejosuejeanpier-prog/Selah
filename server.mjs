@@ -58,6 +58,7 @@ import { crearSystemEngine } from "./lib/system/engine.mjs";
 import { crearAdaptadorWindows } from "./lib/system/windows-adapter.mjs";
 import { crearDiagnosticoSistema } from "./lib/system/diagnostics.mjs";
 import { crearProductivityEngine } from "./lib/productivity/engine.mjs";
+import { aCSV } from "./lib/productivity/documents.mjs";
 import { crearDiagnosticoProductividad } from "./lib/productivity/diagnostics.mjs";
 import { crearCrisisEngine } from "./lib/crisis/engine.mjs";
 import { crearDiagnosticoCrisis } from "./lib/crisis/diagnostics.mjs";
@@ -2394,13 +2395,14 @@ ruta("GET", "/api/reports/export", async (ctx) => {
   };
 
   if (formato === "csv") {
-    const filas = tipo === "metas" ? datos.metas : datos.animos;
+    const nombreTipo = tipo === "metas" ? "metas" : "animo";
+    const filas = nombreTipo === "metas" ? datos.metas : datos.animos;
     const columnas = Object.keys(filas[0] || { vacio: "" });
-    const escapar = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-    const csv = [columnas.join(","), ...filas.map((f) => columnas.map((c) => escapar(f[c])).join(","))].join("\r\n");
+    // aCSV neutraliza fórmulas (=, +, -, @) en textos del usuario.
+    const csv = aCSV({ filas: [columnas, ...filas.map((f) => columnas.map((c) => f[c]))] });
     ctx.res.writeHead(200, {
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="selah-${tipo}-${new Date().toISOString().slice(0, 10)}.csv"`
+      "Content-Disposition": `attachment; filename="selah-${nombreTipo}-${new Date().toISOString().slice(0, 10)}.csv"`
     });
     ctx.res.end("\uFEFF" + csv);
     return;
