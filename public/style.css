@@ -1113,6 +1113,7 @@ kbd {
 .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
 .dia-celda, .dia-vacio { aspect-ratio: auto; min-height: 62px; border-radius: 7px; }
 .dia-celda { position: relative; border: 1px solid var(--borde); background: rgba(0,0,0,.08); color: var(--texto); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 3px; }
+:root[data-tema="amanecer"] .dia-celda { background: rgba(255,255,255,.7); } /* el negro al 8 % se leía como celda deshabilitada */
 @media (hover: hover) and (pointer: fine) { .dia-celda:hover { border-color: rgba(var(--cel-rgb), .4); } }
 .dia-celda b { font-family: "Chakra Petch", sans-serif; font-size: .76rem; font-weight: 500; }
 .dia-celda small { font-size: .5rem; color: var(--tenue); }

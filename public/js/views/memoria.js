@@ -65,16 +65,16 @@ function pintar(root, recuerdos, categorias, configuracion) {
       </header>
       <div class="tarjeta__cuerpo">
         <div class="fila">
-          <input id="memoriaBuscar" placeholder="Buscar por palabra o proyecto…" value="${esc(root._q || "")}" aria-label="Buscar recuerdos">
+          <input class="entrada" id="memoriaBuscar" placeholder="Buscar por palabra o proyecto…" value="${esc(root._q || "")}" aria-label="Buscar recuerdos">
           <button class="btn btn--chico" id="memoriaBuscarIr">Buscar</button>
           <button class="btn btn--chico btn--fantasma" id="memoriaLimpiar">Ver todos</button>
         </div>
         <div class="fila mt-8">
-          <select id="memoriaCategoria" aria-label="Filtrar por categoría">
+          <select class="entrada" id="memoriaCategoria" aria-label="Filtrar por categoría">
             <option value="">Todas las categorías</option>
             ${categorias.map((c) => `<option value="${esc(c.categoria)}">${esc(c.categoria)} (${c.total})</option>`).join("")}
           </select>
-          <select id="memoriaEstado" aria-label="Filtrar por estado">
+          <select class="entrada" id="memoriaEstado" aria-label="Filtrar por estado">
             ${Object.entries(ETIQUETA_ESTADO).map(([k, v]) => `<option value="${k}" ${k === "ACTIVE" ? "selected" : ""}>${v}</option>`).join("")}
           </select>
         </div>
