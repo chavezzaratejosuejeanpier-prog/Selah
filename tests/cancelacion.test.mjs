@@ -199,3 +199,40 @@ test("matriz: las 150 herramientas clasificadas y el documento está al día", (
   const doc = fs.readFileSync(new URL("../docs/performance-security/CANCELACION_HERRAMIENTAS.md", import.meta.url), "utf8");
   assert.equal(doc, markdown(filas), "regenerar con: node tests/matriz-cancelacion.mjs");
 });
+
+test("cancelar en espera de autorización: plan.cancelled una sola vez, aprobación ya concedida revocada, sin éxito posterior", async () => {
+  const tasks = [];
+  let reloj = 1_000_000;
+  const bus = crearBusEventos();
+  const eventos = [], ajenos = [];
+  bus.suscribir(1, (e) => eventos.push(e));
+  bus.suscribir(2, (e) => ajenos.push(e));
+  const orq = crearOrquestador({ registro: crearRegistro({}), bus, ahoraMs: () => reloj, deps: {
+    ...deps(), run: (sql, ...p) => { tasks.push(p); return { id: tasks.length }; }, get: () => ({ ok: 1 })
+  } });
+  const pedirPlan = () => orq.procesar({ mensaje: "crea una tarea para Revisar algo", usuario: { id: 1 }, apiKey: "" });
+  const r = await pedirPlan();
+  const paso = r.plan.pasos[0];
+  const firma = r.resultados[paso.id].firma;
+  assert.equal(r.estado, "AWAITING_APPROVAL");
+  // Carrera aprobación → cancelación: la aprobación concedida no sobrevive a la cancelación.
+  assert.equal(orq.aprobar(r.plan.id, paso.id, firma, 1), true);
+  assert.equal(orq.cancelar(r.plan.id, 1), true);
+  assert.equal(orq.cancelar(r.plan.id, 1), false, "segunda cancelación rechazada");
+  assert.equal(orq.aprobar(r.plan.id, paso.id, firma, 1), false, "no se aprueba un plan cancelado");
+  const cancelados = eventos.filter((e) => e.tipo === "plan.cancelled");
+  assert.equal(cancelados.length, 1, "plan.cancelled exactamente una vez");
+  assert.equal(cancelados[0].datos.planId, r.plan.id);
+  assert.equal(ajenos.filter((e) => e.tipo === "plan.cancelled").length, 0, "no llega a otra cuenta");
+  // Reenviar el mismo mensaje no reutiliza la aprobación revocada: pide autorización otra vez y no crea la tarea.
+  const otra = await pedirPlan();
+  assert.equal(otra.estado, "AWAITING_APPROVAL");
+  assert.equal(tasks.length, 0, "la aprobación revocada no ejecutó la escritura");
+  assert.equal(eventos.filter((e) => e.tipo === "plan.completed" && e.datos.planId === r.plan.id).length, 0, "sin éxito tras cancelar");
+  // Vencimiento: una espera caducada no se cancela ni emite evento, ni se aprueba.
+  reloj += 24 * 3600_000;
+  const antes = eventos.length;
+  assert.equal(orq.cancelar(otra.plan.id, 1), false);
+  assert.equal(orq.aprobar(otra.plan.id, otra.plan.pasos[0].id, otra.resultados[otra.plan.pasos[0].id].firma, 1), false);
+  assert.equal(eventos.slice(antes).filter((e) => e.tipo === "plan.cancelled").length, 0);
+});

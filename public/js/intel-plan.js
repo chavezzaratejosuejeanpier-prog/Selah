@@ -93,17 +93,23 @@ export function agregarPlan(datos = {}) {
   return porcentaje;
 }
 
+// La tarjeta está copiada en cada registro de chat (Núcleo, panel, terminal): se actualizan todas, tanto al pulsar
+// Cancelar como al llegar plan.cancelled por SSE (otra pestaña, o la cancelación de otra vista).
+function marcarCancelado(planId) {
+  if (!planId) return;
+  for (const t of $$(`[data-plan-card="${CSS.escape(planId)}"]`)) {
+    t.querySelector(".chip--cel").textContent = "CANCELLED";
+    for (const b of t.querySelectorAll("[data-ic-cancelar], [data-ic-aprobar]")) b.disabled = true;
+  }
+}
+
 document.addEventListener("click", async (evento) => {
   const cancelar = evento.target?.closest?.("[data-ic-cancelar]");
   if (cancelar) {
     try {
       await api("/api/intelligence/cancel", { method: "POST", body: { planId: cancelar.dataset.icCancelar } });
       toast("Plan cancelado; los pasos pendientes no se ejecutarán.", "info", 5000);
-      // La tarjeta está copiada en cada registro de chat (Núcleo, panel, terminal): actualizar todas.
-      for (const t of $$(`[data-plan-card="${CSS.escape(cancelar.dataset.icCancelar)}"]`)) {
-        t.querySelector(".chip--cel").textContent = "CANCELLED";
-        for (const b of t.querySelectorAll("[data-ic-cancelar], [data-ic-aprobar]")) b.disabled = true;
-      }
+      marcarCancelado(cancelar.dataset.icCancelar);
     } catch (error) {
       toast(error.message, "error");
     }
@@ -146,6 +152,7 @@ export function conectarEventos() {
     fuente.onopen = () => { espera = 2000; };
     fuente.addEventListener("plan.created", recibir((dato) => toast(`Plan iniciado: ${dato.mensaje || dato.datos?.planId || ""}`, "info", 3500)));
     fuente.addEventListener("step.failed", recibir((dato) => toast(dato.mensaje || "Paso fallido", "error", 4000)));
+    fuente.addEventListener("plan.cancelled", recibir((dato) => marcarCancelado(dato.datos?.planId)));
     for (const tipo of ["plan.started", "approval.required", "step.failed", "plan.completed", "plan.failed", "plan.cancelled"]) {
       fuente.addEventListener(tipo, recibir((dato) => window.SELAH?.voz?.narrarEvento({ ...dato, tipo })));
     }

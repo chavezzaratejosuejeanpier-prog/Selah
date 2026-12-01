@@ -74,3 +74,11 @@ test("pruebas sin credenciales reales: ni el proceso de prueba ni los servidores
   const hijo = execFileSync(process.execPath, ["-e", "process.stdout.write(Object.entries(process.env).filter(([k,v])=>/(KEY|TOKEN|SECRET)/i.test(k)&&v).map(([k])=>k).join(','))"], { env: { ...process.env } }).toString();
   assert.equal(hijo, "", `el hijo ve: ${hijo}`);
 });
+
+test("frontend: ningún módulo itera $() (un solo elemento) donde hace falta $$() (lista)", async () => {
+  const fs = await import("node:fs");
+  const dir = new URL("../public/js/", import.meta.url);
+  const archivos = fs.readdirSync(dir, { recursive: true }).filter((f) => f.endsWith(".js"));
+  const malos = archivos.filter((f) => /for \(const \w+ of \$\(/.test(fs.readFileSync(new URL(f.replaceAll("\\", "/"), dir), "utf8")));
+  assert.deepEqual(malos, []);
+});
