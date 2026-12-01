@@ -17,8 +17,10 @@ export const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 // muestras.jsonl de su directorio temporal, mediante una precarga: server.mjs no se modifica.
 const PRECARGA_MUESTRAS = `data:text/javascript,${encodeURIComponent(`
 import fs from "node:fs";
-const escribir = () => { const m = process.memoryUsage(); const r = {}; for (const t of process.getActiveResourcesInfo()) r[t] = (r[t] || 0) + 1;
-  fs.appendFileSync("muestras.jsonl", JSON.stringify({ t: Date.now(), rssKB: Math.round(m.rss / 1024), heapUsedKB: Math.round(m.heapUsed / 1024), recursos: r }) + "\\n"); };
+const escribir = () => { const m = process.memoryUsage();
+  // Con --expose-gc: heap tras una recolección completa (separa objetos retenidos de basura aún no recogida).
+  let heapTrasGCKB; if (globalThis.gc) { globalThis.gc(); heapTrasGCKB = Math.round(process.memoryUsage().heapUsed / 1024); } const r = {}; for (const t of process.getActiveResourcesInfo()) r[t] = (r[t] || 0) + 1;
+  fs.appendFileSync("muestras.jsonl", JSON.stringify({ t: Date.now(), rssKB: Math.round(m.rss / 1024), heapUsedKB: Math.round(m.heapUsed / 1024), heapTrasGCKB, recursos: r }) + "\\n"); };
 setInterval(escribir, 10000).unref(); escribir();`)}`;
 
 export async function servidorTemporal({ muestras = false } = {}) {
@@ -27,7 +29,7 @@ export async function servidorTemporal({ muestras = false } = {}) {
   for (const c of ["lib", "public"]) fs.cpSync(path.join(raiz, c), path.join(dir, c), { recursive: true });
   const puerto = await new Promise((r) => { const s = net.createServer().listen(0, "127.0.0.1", () => { const p = s.address().port; s.close(() => r(p)); }); });
   const base = `http://127.0.0.1:${puerto}`;
-  const proceso = spawn(process.execPath, [...(muestras ? ["--import", PRECARGA_MUESTRAS] : []), "server.mjs"], { cwd: dir, env: { ...process.env, PORT: String(puerto), HOST: "127.0.0.1", SELAH_DEV: "0" }, stdio: "ignore" });
+  const proceso = spawn(process.execPath, [...(muestras ? ["--expose-gc", "--import", PRECARGA_MUESTRAS] : []), "server.mjs"], { cwd: dir, env: { ...process.env, PORT: String(puerto), HOST: "127.0.0.1", SELAH_DEV: "0" }, stdio: "ignore" });
   for (let i = 0; i < 100; i++) {
     await dormir(100);
     try { if ((await fetch(`${base}/api/health`)).ok) break; } catch {}

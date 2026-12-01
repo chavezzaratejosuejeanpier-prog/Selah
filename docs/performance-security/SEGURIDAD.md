@@ -112,3 +112,30 @@ el proxy de teselas solo acepta enteros. `automation.mjs` y `telegram-bot.mjs` u
 - La clave de OpenAI sigue en el entorno de Windows (no se tocó: es configuración del usuario). Revisar en el panel de
   OpenAI el uso de la clave en las fechas de las pruebas y rotarla si se considera necesario.
 - Cancelar un plan en AWAITING_APPROVAL no emite `plan.cancelled` por SSE (solo anula la aprobación pendiente).
+  → **Corregido en 12.4 B** (ver abajo).
+
+## Fase 12.4 — corregidos
+
+- **A. Aislamiento de pruebas (4bc156d).** `tests/sin-claves.mjs` (precarga de `npm test`, `sse-prolongada` y
+  `medir-rendimiento`): entorno por **lista blanca** (sistema, Node, `SELAH_*`, `PORT`/`HOST`), de modo que cualquier otra
+  variable se elimina aunque no se conozca su nombre, y entre las que quedan se vacían las que parecen credenciales
+  (KEY/TOKEN/SECRET/PASS/AUTH…); `SELAH_SIN_ENV=1` impide leer el `.env` real; `net.Socket#connect` solo admite
+  loopback, así que fetch, http, https, WebSocket y redirecciones hacia fuera fallan con `SELAH_RED_BLOQUEADA` antes del
+  DNS; `NODE_OPTIONS` lleva la precarga a hijos y nietos. `tests/aislamiento.test.mjs` (4 pruebas) lo verifica con
+  credenciales ficticias en el padre y comprueba la barrera (`exigirBarrera()`) **antes** de tocar cualquier destino
+  externo. Sin la precarga fallan 3 de 4 sin hacer peticiones. No se tocó el firewall de Windows.
+  Incidente al construirla: la primera versión de la prueba negativa, ejecutada sin precarga, sí envió peticiones
+  reales a api.openai.com y googleapis con clave ficticia o sin clave (nunca la real). Por eso se añadió
+  `exigirBarrera()`. No hay registros que permitan afirmar si las pruebas anteriores a 12.3 llegaron a OpenAI con la
+  clave real: solo que esa clave estaba en el entorno heredado (T1).
+- **B. `plan.cancelled` en espera de autorización (f151b47).** `cancelar()` emite el evento una sola vez, revoca las
+  aprobaciones ya concedidas del plan (antes: aprobar → cancelar → reenviar ejecutaba la escritura) y purga las
+  esperas vencidas (cancelar una caducada → 400 sin evento). La tarjeta del plan se actualiza en todas sus copias, por
+  clic o por SSE desde otra pestaña. Prueba de carreras aprobación/cancelación/vencimiento que falla con el código anterior.
+- **Idempotencia de escrituras sin caducidad (e956994).** Repetir una escritura autorizada con los mismos parámetros
+  mientras el servidor seguía vivo se omitía para siempre; ahora vence a los 10 min.
+
+## Fase 12.4 — abiertos
+
+- La clave de OpenAI del entorno de Windows: misma recomendación que en 12.3 (revisar uso y rotar si procede).
+- Gemini, cámara, micrófono y pantalla reales no se probaron (solo validación local y proveedor simulado).

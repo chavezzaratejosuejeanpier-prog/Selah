@@ -1,5 +1,30 @@
 # Pendientes y punto de continuación
 
+## Punto exacto de continuación (tras Fase 12.4)
+
+Los 14 bloques (A–N) de la 12.4 se ejecutaron en orden, con commits pequeños; suite **210/210**, `npm run check` OK.
+Cierre técnico de la Fase 12: **no** es la validación completa para la feria y **SELAH 4.0 no se declara estable**.
+Detalle: SEGURIDAD.md (A, B), SSE_RELIABILITY.md (D), RENDIMIENTO.md (E, F),
+PRUEBAS.md (C, J, K, L), MIGRACIONES_Y_BACKUP.md (M), `docs/professional-ui-ux/PENDIENTES.md` (G, H, I) y `capturas/12-4/` (N).
+
+Abiertos, en orden de prioridad para la feria:
+
+1. **Servidor real (PID 25164) con código anterior.** Actualizar solo con autorización y siguiendo
+   MIGRACIONES_Y_BACKUP.md: los datos reales están casi todos en `selah.db-wal` (4 KB el `.db`, 2,7 MB el WAL).
+2. **PPTX sin patrón de diapositivas** (`sldMasterIdLst` vacío): probable aviso de reparación en PowerPoint. Abrir las
+   muestras en Office (instrucciones en PRUEBAS.md, L) antes de decidir la corrección.
+3. **Validaciones físicas no ejecutadas:** Gemini real, cámara, micrófono, pantalla compartida, apertura en Office.
+4. **heapUsed:** residuo de ~14 KB/min tras GC forzado (SSE_RELIABILITY.md). Cerrar con 60 min + instantáneas de heap.
+5. **Historial:** las dos eliminaciones de 12.2 siguen sin reproducirse (cobertura en PRUEBAS.md, Fase 12.4 nuevas).
+6. **Diseño:** contraste 3,3–4,46:1 en texto pequeño sobre paneles tintados del tema claro; revisión visual de
+   jerarquía/espaciado de las 13 vistas secundarias (solo se cubrieron con barridos automáticos).
+7. **Plan local:** «crear proyecto» y otras órdenes compuestas requieren proveedor IA; sin él, el núcleo local solo
+   cubre las frases de `planLocal`.
+
+**Acción del usuario (de 12.3, sigue vigente):** revisar y, si procede, rotar `OPENAI_API_KEY` del entorno de Windows.
+En 12.4 se comprobó además que, durante la prueba negativa del aislamiento, salieron peticiones reales a
+api.openai.com y googleapis con una clave ficticia o sin clave (nunca la real); se cerró con `exigirBarrera()`.
+
 ## Punto exacto de continuación (tras Fase 12.3)
 
 Bloques de la 12.3 con código, pruebas y commit: G2, bloqueo del chat, historial, C1, C2, C3, D modales, E feria,
