@@ -47,7 +47,7 @@ import { calcularSiguiente, tarjetasPendientes, esDominada } from "./lib/repaso.
 import { esAntigua, validarEntrada } from "./lib/biblioteca.mjs";
 import { extraerRecuerdo, claveDe, formatearMemoria, sanitizarRecuerdo,
   clasificarRecuerdo, encontrarDuplicado, detectarActualizacion, resolverConflicto,
-  puedeGuardar, normalizarContenido } from "./lib/memory.mjs";
+  puedeGuardar, normalizarContenido, memoriaParaPrompt, MODOS_SIN_IA_EXTERNA } from "./lib/memory.mjs";
 import { crearMemoryStore, normalizarFila } from "./lib/memory/store.mjs";
 import { crearRetrieval } from "./lib/memory/retrieval.mjs";
 import { crearDiagnosticoMemoria } from "./lib/memory/diagnostics.mjs";
@@ -203,14 +203,17 @@ setInterval(() => {
 }, 60_000).unref();
 
 function memoriasDe(userId, mensaje = "") {
+  const config = memoryStore.configuracion(userId);
   if (mensaje) {
     try {
-      return memoryRetrieval.buscarSync({ userId, consulta: mensaje, limite: 12 })
-        .map((x) => normalizarFila(x.recuerdo));
+      return memoriaParaPrompt(memoryRetrieval.buscarSync({ userId, consulta: mensaje, limite: 12 })
+        .map((x) => normalizarFila(x.recuerdo)), config);
     } catch {}
   }
-  return memoryStore.listar(userId, { estado: "ACTIVE", limite: 20 });
+  return memoriaParaPrompt(memoryStore.listar(userId, { estado: "ACTIVE", limite: 20 }), config);
 }
+
+const soloLocalDe = (userId) => MODOS_SIN_IA_EXTERNA.includes(prefsDe(userId).aiMode);
 
 /**
  * Guarda un recuerdo aplicando consentimiento, clasificación, deduplicación,
@@ -1215,7 +1218,7 @@ ruta("POST", "/api/chat", async (ctx) => {
   const inicio = Date.now();
   const estilo = prefsDe(u.id).estilo === "jarvis" ? "jarvis" : "sereno";
   const respuesta = await responderIA({
-    mensaje, nombre: u.name, modulo, historial, estilo,
+    mensaje, nombre: u.name, modulo, historial, estilo, soloLocal: soloLocalDe(u.id),
     memoria: formatearMemoria(memoriasDe(u.id, mensaje))
   });
   const ms = Date.now() - inicio;
@@ -1694,6 +1697,8 @@ ruta("POST", "/api/tts", async (ctx) => {
 
   const texto = limpiarTexto(ctx.body?.texto || ctx.body?.text, 700);
   if (!texto) throw new HttpError(400, "No hay texto para leer.");
+  // 501: el cliente cae a la voz del navegador, sin enviar el texto a ElevenLabs.
+  if (soloLocalDe(u.id)) throw new HttpError(501, "Modo local: se usa la voz del navegador.", "MODO_LOCAL");
 
   try {
     const { audio, contentType, cache: deCache } = await sintetizar({ texto, vozId: ctx.body?.vozId });
@@ -1778,6 +1783,7 @@ ruta("POST", "/api/vision", async (ctx) => {
   const u = exigir(ctx);
   if (!origenPermitido(ctx.req)) throw new HttpError(403, "Origen no permitido.");
   if (!limiteVoz.permitir(String(u.id))) throw new HttpError(429, "Espera unos segundos antes de otra lectura.");
+  if (soloLocalDe(u.id)) throw new HttpError(403, "Modo local activo: el análisis de imágenes usa un proveedor externo.", "MODO_LOCAL");
   const datos = await visionEngine.procesar({ body: ctx.body, userId: u.id, rol: u.role });
   if (datos.ok) {
     run("INSERT INTO progress (user_id, kind, detail, value, created_at) VALUES (?, 'vision', ?, 1, ?)", u.id, `Visión · ${datos.modo}`, ahora());
