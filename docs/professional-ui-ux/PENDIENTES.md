@@ -92,3 +92,9 @@ Residuales que no se corrigieron:
 - No se probaron las otras 5 resoluciones en todas las rutas.
 
 No se declara conformidad WCAG.
+
+Teclado (12.4):
+- Probado en panel, núcleo, control/apps, agenda y usuarios, con 59 pulsaciones de Tab en cada vista. Todas las paradas tienen foco visible.
+- Orden de tabulación: menú lateral → cabecera → pestañas → contenido → dock.
+- Antes había 23 paradas hasta llegar al contenido. Se añadió el botón «Saltar al contenido», que solo aparece con el foco: enfoca `#vista`.
+- Es un botón y no un enlace `#vista` porque el enrutador usa el hash.

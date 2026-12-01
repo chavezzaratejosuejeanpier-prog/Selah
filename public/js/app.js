@@ -1285,6 +1285,9 @@ $("#velo")?.addEventListener("click", () => {
   $("#velo").hidden = true;
 });
 
+// Un botón y no un enlace #vista: el enrutador usa el hash.
+$("#saltarContenido")?.addEventListener("click", () => $("#vista")?.focus());
+
 $("#btnTema")?.addEventListener("click", () => {
   const nuevo = document.documentElement.dataset.tema === "noche" ? "amanecer" : "noche";
   aplicarTema(nuevo);

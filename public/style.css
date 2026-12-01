@@ -2001,3 +2001,10 @@ html, body { max-width: 100%; overflow-x: clip; }
   .modal, .popover { animation: none; }
   .mando-esfera__anillos::after { opacity: .25; }
 }
+
+/* 12.4 · Saltar al contenido: fuera del flujo (no ocupa celda del grid .app), visible solo con foco de teclado. */
+.saltar {
+  position: fixed; left: 12px; top: 10px; z-index: var(--z-toast); padding: 8px 14px; border-radius: 8px;
+  background: var(--tarjeta-solida); color: var(--titulo); border: 1px solid var(--cel); transform: translateY(-160%);
+}
+.saltar:focus-visible { transform: none; outline: 2px solid var(--cel); outline-offset: 2px; }
