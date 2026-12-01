@@ -80,3 +80,25 @@ test("programador: una programación se ejecuta una sola vez por día, también 
   assert.equal(await ejecutarProgramaciones(new Date("2026-12-02T09:16:00")), 0);
   assert.equal(contar(), 2);
 });
+
+test("eliminar purga el texto del recuerdo; archivar lo conserva; el tombstone no guarda texto", () => {
+  const texto = "Mi alergia secreta es al maní tostado";
+  const borrar = store.crear(1, { contenido: texto, title: "Alergia", tags: ["salud"], source_reference: "chat:42" });
+  const archivar = store.crear(1, { contenido: "Me gusta el ajedrez rápido" });
+  assert.equal(store.cambiarEstado(1, borrar.id, "DELETED").ok, true);
+  store.cambiarEstado(1, archivar.id, "ARCHIVED");
+
+  const fila = get("SELECT * FROM memory WHERE id = ?", borrar.id);
+  assert.equal(fila.status, "DELETED");
+  const volcado = JSON.stringify(fila).toLowerCase();
+  for (const fragmento of ["alergia", "maní", "mani", "salud", "chat:42"]) assert.ok(!volcado.includes(fragmento), `queda "${fragmento}"`);
+  const tumba = get("SELECT * FROM memory_tombstones WHERE memory_id = ?", borrar.id);
+  assert.match(tumba.hash, /^[0-9a-f]{40}$/);
+  assert.ok(!JSON.stringify(tumba).toLowerCase().includes("alergia"));
+  assert.equal(store.obtener(1, archivar.id).contenido, "Me gusta el ajedrez rápido");
+  assert.equal(store.cambiarEstado(1, borrar.id, "ACTIVE").ok, false, "DELETED es terminal");
+
+  // Un respaldo anterior al borrado sigue sin reintroducirlo (tombstone válido).
+  const resumen = restaurarDatos(1, { tablas: { memory: [{ clave: "x", valor: texto, content: texto, status: "ACTIVE", created_at: "2026-01-01", updated_at: "2026-01-01" }] } });
+  assert.equal(resumen.memory_omitidos, 1);
+});
