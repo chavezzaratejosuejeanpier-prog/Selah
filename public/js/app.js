@@ -899,12 +899,20 @@ function burbujaEscribiendo() {
   return () => nodos.forEach((n) => n.remove());
 }
 
-async function cargarHistorial() {
+// Un fallo al CARGAR (429, red) no es un borrado: se reintenta una vez y, si sigue fallando, se avisa de que los
+// mensajes siguen guardados en vez de mostrar un chat vacío como si se hubieran eliminado.
+async function cargarHistorial(reintento = true) {
   try {
     const datos = await api("/api/chat/history?limite=40");
     estado.historial = datos.mensajes || [];
-  } catch {
+  } catch (error) {
     estado.historial = [];
+    if (reintento && error.status !== 401) {
+      await new Promise((r) => setTimeout(r, 2000));
+      return cargarHistorial(false); // las vistas pintan después de este await
+
+    }
+    toast("No se pudo cargar el historial; tus mensajes siguen guardados. Recarga para reintentar.", "error", 8000);
   }
 }
 

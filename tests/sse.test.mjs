@@ -124,3 +124,35 @@ test("Fase 12.3: el historial se conserva al conversar, cancelar planes, reconec
   const registros = (await (await c.pedir("GET", "/api/admin/audit", null, admin)).json()).registros.filter((r) => r.action === "historial_borrado");
   assert.deepEqual(registros.slice(0, 2).map((r) => [r.name, JSON.parse(r.meta).origen]), [["Historial Sintetico", "privacidad"], ["Admin Sintetico", "chat"]]);
 });
+
+test("Fase 12.4: el historial se conserva al aprobar una acción, interrumpir una petición y enviar en paralelo; ninguna ruta lo borra sin auditar", async () => {
+  assert.equal((await c.pedir("POST", "/api/admin/users", { nombre: "Historial Paralelo", pin: "271828", role: "usuario" }, admin)).status, 201);
+  const s = await c.entrar("Historial Paralelo", "271828");
+  const historial = async () => (await (await c.pedir("GET", "/api/chat/history?limite=200", null, s)).json()).mensajes;
+  assert.equal((await c.pedir("POST", "/api/chat", { mensaje: "hola", tipo: "text", modulo: "Núcleo" }, s)).status, 200);
+  const base = (await historial()).map((m) => m.id);
+
+  // Aprobar una acción pendiente («¿Confirmas?»).
+  const intencion = (await (await c.pedir("POST", "/api/chat", { mensaje: "crea una tarea: Ensayar la demo", tipo: "text", modulo: "Núcleo" }, s)).json()).intencion;
+  assert.ok(intencion?.id, "la acción pide confirmación");
+  assert.equal((await c.pedir("POST", "/api/intents/aprobar", { id: intencion.id, aprobar: true }, s)).status, 200);
+  // Petición interrumpida por el cliente a mitad.
+  const corte = new AbortController();
+  const interrumpida = fetch(`${srv.base}/api/chat`, { method: "POST", signal: corte.signal, headers: { "Content-Type": "application/json", Origin: srv.base, Cookie: s }, body: JSON.stringify({ mensaje: "plan: clima y sismos", modulo: "Núcleo" }) }).catch((e) => e.name);
+  setTimeout(() => corte.abort(), 5);
+  assert.equal(await interrumpida, "AbortError");
+  // Envíos en paralelo (respuestas fuera de orden).
+  const paralelos = await Promise.all(["uno", "dos", "tres"].map((m) => c.pedir("POST", "/api/chat", { mensaje: `mensaje ${m}`, tipo: "text", modulo: "Núcleo" }, s)));
+  assert.deepEqual(paralelos.map((r) => r.status), [200, 200, 200]);
+  await dormir(300);
+
+  const tras = await historial();
+  assert.deepEqual(tras.slice(0, base.length).map((m) => m.id), base, "lo anterior sigue igual y en orden");
+  for (const m of ["mensaje uno", "mensaje dos", "mensaje tres", "crea una tarea: Ensayar la demo"]) {
+    assert.ok(tras.some((x) => x.role === "user" && x.content === m), `falta «${m}»`);
+  }
+  const ids = tras.map((m) => m.id);
+  assert.equal(new Set(ids).size, ids.length, "sin duplicados");
+  const borrados = (await (await c.pedir("GET", "/api/admin/audit", null, admin)).json()).registros.filter((r) => r.action === "historial_borrado" && r.name === "Historial Paralelo");
+  assert.equal(borrados.length, 0, "ningún borrado de esta cuenta");
+});
