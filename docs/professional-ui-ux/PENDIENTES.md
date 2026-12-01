@@ -104,4 +104,10 @@ Refinamiento visual (Bloque H, 12.4). Cambios reales, todos pequeños; no hubo r
 - Estados de error de Sismos, Noticias, CISA y del resto de fuentes externas: mostraban el texto crudo de Node «fetch failed».
   Ahora `api()` lo traduce, solo en respuestas 502 con errores de red, a «La fuente externa no respondió (sin internet o servicio caído)…».
 - Revisados en captura sin cambios: Visión (estado «Cámara apagada», privacidad visible) y Aprendizaje → Juegos.
+- Campos con el gris nativo del navegador (rgb 59,59,59 en oscuro) desde 3.1.0: chat de Núcleo y de Panel, metas del
+  día, meta breve del panel y filtros de Memoria. Ahora usan la clase existente `.entrada`. Se encontraron con un barrido
+  de las 54 rutas × 2 temas que compara el fondo con `ButtonFace`/`Field`; tras la corrección, 0.
+- Tema claro: las celdas del calendario de Agenda (`.dia-celda`, negro al 8 %) parecían deshabilitadas; ahora blanco al 70 %, como `.entrada`.
+- Núcleo: un paso fallido se narraba como «undefined: get_weather: Sin conexión». Corregido en el backend (b851d0d).
 - No se hizo una revisión visual completa de las 13 vistas. Esas vistas se cubrieron con el barrido automático, que no evalúa jerarquía ni espaciado.
+  Capturas finales en `capturas/12-4/` (ver su README).

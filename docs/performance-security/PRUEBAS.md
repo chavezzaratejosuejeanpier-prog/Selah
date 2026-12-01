@@ -67,7 +67,7 @@ Script prolongado: `node tests/sse-prolongada.mjs <min>` (ejecutado 15,14 min). 
 
 ## No ejecutado
 
-Pruebas visuales de las 54 rutas (12.3/12.4), apertura real de DOCX/XLSX/PPTX en Office, dispositivos reales (micrófono, cámara).
+Apertura real de DOCX/XLSX/PPTX en Office, dispositivos reales (micrófono, cámara), Gemini real. (Las 54 rutas se barrieron en 12.4 J.)
 
 ## Fase 12.3 — nuevas (200/200; cada una comprobada fallando con el código anterior salvo donde se indica)
 
@@ -96,3 +96,65 @@ Pruebas visuales de las 54 rutas (12.3/12.4), apertura real de DOCX/XLSX/PPTX en
 | Responsive | 7 tamaños × 5 vistas sin scroll horizontal global |
 
 Nota de método: cuando la ventana del navegador queda tapada, Chrome limita rAF a ~1–2/s; se usó `bringToFront` antes de medir.
+
+## Fase 12.4 — nuevas (209/209)
+
+| Archivo | Qué cubre |
+|---|---|
+| `aislamiento.test.mjs` (4) | Hijo y nieto sin credenciales (conocidas, `SELAH_*` y desconocidas); el cargador no lee el `.env` real; fetch/http/https/redirecciones externas fallan y loopback funciona; proveedor simulado funciona y uno real con clave ficticia cae al núcleo local. Comprobado: falla si se quita la barrera |
+| `cancelacion.test.mjs` (1) | Cancelar en espera de autorización: `plan.cancelled` una sola vez, aprobación concedida revocada, sin éxito posterior |
+| `sse.test.mjs` (1) | Historial conservado al aprobar, interrumpir una petición y enviar en paralelo; ningún borrado sin auditar |
+| `frontend.test.mjs` (1) | Ningún módulo itera `$()` donde hace falta `$$()` |
+| `intelligence.test.mjs` (2) | Plan local: «mis tareas» consulta sin crear tarea; un paso FAILED se narra sin «undefined» ni prefijo doble. Ambas fallan con el código anterior |
+
+## Fase 12.4 — J: 54 rutas por rol y resolución (Playwright, servidor y base temporales)
+
+| Caso | Resultado |
+|---|---|
+| Administrador, 54 rutas × {oscuro 1280, claro 1280, oscuro 390} | 0 `pageerror`, 0 vistas vacías, 0 desbordamientos, 0 controles tapados, 0 sin nombre/etiqueta tras correcciones, 0 respuestas 429 (detalle en `docs/professional-ui-ux/PENDIENTES.md`) |
+| Usuario sintético, 54 rutas | 0 `pageerror`, 0 vistas vacías, 0 respuestas 429; `/api/admin/{audit,users,schema}` → 403 manejado sin romper la vista; `POST /api/tasks` → 201 |
+| Invitado sintético, 54 rutas | Igual que usuario; `POST /api/tasks` → 403 |
+| Sin sesión | `/api/tasks`, `/api/admin/users` y SSE → 401 |
+| 7 resoluciones (360×800 … 1920×1080) × 7 vistas principales | 49/49 sin desbordamiento ni controles tapados |
+| Fondos nativos (ButtonFace/Field), 54 rutas × 2 temas | 4 controles encontrados y corregidos (`panelMetaInput`, filtros de Memoria); 0 tras la corrección |
+
+No probado: tema claro a 390 px en las 54 rutas, y las 7 resoluciones en las rutas secundarias.
+
+## Fase 12.4 — K: escenarios de integración por HTTP (servidor temporal, cuentas sintéticas)
+
+Etiquetas: **local** = código real de SELAH sobre base temporal, sin red; **simulado** = adaptador falso en prueba
+unitaria; **no ejecutable** = requiere proveedor o dispositivo real.
+
+| Escenario | Resultado | Tipo |
+|---|---|---|
+| A. Inteligencia | «plan: mis tareas y mis metas» → `list_tasks` y `get_user_goals` COMPLETED, respuesta con fuente SQLite. **Defecto encontrado y corregido:** el plan local añadía `create_task` con el texto completo como título (c57ea91) | local |
+| B. Memoria | Crear 201 → recuperar → `ARCHIVED` 200 (deja de listarse) → `ACTIVE` 200 → borrar 200 → reactivar borrado 400; otra cuenta no lo ve | local |
+| C. Productividad | Tarea con autorización y reenvío → COMPLETED; agenda 200; informe Word encadenado queda BLOCKED hasta autorizar la tarea. «Crear proyecto» no lo hace el plan local (`create_project` necesita proveedor IA); cubierto en `smart-productivity.test.mjs` | local / simulado |
+| D. System Control | `/api/system/info` y `/telemetry` 200 con CPU, memoria y almacenamiento del equipo (solo lectura) | local (equipo real) |
+| E. Visión | JPEG sintético 320×240 validado (200); PNG 1×1 rechazado (400); `/api/vision` → 502 `SIN_CONFIGURAR` (sin Gemini). Análisis con proveedor falso: `vision-engine.test.mjs` 13–28 | local + simulado; **Gemini y cámara reales: no ejecutable** |
+| F. Crisis | `sources` (14 fuentes), `directory`, `simulation`, `summary` → 200; fuentes vivas sin datos por la barrera de red | local |
+| G. Aprendizaje | Tarjeta creada 201 → revisada (calidad 5) 200 → siguiente repaso +1 día → borrada; evaluaciones 200 | local |
+| H. Bienestar | Ánimo autodeclarado 201, visible para su dueño; resumen 200; **no visible** para usuario ni invitado | local |
+| I. Seguridad | Invitado: plan con `create_task` → 403 «Tu rol no permite esta acción»; `POST /api/tasks` → 403; no ve datos del admin | local |
+| J. Cancelación | Plan en espera → cancelar 200 → segunda cancelación 400 → tarea no creada. Evento `plan.cancelled` único: `cancelacion.test.mjs` | local |
+
+## Fase 12.4 — L: documentos OOXML
+
+Generados **desde la interfaz** (Control → Documentos, descarga real de Playwright) con líneas de prueba
+(`=1+1`, `+CMD|' /C calc'!A0`, `@SUMA(A1)`, `<etiquetas> & "comillas" y ñandú`). Validador sin dependencias
+(`validar-ooxml.mjs`, en la carpeta temporal de la sesión): ZIP (EOCD, directorio central, CRC32 de cada parte; un CRC
+alterado se detecta), XML bien formado (balance de etiquetas y entidades; **no** valida contra XSD),
+`[Content_Types].xml` cubre todas las partes, relaciones sin destinos rotos ni externas, partes obligatorias, sin
+macros/ActiveX/OLE, texto presente, nombres de archivo seguros.
+
+| Archivo | Partes | Resultado |
+|---|---|---|
+| DOCX | 3 | OK |
+| XLSX | 5 | OK; celdas `inlineStr`, sin `<f>`: las fórmulas quedan como texto |
+| PPTX | 6 | OK estructuralmente, **pero** `<p:sldMasterIdLst/>` vacío y sin slideMaster/slideLayout/theme: ECMA-376 exige al menos un patrón; es probable que PowerPoint pida reparar. No corregido sin poder comprobarlo |
+
+Muestras conservadas fuera del repositorio (carpeta temporal de la sesión, `muestras-ooxml/`).
+
+**Prueba manual en Office (pendiente, la hace el propietario):** abrir cada archivo en Word, Excel y PowerPoint
+desde la vista protegida; anotar si aparece «reparar», si el texto con tildes y símbolos se ve igual, y en Excel que
+`=1+1` se vea como texto (no «2») y que no aparezca aviso de contenido externo. No se abrió ninguna aplicación real.
