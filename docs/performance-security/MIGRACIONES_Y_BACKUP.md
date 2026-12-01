@@ -120,6 +120,16 @@ copió su base. Estos pasos requieren autorización del propietario y una ventan
     copiados en el paso 4 (o el `.db` de `VACUUM INTO`, sin `-wal/-shm`), volver al commit anterior con
     `git switch --detach <commit>` y arrancar. Comprobar salud y recuentos.
 
+**Estado observado el 2026-12-01 (solo lectura: `Get-CimInstance`, `Get-ChildItem`, `Get-NetTCPConnection`; nada abierto ni detenido):**
+- PID 25164 = `node.exe server.mjs`, iniciado el 30/11 23:24, a la escucha en `127.0.0.1:4173`. Su padre (PID 4892) es un
+  `bash.exe` iniciado en el mismo segundo, probablemente la consola de una sesión anterior del asistente: **no hay supervisor**
+  ni canal IPC, y quizá tampoco una consola donde pulsar `Ctrl+C`.
+- `selah.db` mide **4 KB** y `selah.db-wal` **2,7 MB** (última escritura 30/11 23:32). Los datos reales están casi todos en el
+  WAL sin checkpoint: copiar solo `selah.db` perdería prácticamente todo. Por eso el paso 4 es obligatorio tal como está.
+- Para este caso, el paso 6: si no hay consola, la única forma de detenerlo es forzarla (`Stop-Process -Id 25164`). SQLite en WAL
+  no se corrompe por una terminación forzada (las transacciones confirmadas están en el WAL y se recuperan al abrir), pero se
+  pierden las peticiones en curso. Hacerlo **solo después** del `VACUUM INTO` del paso 4 y sin actividad (paso 3).
+
 Riesgos conocidos: las migraciones son aditivas y no versionadas (un fallo deja la base parcialmente migrada y la
 siguiente apertura completa, prueba 3); no existe un paso automático de «bajar» migraciones, por eso el respaldo del paso 4
 es obligatorio.
