@@ -961,6 +961,9 @@ ruta("GET", "/api/fuentes", async (ctx) => {
 
 // ---------- SESIÓN ----------
 // Alias de compatibilidad: versiones anteriores del cliente usaban /api/auth/entrar.
+// PIN de cuentas nuevas o PIN cambiados: 6–8 dígitos. Los PIN antiguos de 4–5 dígitos siguen sirviendo para entrar.
+const PIN_NUEVO = /^\d{6,8}$/;
+
 const manejarLogin = async (ctx) => {
   if (!origenPermitido(ctx.req)) throw new HttpError(403, "Origen no permitido.");
   if (!limiteLogin.permitir(ctx.ip)) throw new HttpError(429, "Demasiados intentos. Espera un minuto.");
@@ -969,7 +972,6 @@ const manejarLogin = async (ctx) => {
   if (!validacion.ok) throw new HttpError(400, validacion.error, "NOMBRE_INVALIDO");
 
   const pin = String(ctx.body?.pin || "");
-  const pinValido = /^\d{4,8}$/.test(pin);
   const clavePin = `${ctx.ip}:${normalizarClave(validacion.valor)}`;
   const clave = normalizarClave(validacion.valor);
   let usuario = get("SELECT * FROM users WHERE name_key = ?", clave);
@@ -977,8 +979,8 @@ const manejarLogin = async (ctx) => {
   const esPrimerUsuario = !usuario && total === 0;
 
   if (esPrimerUsuario) {
-    if (!pinValido) {
-      throw new HttpError(400, "La primera cuenta es la administradora: define un PIN de 4 a 8 números.", "PIN_REQUERIDO");
+    if (!PIN_NUEVO.test(pin)) {
+      throw new HttpError(400, "La primera cuenta es la administradora: define un PIN de 6 a 8 números.", "PIN_REQUERIDO");
     }
     if (!limitePin.permitir(clavePin)) throw new HttpError(429, "Demasiados intentos de PIN. Espera un minuto.");
     const creado = ahora();
@@ -996,31 +998,19 @@ const manejarLogin = async (ctx) => {
       ahora()
     );
   } else if (!usuario) {
-    const r = run(
-      "INSERT INTO users (name, name_key, role, pin_hash, created_at, last_seen) VALUES (?, ?, 'usuario', ?, ?, ?)",
-      validacion.valor, clave, pinValido ? hashPin(pin) : null, ahora(), ahora()
-    );
-    usuario = get("SELECT * FROM users WHERE id = ?", r.id);
-    auditar(usuario.id, "usuario_creado", ctx.req, { rol: "usuario" });
-    run(
-      "INSERT INTO notifications (user_id, kind, title, body, created_at) VALUES (?, 'info', ?, ?, ?)",
-      usuario.id,
-      "Bienvenido a SELAH",
-      "Tu espacio local está listo. Activa un PIN en Seguridad → Contraseñas.",
-      ahora()
-    );
+    // Registro público deshabilitado: solo un administrador crea cuentas. Misma respuesta que un PIN
+    // incorrecto para no revelar qué nombres existen.
+    throw new HttpError(403, "Nombre o PIN incorrecto.", "PIN_INCORRECTO");
   } else {
-    if (usuario.pin_hash) {
-      if (!limitePin.permitir(clavePin)) throw new HttpError(429, "Demasiados intentos de PIN. Espera un minuto.");
-      if (!verificarPin(pin, usuario.pin_hash)) {
-        throw new HttpError(403, "PIN incorrecto.", "PIN_INCORRECTO");
-      }
-      limitePin.reiniciar(clavePin);
-    } else if (pinValido) {
-      const nuevoHash = hashPin(pin);
-      run("UPDATE users SET pin_hash = ? WHERE id = ?", nuevoHash, usuario.id);
-      usuario.pin_hash = nuevoHash;
+    // Una cuenta sin PIN ya no se abre solo con el nombre ni acepta que el visitante le fije un PIN.
+    if (!usuario.pin_hash) {
+      throw new HttpError(403, "Esta cuenta no tiene PIN. Pide a un administrador que te asigne uno.", "PIN_NO_CONFIGURADO");
     }
+    if (!limitePin.permitir(clavePin)) throw new HttpError(429, "Demasiados intentos de PIN. Espera un minuto.");
+    if (!verificarPin(pin, usuario.pin_hash)) {
+      throw new HttpError(403, "Nombre o PIN incorrecto.", "PIN_INCORRECTO");
+    }
+    limitePin.reiniciar(clavePin);
     run("UPDATE users SET name = ?, last_seen = ? WHERE id = ?", validacion.valor, ahora(), usuario.id);
     usuario.name = validacion.valor;
   }
@@ -1085,7 +1075,7 @@ ruta("POST", "/api/me/pin", async (ctx) => {
   const actual = String(ctx.body?.actual || "");
   const clavePin = `${ctx.ip}:pin:${u.id}`;
   if (!limitePin.permitir(clavePin)) throw new HttpError(429, "Demasiados intentos de PIN. Espera un minuto.");
-  if (!/^\d{4,8}$/.test(pin)) throw new HttpError(400, "El PIN debe tener entre 4 y 8 números.");
+  if (!PIN_NUEVO.test(pin)) throw new HttpError(400, "El PIN debe tener entre 6 y 8 números.");
 
   const fila = get("SELECT pin_hash FROM users WHERE id = ?", u.id);
   if (fila?.pin_hash && !verificarPin(actual, fila.pin_hash)) {
@@ -2492,12 +2482,42 @@ ruta("POST", "/api/admin/restore", async (ctx) => {
 ruta("GET", "/api/admin/users", async (ctx) => {
   esAdmin(ctx);
   const usuarios = all(
-    `SELECT u.id, u.name, u.role, u.created_at, u.last_seen,
+    `SELECT u.id, u.name, u.role, u.created_at, u.last_seen, (u.pin_hash IS NOT NULL) AS tiene_pin,
             (SELECT COUNT(*) FROM messages m WHERE m.user_id = u.id) AS mensajes,
             (SELECT COUNT(*) FROM moods mo WHERE mo.user_id = u.id) AS animos
        FROM users u ORDER BY u.id`
   );
   json(ctx.res, 200, { usuarios });
+});
+
+ruta("POST", "/api/admin/users", async (ctx) => {
+  const admin = esAdmin(ctx);
+  const validacion = validarNombre(ctx.body?.nombre);
+  if (!validacion.ok) throw new HttpError(400, validacion.error, "NOMBRE_INVALIDO");
+  const pin = String(ctx.body?.pin || "");
+  if (!PIN_NUEVO.test(pin)) throw new HttpError(400, "El PIN debe tener entre 6 y 8 números.", "PIN_REQUERIDO");
+  const rol = ["admin", "usuario", "invitado"].includes(ctx.body?.role) ? ctx.body.role : "usuario";
+  const clave = normalizarClave(validacion.valor);
+  if (get("SELECT 1 AS x FROM users WHERE name_key = ?", clave)) throw new HttpError(409, "Ya existe una cuenta con ese nombre.");
+  const r = run(
+    "INSERT INTO users (name, name_key, role, pin_hash, created_at) VALUES (?, ?, ?, ?, ?)",
+    validacion.valor, clave, rol, hashPin(pin), ahora()
+  );
+  auditar(admin.id, "usuario_creado", ctx.req, `${r.id}:${rol}`);
+  json(ctx.res, 201, { ok: true, id: r.id });
+});
+
+ruta("PUT", "/api/admin/users/:id/pin", async (ctx) => {
+  const admin = esAdmin(ctx);
+  const id = Number(ctx.params.id);
+  const pin = String(ctx.body?.pin || "");
+  if (!PIN_NUEVO.test(pin)) throw new HttpError(400, "El PIN debe tener entre 6 y 8 números.", "PIN_REQUERIDO");
+  if (!get("SELECT 1 AS x FROM users WHERE id = ?", id)) throw new HttpError(404, "Usuario no encontrado.");
+  run("UPDATE users SET pin_hash = ? WHERE id = ?", hashPin(pin), id);
+  // Restablecer el PIN cierra las sesiones abiertas de esa cuenta (salvo las del propio admin).
+  if (id !== admin.id) run("DELETE FROM sessions WHERE user_id = ?", id);
+  auditar(admin.id, "pin_restablecido", ctx.req, String(id));
+  json(ctx.res, 200, { ok: true });
 });
 
 ruta("PATCH", "/api/admin/users/:id", async (ctx) => {
@@ -2557,6 +2577,8 @@ ruta("POST", "/api/dev/login", async (ctx) => {
   const clave = normalizarClave(validacion.valor);
   const pinDev = env("SELAH_DEV_PIN", "1234");
   let u = get("SELECT * FROM users WHERE name_key = ?", clave);
+  // Incluso en modo desarrollo, una cuenta existente exige su PIN (antes bastaba el nombre).
+  if (u && !verificarPin(String(ctx.body?.pin || pinDev), u.pin_hash)) throw new HttpError(403, "PIN incorrecto.", "PIN_INCORRECTO");
   if (!u) {
     const r = run(
       "INSERT INTO users (name, name_key, role, pin_hash, created_at, last_seen) VALUES (?, ?, 'admin', ?, ?, ?)",

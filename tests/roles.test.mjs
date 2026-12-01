@@ -45,11 +45,14 @@ before(async () => {
   }
   assert.ok(listo, `Servidor de pruebas no arrancó:\n${salida}`);
 
-  let r = await pedir("POST", "/api/auth/login", { nombre: "Ana Prueba", pin: "1234" });
+  let r = await pedir("POST", "/api/auth/login", { nombre: "Ana Prueba", pin: "123456" });
   assert.equal(r.status, 200);
   adminCookie = (r.headers.get("set-cookie") || "").split(";")[0];
 
-  r = await pedir("POST", "/api/auth/login", { nombre: "Beto Prueba" });
+  // Registro público deshabilitado: el admin crea la cuenta con PIN y luego la persona entra.
+  r = await pedir("POST", "/api/admin/users", { nombre: "Beto Prueba", pin: "654321" }, adminCookie);
+  assert.equal(r.status, 201);
+  r = await pedir("POST", "/api/auth/login", { nombre: "Beto Prueba", pin: "654321" });
   assert.equal(r.status, 200);
   invitadoCookie = (r.headers.get("set-cookie") || "").split(";")[0];
 

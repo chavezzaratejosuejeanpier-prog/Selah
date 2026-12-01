@@ -76,7 +76,7 @@ test("login: el primer usuario necesita PIN", async () => {
   assert.equal(respuesta.status, 400);
   assert.equal(datos.codigo, "PIN_REQUERIDO");
 
-  respuesta = await pedir("POST", "/api/auth/login", { nombre: "Ana Prueba", pin: "1234" });
+  respuesta = await pedir("POST", "/api/auth/login", { nombre: "Ana Prueba", pin: "123456" });
   datos = await respuesta.json();
   assert.equal(respuesta.status, 200);
   assert.equal(datos.usuario.rol, "admin");

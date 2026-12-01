@@ -64,7 +64,7 @@ const reposo = await muestra();
 salida.memoriaReposoMB = Object.fromEntries(Object.entries(reposo.mem).map(([k, v]) => [k, mb(v)]));
 
 // Usuario y datos sintéticos.
-let r = await pedir("POST", "/api/auth/login", { nombre: "Bench Sintetico", pin: "4826" });
+let r = await pedir("POST", "/api/auth/login", { nombre: "Bench Sintetico", pin: "482613" });
 cookie = (r.headers.get("set-cookie") || "").split(";")[0];
 for (let i = 0; i < 20; i++) await pedir("POST", "/api/moods", { score: 1 + (i % 5), energy: 1 + (i % 5), note: `nota sintetica ${i}` });
 for (let i = 0; i < 20; i++) await pedir("POST", "/api/memory", { texto: `Dato sintetico numero ${i} sobre tema ${i * 7}`, confirmado: true });
@@ -86,7 +86,8 @@ await espera(61_000);
 // Carga moderada: 5 sesiones concurrentes × 40 solicitudes a endpoints locales baratos.
 const sesiones = [];
 for (let s = 0; s < 5; s++) {
-  const res = await fetch(BASE + "/api/auth/login", { method: "POST", headers: { "Content-Type": "application/json", Origin: BASE }, body: JSON.stringify({ nombre: `Carga ${"abcde"[s]}`, pin: "7391" }) });
+  await pedir("POST", "/api/admin/users", { nombre: `Carga ${"abcde"[s]}`, pin: "739104" });
+  const res = await fetch(BASE + "/api/auth/login", { method: "POST", headers: { "Content-Type": "application/json", Origin: BASE }, body: JSON.stringify({ nombre: `Carga ${"abcde"[s]}`, pin: "739104" }) });
   sesiones.push((res.headers.get("set-cookie") || "").split(";")[0]);
 }
 const lat = []; let errores = 0, limitadas = 0; const ta = performance.now();

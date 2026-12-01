@@ -176,7 +176,7 @@ $("#formEntrar")?.addEventListener("submit", async (evento) => {
         break;
       } catch (fallido) {
         fallos.push(fallido);
-        if (["PIN_INCORRECTO", "PIN_REQUERIDO"].includes(fallido.codigo)) throw fallido;
+        if (["PIN_INCORRECTO", "PIN_REQUERIDO", "PIN_NO_CONFIGURADO"].includes(fallido.codigo)) throw fallido;
         if (fallido.status !== 405 && fallido.status !== 404 && fallido.status !== 403) throw fallido;
       }
     }
@@ -195,7 +195,7 @@ $("#formEntrar")?.addEventListener("submit", async (evento) => {
     primerIngreso = Boolean(datos.primerIngreso);
     await mostrarEnlace(datos);
   } catch (fallo) {
-    errorNodo.textContent = [403, 404, 405].includes(fallo.status) && fallo.codigo !== "PIN_INCORRECTO"
+    errorNodo.textContent = [403, 404, 405].includes(fallo.status) && !["PIN_INCORRECTO", "PIN_NO_CONFIGURADO"].includes(fallo.codigo)
       ? "No se pudo conectar con el servidor correcto. Cierra la ventana negra (Ctrl+C), abre iniciar.cmd y entra a http://127.0.0.1:4173"
       : fallo.message;
     if (fallo.codigo === "PIN_REQUERIDO" || fallo.codigo === "PIN_INCORRECTO") {

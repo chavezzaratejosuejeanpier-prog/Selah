@@ -43,17 +43,24 @@ async function usuarios(root, ctx) {
                 ${lista.map((u) => `
                   <tr>
                     <td>${u.id}</td>
-                    <td><b>${esc(u.name)}</b></td>
+                    <td><b>${esc(u.name)}</b>${u.tiene_pin ? "" : ' <span class="chip">sin PIN</span>'}</td>
                     <td><span class="chip ${u.role === "admin" ? "chip--oro" : ""}">${esc(u.role)}</span></td>
                     <td>${u.mensajes}</td>
                     <td>${u.animos}</td>
                     <td>${u.last_seen ? hace(u.last_seen) : "—"}</td>
-                     <td>${u.id === estado.usuario.id ? '<span class="texto-tenue">tú</span>' : `<button class="btn btn--chico" data-rol="${u.id}" data-siguiente="${{ admin: "usuario", usuario: "invitado", invitado: "admin" }[u.role] || "usuario"}">Hacer ${{ admin: "usuario", usuario: "invitado", invitado: "admin" }[u.role] || "usuario"}</button>`}</td>
+                     <td>${u.id === estado.usuario.id ? '<span class="texto-tenue">tú</span>' : `<button class="btn btn--chico" data-rol="${u.id}" data-siguiente="${{ admin: "usuario", usuario: "invitado", invitado: "admin" }[u.role] || "usuario"}">Hacer ${{ admin: "usuario", usuario: "invitado", invitado: "admin" }[u.role] || "usuario"}</button>
+                       <button class="btn btn--chico btn--fantasma" data-pin="${u.id}" aria-label="Asignar PIN a ${esc(u.name)}">PIN</button>`}</td>
                   </tr>`).join("")}
               </tbody>
             </table>
           </div>
-          <p class="texto-tenue mt-8">Los usuarios se crean al entrar con su nombre. Aquí puedes cambiar roles; no se almacenan contraseñas de cuenta.</p>
+          <p class="texto-tenue mt-8">Solo el administrador crea cuentas. Cada cuenta entra con su nombre y su PIN (guardado con scrypt). Asignar un PIN cierra las sesiones abiertas de esa cuenta.</p>
+          <form id="formNuevoUsuario" class="mt-12">
+            <div class="campo"><label for="nuevoNombre">Nombre</label><input id="nuevoNombre" maxlength="40" autocomplete="off" required></div>
+            <div class="campo mt-8"><label for="nuevoPin">PIN (6 a 8 números)</label><input id="nuevoPin" type="password" inputmode="numeric" pattern="[0-9]{6,8}" maxlength="8" autocomplete="new-password" required></div>
+            <div class="campo mt-8"><label for="nuevoRol">Rol</label><select id="nuevoRol"><option value="usuario">Usuario</option><option value="invitado">Invitado</option><option value="admin">Administrador</option></select></div>
+            <button class="btn btn--chico mt-8" type="submit">Crear cuenta</button>
+          </form>
         </div>
       </article>
 
@@ -61,7 +68,7 @@ async function usuarios(root, ctx) {
         <article class="tarjeta">
           <header class="tarjeta__cab"><h3><span class="led"></span> CÓMO FUNCIONA</h3></header>
           <div class="tarjeta__cuerpo">
-            <p class="texto-suave" style="font-size:.78rem">El primer nombre que entra se convierte en administrador. Cada persona tiene su propio historial, ánimo, metas y notas en la misma base local. El rol se cambia en ciclo: admin → usuario → invitado.</p>
+            <p class="texto-suave" style="font-size:.78rem">La primera cuenta es la administradora. Las demás las crea el administrador con un PIN. Cada persona tiene su propio historial, ánimo, metas y notas en la misma base local. El rol se cambia en ciclo: admin → usuario → invitado.</p>
             <div class="alerta alerta--oro mt-8"><span>${icono("ojo", 15)}</span><div><b>Invitado:</b> puede explorar los módulos y leer sus datos, pero no crear, modificar ni exportar nada. Para dar permisos completos, cámbialo a usuario.</div></div>
             <div class="alerta alerta--oro mt-12"><span>${icono("candado", 15)}</span><div>Para uso personal, un solo usuario es suficiente. Si compartes la computadora, cada quien entra con su nombre y ve solo sus datos.</div></div>
           </div>
@@ -91,6 +98,28 @@ async function usuarios(root, ctx) {
       } catch (error) {
         toast(error.message, "error");
       }
+    });
+  });
+
+  $("#formNuevoUsuario", root).addEventListener("submit", async (evento) => {
+    evento.preventDefault();
+    try {
+      await api("/api/admin/users", { method: "POST", body: { nombre: $("#nuevoNombre", root).value, pin: $("#nuevoPin", root).value, role: $("#nuevoRol", root).value } });
+      toast("Cuenta creada.", "ok");
+      ir("administracion", "usuarios");
+    } catch (error) { toast(error.message, "error"); }
+  });
+
+  $$("[data-pin]", root).forEach((boton) => {
+    boton.addEventListener("click", async () => {
+      // shortcut: prompt() muestra el PIN en claro mientras se escribe; cambiar a un modal con input password si molesta.
+      const pin = prompt("Nuevo PIN para esta cuenta (6 a 8 números):");
+      if (!pin) return;
+      try {
+        await api(`/api/admin/users/${boton.dataset.pin}/pin`, { method: "PUT", body: { pin } });
+        toast("PIN asignado. Se cerraron las sesiones de esa cuenta.", "ok");
+        ir("administracion", "usuarios");
+      } catch (error) { toast(error.message, "error"); }
     });
   });
 

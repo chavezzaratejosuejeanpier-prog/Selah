@@ -144,7 +144,7 @@ async function contrasenas(root, ctx) {
           <div class="tarjeta__cuerpo">
             <p class="texto-suave" style="font-size:.76rem">Protege la sesión de SELAH en esta computadora. Se guarda con scrypt (sal + hash), nunca en texto plano.</p>
             <div class="campo"><label for="pinActual">PIN actual (si ya tienes)</label><input id="pinActual" type="password" inputmode="numeric" maxlength="8" placeholder="••••"></div>
-            <div class="campo"><label for="pinNuevo">PIN nuevo (4–8 dígitos)</label><input id="pinNuevo" type="password" inputmode="numeric" maxlength="8" placeholder="••••"></div>
+            <div class="campo"><label for="pinNuevo">PIN nuevo (6–8 dígitos)</label><input id="pinNuevo" type="password" inputmode="numeric" maxlength="8" placeholder="••••"></div>
             <button class="btn btn--bloque" id="pinGuardar">${icono("candado", 14)} Guardar PIN</button>
             <div class="campo mt-12"><label for="bloqueoMin">Bloqueo por inactividad</label>
               <select id="bloqueoMin">
@@ -247,7 +247,7 @@ async function contrasenas(root, ctx) {
 
   $("#pinGuardar", root).addEventListener("click", async () => {
     const pin = $("#pinNuevo", root).value;
-    if (!/^\d{4,8}$/.test(pin)) return toast("El PIN debe tener entre 4 y 8 números.", "error");
+    if (!/^\d{6,8}$/.test(pin)) return toast("El PIN debe tener entre 6 y 8 números.", "error");
     try {
       await api("/api/me/pin", { method: "POST", body: { pin, actual: $("#pinActual", root).value } });
       toast("PIN guardado con scrypt.", "ok");

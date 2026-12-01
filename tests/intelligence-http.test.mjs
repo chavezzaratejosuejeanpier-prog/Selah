@@ -39,7 +39,7 @@ before(async () => {
     try { listo = (await fetch(BASE + "/api/health")).ok; } catch {}
   }
   assert.ok(listo, `Servidor no arrancó:\n${salida}`);
-  const r = await pedir("POST", "/api/auth/login", { nombre: "Ana Prueba", pin: "1234" });
+  const r = await pedir("POST", "/api/auth/login", { nombre: "Ana Prueba", pin: "123456" });
   assert.equal(r.status, 200);
   cookie = (r.headers.get("set-cookie") || "").split(";")[0];
 });
