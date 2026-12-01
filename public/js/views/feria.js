@@ -145,8 +145,12 @@ export async function feria(root, ctx) {
     return { w: caja.width, h: caja.height };
   }
 
+  // Un solo ciclo: cuadro guarda el rAF pendiente (0 = ninguno). Oculta → se pausa; visible → reanudar() lo retoma.
+  let cuadro = 0;
+  const reducir = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const reanudar = () => { if (animando && !document.hidden && !cuadro) cuadro = requestAnimationFrame(dibujar); };
   let dim = dimensionar();
-  const observador = new ResizeObserver(() => { dim = dimensionar(); });
+  const observador = new ResizeObserver(() => { dim = dimensionar(); reanudar(); }); // redimensionar borra el lienzo
   observador.observe(canvas.parentElement);
 
   const gotas = Array.from({ length: 60 }, () => ({
@@ -154,6 +158,7 @@ export async function feria(root, ctx) {
   }));
 
   function dibujar() {
+    cuadro = 0;
     if (!animando || document.hidden) return;
     t += 0.016;
     const { w, h } = dim;
@@ -253,9 +258,11 @@ export async function feria(root, ctx) {
     ctx2d.fillText("SELAH", cx, cy + 4);
     ctx2d.textAlign = "left";
 
-    requestAnimationFrame(dibujar);
+    if (!reducir.matches) cuadro = requestAnimationFrame(dibujar); // movimiento reducido: un cuadro quieto
   }
-  requestAnimationFrame(dibujar);
+  document.addEventListener("visibilitychange", reanudar);
+  reducir.addEventListener("change", reanudar);
+  reanudar();
 
   function narrar(texto) {
     if (narracion) estado.vozApi?.hablar(texto);
@@ -352,6 +359,10 @@ export async function feria(root, ctx) {
 
   ctx.alSalir(() => {
     animando = false;
+    cancelAnimationFrame(cuadro);
+    cuadro = 0;
+    document.removeEventListener("visibilitychange", reanudar);
+    reducir.removeEventListener("change", reanudar);
     clearInterval(intervalo);
     observador.disconnect();
     estado.vozApi?.detener();
