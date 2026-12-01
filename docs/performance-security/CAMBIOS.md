@@ -83,3 +83,23 @@ Pruebas: ver PRUEBAS.md.
 
 `.backup-fase12/` conserva la versión anterior a la Fase 12 (sin `.env` ni bases). Con Git ya no hace falta: el commit
 `d74cee4` contiene el estado de partida de la 12.1, y `.backup-*/` está excluido del repositorio.
+
+## Fase 12.3 — commits
+
+| Commit | Bloque |
+|---|---|
+| a623498 | A (G2) límite propio para estáticos, 304 |
+| cf466e9 | B bloqueo del chat (bucle MutationObserver ↔ `setEstado`) |
+| 15fe89e | Historial: conservación, «¿Confirmas?» tras navegar, origen auditado |
+| a12e55d | C1 tarjeta de plan; Autorizar/Cancelar en todas las copias |
+| a3ab0d8 | D modales (focus trap, nombre, foco) y logout unificado |
+| 15679c8 | E animación de la Sala de Crisis |
+| a9ffff3 | C2/C3 invitado y logout; selectores de capacidades |
+| 46a662e | G indicadores del panel por su origen |
+| b50a7f0 | PWA: versión de caché y prueba de precarga |
+| c5eaf4b | Pruebas sin credenciales reales |
+| 4a341ec | CSS `.enlace`, accesibilidad, objetivos táctiles |
+
+Archivos: `server.mjs`, `public/sw.js`, `public/style.css`, `public/index.html`, `public/js/{app,core,sphere,intel-plan,capacidades-ui}.js`,
+`public/js/views/{feria,memoria,administracion,seguridad,panel,nucleo}.js`, `package.json`,
+`tests/{peticiones,frontend,sse,estabilizacion}.test.mjs`, `tests/{sin-claves,sse-prolongada,medir-rendimiento}.mjs`.

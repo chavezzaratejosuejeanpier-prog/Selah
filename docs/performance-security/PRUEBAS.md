@@ -68,3 +68,31 @@ Script prolongado: `node tests/sse-prolongada.mjs <min>` (ejecutado 15,14 min). 
 ## No ejecutado
 
 Pruebas visuales de las 54 rutas (12.3/12.4), apertura real de DOCX/XLSX/PPTX en Office, dispositivos reales (micrófono, cámara).
+
+## Fase 12.3 — nuevas (200/200; cada una comprobada fallando con el código anterior salvo donde se indica)
+
+| Archivo | Qué cubre |
+|---|---|
+| `peticiones.test.mjs` (2) | Separación del limitador: recargas no agotan la API, la API sigue limitada, rutas manipuladas no evaden, desconocidas protegidas, Retry-After, ETag/304, límite estático propio |
+| `frontend.test.mjs` (DOM simulado, 4) | Esfera: `setEstado` desde un observador no entra en bucle; movimiento reducido sin ReferenceError. PWA: precarga completa y sin `/api/` (pasa también antes; protege el futuro). Pruebas sin credenciales reales |
+| `sse.test.mjs` (1) | Historial se conserva al conversar, cancelar un plan, reconectar SSE, cerrar sesión y con borrado de otra cuenta; borrado auditado con origen |
+| `estabilizacion.test.mjs` (aserción nueva) | Todo id de capacidades UI existe |
+
+`npm test` corre ahora con `node --import ./tests/sin-claves.mjs --test …`.
+
+## Fase 12.3 — navegador (Playwright, servidor y base temporales, cuentas sintéticas)
+
+| Caso | Resultado |
+|---|---|
+| Chat (bloqueo) | Antes: la vista Núcleo congelaba el renderer (~108 % CPU) al primer cambio de estado. Después: «hola» 969 ms, aprobación 69 ms, 0 long tasks, 0 errores |
+| Historial | Enviar, navegar y recargar: ids conservados, 0 DELETE. La pregunta «¿Confirmas?» ya no desaparece al cambiar de vista |
+| C1 tarjeta de plan | Creación (AWAITING_APPROVAL, 50 %), Autorizar, reenvío → COMPLETED 100 % y tarea creada; Cancelar → tarea no creada y tarjeta CANCELLED en todas las copias; eventos SSE en orden; 1 → 1 conexiones |
+| C2 invitado | Sin datos ni botones de administración, toda escritura 403, ningún Autorizar, chat deshabilitado en las tres formas, aviso de modo invitado |
+| C3 logout | SSE 1 → 0, bienvenida, sin historial en memoria ni chat en el DOM, cookie anterior 401, Atrás y ruta privada → bienvenida |
+| Modales | Editar recuerdo y cerrar sesión: nombre accesible, foco dentro, Tab atrapado, Escape, foco restaurado, validación, cancelar sin peticiones, guardar = 1 PATCH, 0 diálogos nativos; 360 px y 1280 px, temas noche y amanecer |
+| Feria | Visible 146 rAF/s (pantalla de 144 Hz); oculta 0; 5 ciclos ocultar/mostrar reanudan; al salir 0; 6 montajes → 1 ciclo; movimiento reducido 0 rAF/s con cuadro quieto |
+| Esfera | 9 estados ≈145 cuadros/s, 0,53 ms medio por cuadro (máx. 3,6 ms), 190×190 a DPR 1; tras 10 montajes igual (sin ciclos duplicados); 0 en vistas sin esfera y con movimiento reducido; heap JS 8 MB |
+| Offline | Peticiones externas bloqueadas: 0 intentos, 14 rutas con contenido, 0 errores. SW: 58 entradas, 0 de `/api/` |
+| Responsive | 7 tamaños × 5 vistas sin scroll horizontal global |
+
+Nota de método: cuando la ventana del navegador queda tapada, Chrome limita rAF a ~1–2/s; se usó `bringToFront` antes de medir.

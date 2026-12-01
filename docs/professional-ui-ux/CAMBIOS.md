@@ -79,3 +79,12 @@ Resultado: 8/8 en ese archivo ejecutado a las 22:31 (dentro del silencio) y
 No hay repositorio Git en el workspace. Para revertir: eliminar la sección 17 de
 `style.css` (desde `/* 17. SELAH 4.0 ...` hasta el final), restaurar
 `sphere.js`, el `theme-color`, `data-estado` y el nombre de caché del SW.
+
+## Fase 12.3 (correcciones localizadas, sin rediseño)
+
+- `style.css` 14B: la capa «Enlace con el núcleo» se aplica por `#enlace`. Con `.enlace`, cada enlace de texto se volvía
+  una capa fija del tamaño de su contenedor: el panel a 1920×1080 se veía en blanco y no se podía pulsar.
+- `.tabla td > a`: alto táctil 29 px.
+- Panel: bloque «Monitores» con etiqueta AUTODECLARADO, origen y antigüedad de cada valor; «Suma de los 4» en vez de NODOS.
+- Modal compartido (`core.js`): nombre accesible, foco, Tab atrapado, foco restaurado; edición de recuerdos en modal.
+- La identidad (oro, cian, violeta, paletas, barra lateral, transiciones) no se tocó.

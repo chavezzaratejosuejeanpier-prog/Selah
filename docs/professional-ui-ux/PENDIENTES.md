@@ -46,3 +46,14 @@ cuotas externas desconocidas, conectores externos deshabilitados y riesgo
 conocido de restauración de recuerdos eliminados.
 
 No se declaró SELAH 4.0 estable: la versión visible sigue siendo 3.1.
+
+## Estado tras la Fase 12.3
+
+- Punto 6 (accesibilidad): parcial. Modal con nombre, focus trap, Escape y foco restaurado; 12 controles con nombre
+  accesible; objetivos táctiles en tablas. Sin auditoría WCAG; no se declara conformidad.
+- Punto 7 (pruebas visuales): parcial. 7 tamaños × 5 vistas (panel, núcleo, feria, sismos, administración) sin scroll
+  horizontal global; capturas reales con datos sintéticos en `capturas/12-3/` (carpeta ignorada por git). No hay
+  comparativa «antes» de esos tamaños: SIN_BASELINE.
+- Punto 8 (rendimiento): esfera y feria medidas (PRUEBAS.md de performance-security, Fase 12.3).
+- Punto 9 (tema claro): verificado en el modal de edición (amanecer, 360 y 1280 px). Resto de vistas internas no.
+- Punto 1 (módulo por módulo): sigue sin hacerse. En la 12.3 solo hubo correcciones localizadas.

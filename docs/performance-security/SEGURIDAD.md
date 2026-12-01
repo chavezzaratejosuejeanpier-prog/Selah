@@ -93,5 +93,22 @@ el proxy de teselas solo acepta enteros. `automation.mjs` y `telegram-bot.mjs` u
 
 | ID | Prioridad | Riesgo | Recomendación |
 |---|---|---|---|
-| G2 | P2 | El límite general (240/min por IP) cuenta los ~55 archivos estáticos de cada carga: recargas o navegación rápida → 429 en módulos JS y vista en blanco (observado en Playwright). | Decisión del usuario: limitar solo `/api/*` (cambio preparado, no aplicado) o reducir peticiones estáticas en 12.3. |
+| G2 | P2 | El límite general (240/min por IP) cuenta los ~55 archivos estáticos de cada carga: recargas o navegación rápida → 429 en módulos JS y vista en blanco (observado en Playwright). | **Resuelto en 12.3** con autorización expresa del usuario (ver abajo). |
 | G3 | P3 | Observado una vez y no reproducido: 2 `DELETE /api/chat/history` sin acción aparente (navegador visible, posible interacción externa). | Ambas rutas exigen confirmación en un modal; vigilar. |
+
+## Fase 12.3 — corregidos
+
+| Id | Hallazgo | Corrección | Prueba / evidencia |
+|---|---|---|---|
+| G2 | El límite general (240/min) contaba los archivos de `public/` | Autorización del usuario: «Autorizo separar la política de limitación de solicitudes de la API y la de los recursos estáticos públicos locales». `limiteEstatico` 1200/min por IP solo para GET/HEAD fuera de `/api/` (que únicamente sirven `public/`); todo lo demás (API, teselas, rutas desconocidas, POST a estáticos) sigue en 240/min. Login, PIN, chat, voz y SSE sin cambios. Rutas manipuladas (`/%61pi/`, `/api%2F`, `/API/`) no evaden: caen en estáticos → 404. ETag/Last-Modified y 304 | `peticiones.test.mjs` (2 pruebas, fallan con el código anterior). Antes: 5 recargas → 429 en módulos JS; después: 5 recargas + 20 `/api/health` cada una → todo 200, y la API sigue dando 429 al agotar su cupo |
+| T1 | **`OPENAI_API_KEY` real en el entorno de Windows llegaba a los servidores de prueba** (`{ ...process.env }`; `supervisor.test` arranca en el workspace y lee `.env`). Los mensajes de chat no resueltos localmente podían ir a OpenAI con la clave real durante pruebas de la 12.2 y la 12.3. No hay registro que lo confirme (bases temporales borradas); los ~736 ms de `POST /api/chat` frente a ~10 ms locales lo hacen probable | `tests/sin-claves.mjs` (precarga `--import` en `npm test`, `sse-prolongada.mjs`, `medir-rendimiento.mjs`): toda variable de credenciales del entorno y de los nombres de `.env` queda en "" | `frontend.test.mjs`: el proceso y un hijo con `{ ...process.env }` no ven claves (falla sin la precarga). 200/200 sin claves |
+| C2a | El invitado veía el chat habilitado (la capacidad apuntaba a `#chatForm`, que no existe) y cada mensaje terminaba en 403 | Selectores reales (`#chatNucleoForm`, `#chatPanelForm`, `#terminalForm`); `#diaForm`; fuera `#notaGuardar` y `#calEnviar` (inexistentes). El saludo no se envía sin capacidad de chat | `estabilizacion.test.mjs`: cada id de `SELECTORES_POR_CAPACIDAD` existe en `public/` (falla con el código anterior) |
+| H1 | Borrados de historial sin origen identificable | `DELETE /api/chat/history?origen=chat|privacidad` y auditoría `historial_borrado` con `{ origen }` (otro valor → desconocido) | `sse.test.mjs` (conservación + auditoría) |
+
+## Fase 12.3 — abiertos
+
+- Las 2 eliminaciones de historial vistas en la 12.2 **no se reprodujeron**; sin evidencia para atribuirlas. Desde ahora
+  cada borrado queda auditado con su origen.
+- La clave de OpenAI sigue en el entorno de Windows (no se tocó: es configuración del usuario). Revisar en el panel de
+  OpenAI el uso de la clave en las fechas de las pruebas y rotarla si se considera necesario.
+- Cancelar un plan en AWAITING_APPROVAL no emite `plan.cancelled` por SSE (solo anula la aprobación pendiente).

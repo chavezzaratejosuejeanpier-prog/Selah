@@ -1,19 +1,24 @@
 # Pendientes y punto de continuación
 
-## Punto exacto de continuación (Fase 12.3, interrumpida por límite de uso)
+## Punto exacto de continuación (tras Fase 12.3)
 
-Hecho y con commit: G2 (a623498), bloqueo del chat (cf466e9), historial (15fe89e), C1 tarjetas de plan (a12e55d),
-D modales + logout unificado (este commit). **La Fase 12.3 no está completa.**
+Bloques de la 12.3 con código, pruebas y commit: G2, bloqueo del chat, historial, C1, C2, C3, D modales, E feria,
+panel (indicadores), PWA, fuentes/offline (sin cambios necesarios), esfera (medida, sin cambios), CSS `.enlace`,
+accesibilidad y responsive parciales. Suite 200/200. **La Fase 12 no está completa; SELAH 4.0 no se declara estable.**
 
-Siguiente, en orden:
-1. D: verificar el modal en tema claro: el valor real es `data-tema="amanecer"`; en la prueba se usó "claro", así que no se verificó.
-   Con 360 px el modal cabe (18–332 px). Falta añadir pruebas automatizadas de los modales.
-2. C3 logout por la interfaz: sesión invalidada, EventSource cerrado, volver atrás sin datos. Los 3 botones ya usan `cerrarSesion`.
-3. C2 invitado por la interfaz (Invitado Sintetico).
-4. E feria.js (document.hidden → return sin reprogramar); después los bloques P2 y PWA; documentación de 12.3 en SEGURIDAD, PRUEBAS y CAMBIOS.
-Notas: cancelar un plan en AWAITING_APPROVAL no emite `plan.cancelled` por SSE (solo borra la aprobación pendiente).
-El borrado inesperado del historial no se reprodujo; ahora cada borrado se audita con `origen`.
+**Acción del usuario recomendada:** la variable `OPENAI_API_KEY` del entorno de Windows llegó a servidores de prueba
+anteriores a c5eaf4b (SEGURIDAD.md, T1). Revisar el uso de esa clave y rotarla si procede.
 
+Fase 12.4, en este orden:
+
+1. Refinamiento de vistas (P2 #14, no iniciado): Visión, Control, Productividad, Territorio, Crisis, Aprendizaje,
+   Bienestar, Acompañamiento, Espiritual, Noticias, Conexiones, Seguridad, Administración. Solo se revisaron 5 vistas
+   en responsive/accesibilidad (panel, núcleo, feria, sismos, administración) y 5 en nombres accesibles.
+2. CSS secciones 17–18: solo se corrigió la colisión `.enlace`; no se revisaron sombras, backdrop-filter ni scrolls anidados.
+3. Accesibilidad en el resto de vistas (nombres, foco, contraste medido). No se declara conformidad WCAG.
+4. `plan.cancelled` por SSE al cancelar un plan en espera de aprobación.
+5. Fase 12.2 pendiente: SSE prolongado de 60+ min (deriva de RSS).
+6. Medición comparable de inicio de sesión/navegación con `tests/medir-rendimiento.mjs` tras G2 (no se repitió).
 
 ## Punto exacto de continuación (tras Fase 12.2)
 
