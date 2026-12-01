@@ -1,0 +1,28 @@
+[
+  {
+    "insercionSinteticaMs": 305,
+    "cursos": 100,
+    "tarjetas": 100,
+    "habitos": 100
+  },
+  {
+    "nombre": "consulta_cursos",
+    "ms": 0
+  },
+  {
+    "nombre": "consulta_flashcards_y_SM2",
+    "ms": 2
+  },
+  {
+    "nombre": "consulta_habitos",
+    "ms": 1
+  },
+  {
+    "nombre": "indicadores_bienestar",
+    "ms": 0
+  },
+  {
+    "nombre": "similitud_textual",
+    "ms": 1
+  }
+]

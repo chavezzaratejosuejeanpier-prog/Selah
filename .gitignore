@@ -1,0 +1,33 @@
+# Secretos y base de datos local
+.env
+.env.*
+!.env.example
+selah.db
+selah.db-*
+
+# Generados y temporales
+node_modules/
+package-lock.json
+capturas/
+.freebuff/
+logs/
+*.log
+cloudflared.exe
+
+# Sistema operativo
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Fase 12.1 · bases, respaldos y copias privadas
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+.backup-*/
+selah-backup-*.json
+selah-cifrado-*.json
+*.tmp

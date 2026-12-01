@@ -1,0 +1,37 @@
+[
+  {
+    "insercionSinteticaMs": 86,
+    "registros": 100
+  },
+  {
+    "nombre": "consulta_tareas",
+    "ms": 1
+  },
+  {
+    "nombre": "priorizacion",
+    "ms": 2
+  },
+  {
+    "nombre": "briefing",
+    "ms": 0
+  },
+  {
+    "nombre": "docx",
+    "ms": 2,
+    "tamaño": 11644
+  },
+  {
+    "nombre": "xlsx",
+    "ms": 2,
+    "tamaño": 37828
+  },
+  {
+    "nombre": "pptx",
+    "ms": 1,
+    "tamaño": 2316
+  },
+  {
+    "nombre": "analitica",
+    "ms": 0
+  }
+]

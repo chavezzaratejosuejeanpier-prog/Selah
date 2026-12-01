@@ -1,0 +1,116 @@
+{
+  "fecha": "2026-11-30T23:23:25.498Z",
+  "autorizacion": "limitada",
+  "resultados": {
+    "informacion": {
+      "fuente": "node:os",
+      "fecha": "2026-11-30T23:23:25.500Z",
+      "sistema": "Windows",
+      "plataforma": "win32",
+      "arquitectura": "x64",
+      "version": "10.0.26200",
+      "procesador": "AMD Ryzen 7 7735HS with Radeon Graphics        ",
+      "nucleosLogicos": 16,
+      "ramTotalBytes": 16369221632,
+      "ramLibreBytes": 3502362624,
+      "uptimeSeg": 0
+    },
+    "cpu": {
+      "fuente": "node:os",
+      "tipo": "MEDICION",
+      "usoPorcentual": 4.62,
+      "nucleos": 16,
+      "intervaloMs": 400
+    },
+    "ram": {
+      "fuente": "node:os",
+      "tipo": "MEDICION",
+      "totalBytes": 16369221632,
+      "libreBytes": 3507109888,
+      "usadaBytes": 12862111744,
+      "usoPorcentual": 78.57
+    },
+    "almacenamiento": {
+      "fuente": "node:fs",
+      "tipo": "MEDICION",
+      "rutaAutorizada": "C:\\Users\\chave\\AppData\\Local\\Temp",
+      "totalBytes": 510967934976,
+      "libreBytes": 226827358208,
+      "usadaBytes": 284140576768,
+      "usoPorcentual": 55.61
+    },
+    "gpu": {
+      "fuente": "nvidia-smi",
+      "tipo": "MEDICION",
+      "nombre": "NVIDIA GeForce RTX 4050 Laptop GPU",
+      "memoriaTotalMB": 6141,
+      "memoriaUsadaMB": "NO_DISPONIBLE",
+      "utilizacionPorcentual": "NO_DISPONIBLE",
+      "temperaturaC": 38.03,
+      "duracionMs": 1930
+    },
+    "bateria": {
+      "fuente": "CIM Win32_Battery",
+      "tipo": "MEDICION",
+      "porcentaje": 35,
+      "estado": 1,
+      "duracionMs": 1441
+    },
+    "archivos": {
+      "raiz": {
+        "ok": true,
+        "ruta": "C:\\Users\\chave\\AppData\\Local\\Temp\\selah-validacion-QU1XFC"
+      },
+      "listado": {
+        "ok": true,
+        "fuente": "archivos autorizados",
+        "ruta": "C:\\Users\\chave\\AppData\\Local\\Temp\\selah-validacion-QU1XFC",
+        "entradas": [
+          {
+            "nombre": "documento-prueba.txt",
+            "tipo": "archivo"
+          }
+        ]
+      },
+      "carpeta": {
+        "ok": true,
+        "ruta": "C:\\Users\\chave\\AppData\\Local\\Temp\\selah-validacion-QU1XFC\\salida",
+        "verificado": true
+      },
+      "copia": {
+        "ok": true,
+        "origen": "C:\\Users\\chave\\AppData\\Local\\Temp\\selah-validacion-QU1XFC\\documento-prueba.txt",
+        "destino": "C:\\Users\\chave\\AppData\\Local\\Temp\\selah-validacion-QU1XFC\\salida\\copia.txt",
+        "bytes": 42,
+        "verificado": true
+      },
+      "renombrado": {
+        "ok": true,
+        "origen": "C:\\Users\\chave\\AppData\\Local\\Temp\\selah-validacion-QU1XFC\\salida\\copia.txt",
+        "destino": "C:\\Users\\chave\\AppData\\Local\\Temp\\selah-validacion-QU1XFC\\salida\\renombrado.txt",
+        "verificado": true
+      }
+    },
+    "calculadora": {
+      "ok": true,
+      "nombre": "Calculadora",
+      "id": "calc",
+      "pid": 17884,
+      "procesoVerificado": true,
+      "cerradaPorPrueba": true
+    },
+    "memoria": {
+      "guardado": true,
+      "recuperados": 1,
+      "primero": {
+        "contenido": "La feria de prueba usa Node.js y SQLite",
+        "puntaje": 0.85,
+        "motivos": [
+          "2 término(s) coincidente(s)",
+          "etiqueta relacionada",
+          "relacionado con proyecto"
+        ]
+      }
+    }
+  }
+}

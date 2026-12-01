@@ -1,0 +1,146 @@
+// Componente reutilizable de planes operativos dentro del chat existente.
+import { $, $$, esc, icono, api, toast } from "./core.js";
+
+const ETIQUETA = {
+  PENDING: "pendiente", READY: "listo", AWAITING_APPROVAL: "autorización",
+  RUNNING: "ejecutando", COMPLETED: "verificado", FAILED: "fallido",
+  CANCELLED: "cancelado", SKIPPED: "omitido", BLOCKED: "bloqueado"
+};
+
+function tonoPaso(estado) {
+  if (estado === "COMPLETED") return "COMPLETED";
+  if (estado === "FAILED" || estado === "BLOCKED") return estado;
+  if (estado === "AWAITING_APPROVAL") return "AWAITING_APPROVAL";
+  if (estado === "RUNNING") return "RUNNING";
+  return estado || "PENDING";
+}
+
+export function agregarPlan(datos = {}) {
+  const plan = datos.plan;
+  if (!plan) return null;
+  const resultados = datos.resultados || {};
+  const pasos = plan.pasos || [];
+  const completados = pasos.filter((p) => p.estado === "COMPLETED").length;
+  const porcentaje = pasos.length ? Math.round((completados / pasos.length) * 100) : 0;
+  const aprobaciones = Object.entries(resultados)
+    .filter(([, r]) => r?.estado === "AWAITING_APPROVAL")
+    .map(([stepId, r]) => ({ stepId, firma: r.firma || "" }));
+  const planId = esc(plan.id || "");
+  const documentos = (datos.documentos || []).map((d, i) =>
+    `<a class="enlace" href="data:${esc(d.mime)};base64,${esc(d.base64)}" download="${esc(d.nombre)}">Descargar ${esc(d.nombre)}</a>${i < datos.documentos.length - 1 ? " · " : ""}`
+  ).join("");
+
+  const lineas = pasos.map((p) => {
+    const r = resultados[p.id] || {};
+    return `<li class="plan-paso" data-paso="${esc(p.id || "")}" data-estado="${tonoPaso(p.estado)}">
+      <span class="plan-paso__punto" aria-hidden="true"></span>
+      <div style="min-width:0">
+        <b>${esc(p.herramienta || p.nombre || "Paso")}</b>
+        <small>${esc(ETIQUETA[p.estado] || p.estado || "pendiente")}${r.fuente ? ` · ${esc(r.fuente)}` : ""}${r.error ? ` · ${esc(r.error)}` : ""}</small>
+      </div>
+      <small>${esc(p.riesgo || "")}</small>
+    </li>`;
+  }).join("");
+
+  const cancelable = ["CREATED", "RUNNING", "AWAITING_APPROVAL"].includes(plan.estado);
+
+  const html = `
+    <span class="msg__avatar">${icono("spark", 13)}</span>
+    <div class="msg__burbuja">
+      <div class="plan-card" data-plan-card="${planId}">
+        <div class="plan-card__cab">
+          <div style="min-width:0">
+            <b>Plan operativo · ${planId}</b>
+            <p>${esc(plan.objetivo || "")}</p>
+          </div>
+          <span class="chip chip--cel">${esc(plan.estado || "")}</span>
+        </div>
+        <div class="plan-card__meta">
+          <span class="chip">${pasos.length} pasos</span>
+          <span class="chip">${completados} verificados</span>
+          ${datos.proveedor ? `<span class="chip">${esc(datos.proveedor)}</span>` : ""}
+        </div>
+        <div class="medidor"><i style="width:${porcentaje}%"></i></div>
+        <ul class="plan-card__pasos">${lineas}</ul>
+        ${aprobaciones.length ? `<div class="fila" style="gap:8px;flex-wrap:wrap">
+          ${aprobaciones.map((a) => `
+            <button class="btn btn--chico" data-ic-aprobar="${planId}" data-step="${esc(a.stepId)}" data-firma="${esc(a.firma)}">Autorizar ${esc(a.stepId)}</button>
+          `).join("")}
+        </div>` : ""}
+        ${documentos ? `<p class="mt-8">${documentos}</p>` : ""}
+        <div class="plan-card__pie">
+          ${cancelable ? `<button class="btn btn--chico btn--fantasma" data-ic-cancelar="${planId}">Cancelar plan</button>` : `<span></span>`}
+          <small class="texto-tenue">${esc(datos.proveedor || "local")} · ${esc(datos.modo || "")} · ${Number(datos.metricas?.duracionMs || 0)} ms</small>
+        </div>
+      </div>
+    </div>`;
+
+  for (const log of $$(".js-chat-log")) {
+        let nodo = log.querySelector(`.msg[data-plan-id="${plan.id}"]`);
+    if (nodo) {
+      nodo.innerHTML = html;
+    } else {
+      nodo = document.createElement("div");
+      nodo.className = "msg msg--plan";
+      nodo.dataset.planId = plan.id || "";
+      nodo.innerHTML = html;
+      log.append(nodo);
+      log.scrollTop = log.scrollHeight;
+    }
+  }
+  return porcentaje;
+}
+
+document.addEventListener("click", async (evento) => {
+  const cancelar = evento.target?.closest?.("[data-ic-cancelar]");
+  if (cancelar) {
+    try {
+      await api("/api/intelligence/cancel", { method: "POST", body: { planId: cancelar.dataset.icCancelar } });
+      toast("Plan cancelado; los pasos pendientes no se ejecutarán.", "info", 5000);
+      cancelar.disabled = true;
+    } catch (error) {
+      toast(error.message, "error");
+    }
+    return;
+  }
+  const aprobar = evento.target?.closest?.("[data-ic-aprobar]");
+  if (aprobar) {
+    try {
+      await api("/api/intelligence/approve", {
+        method: "POST",
+        body: { planId: aprobar.dataset.icAprobar, stepId: aprobar.dataset.step, firma: aprobar.dataset.firma }
+      });
+      toast("Acción autorizada. Reenvía la solicitud para continuar.", "ok", 5000);
+      aprobar.disabled = true;
+    } catch (error) {
+      toast(error.message, "error");
+    }
+  }
+});
+
+export function conectarEventos() {
+  if (!("EventSource" in window)) return null;
+  const fuente = new EventSource("/api/intelligence/events");
+  fuente.addEventListener("plan.created", (e) => {
+    try {
+      const dato = JSON.parse(e.data || "{}");
+      toast(`Plan iniciado: ${dato.mensaje || dato.datos?.planId || ""}`, "info", 3500);
+    } catch {}
+  });
+  fuente.addEventListener("step.failed", (e) => {
+    try {
+      const dato = JSON.parse(e.data || "{}");
+      toast(dato.mensaje || "Paso fallido", "error", 4000);
+    } catch {}
+  });
+  for (const tipo of ["plan.started", "approval.required", "step.failed", "plan.completed", "plan.failed", "plan.cancelled"]) {
+    fuente.addEventListener(tipo, (e) => {
+      try {
+        const dato = JSON.parse(e.data || "{}");
+        window.SELAH?.voz?.narrarEvento({ ...dato, tipo });
+      } catch {}
+    });
+  }
+  fuente.onerror = () => fuente.close();
+  return fuente;
+}

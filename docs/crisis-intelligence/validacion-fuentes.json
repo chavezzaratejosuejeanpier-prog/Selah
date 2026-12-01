@@ -1,0 +1,66 @@
+{
+  "fecha": "2026-12-01T00:48:28.514Z",
+  "tipo": "validación limitada de fuentes públicas gratuitas",
+  "resultados": [
+    {
+      "fuente": "open-meteo",
+      "estado": "DISPONIBLE",
+      "ms": 501,
+      "tieneFuente": true,
+      "estructura": [
+        "fuente",
+        "actualizado",
+        "unidadTemperatura",
+        "actual",
+        "porHora",
+        "porDia",
+        "zona"
+      ],
+      "resumen": {
+        "temperatura": 26.2,
+        "unidad": "°C",
+        "actualizado": "2026-12-01T00:48:29.016Z"
+      },
+      "limitacion": "Una sola consulta; no confirma vigencia de alertas oficiales ni aplicabilidad a Perú."
+    },
+    {
+      "fuente": "usgs",
+      "estado": "DISPONIBLE",
+      "ms": 370,
+      "tieneFuente": true,
+      "estructura": [
+        "fuente",
+        "actualizado",
+        "titulo",
+        "sismos"
+      ],
+      "resumen": {
+        "total": 36,
+        "titulo": "USGS Magnitude 4.5+ Earthquakes, Past Day",
+        "actualizado": "2026-12-01T00:48:29.386Z"
+      },
+      "limitacion": "Una sola consulta; no confirma vigencia de alertas oficiales ni aplicabilidad a Perú."
+    },
+    {
+      "fuente": "noaa-ptwc",
+      "estado": "DISPONIBLE",
+      "ms": 1535,
+      "tieneFuente": true,
+      "estructura": [
+        "fuente",
+        "actualizado",
+        "alertaActiva",
+        "totalAlertas",
+        "eventos",
+        "resumen",
+        "errores"
+      ],
+      "resumen": {
+        "estadoOriginal": false,
+        "resumen": "Sin alertas de tsunami activas; hay boletines informativos recientes.",
+        "errores": []
+      },
+      "limitacion": "Una sola consulta; no confirma vigencia de alertas oficiales ni aplicabilidad a Perú."
+    }
+  ]
+}

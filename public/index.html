@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="es" data-tema="noche">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>SELAH · Pausa, respira, avanza</title>
+  <meta name="description" content="SELAH: centro de mando personal, local y con voz. Bienestar, riesgo, aprendizaje y productividad en un solo lugar.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#060B14">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F4F7FA">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SELAH">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icono.svg">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <!-- Fuentes: fallback del sistema para funcionar sin internet (fase 12.0). -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-estado="idle">
+
+  <!-- ================= CARGA ================= -->
+  <div id="cargando" class="cargando-pantalla">
+    <div class="cargando-sello">
+      <span></span><span></span><span></span>
+      <b>S</b>
+    </div>
+    <p>Despertando el núcleo…</p>
+  </div>
+
+  <!-- ===== ENLACE CON EL NÚCLEO (transición espiritual al panel) ===== -->
+  <div id="enlace" class="enlace" hidden aria-hidden="true">
+    <div class="enlace__sello">
+      <div class="enlace__anillo a1"></div>
+      <div class="enlace__anillo a2"></div>
+      <div class="enlace__anillo a3"></div>
+      <svg class="enlace__cruz" viewBox="0 0 80 80">
+        <circle cx="40" cy="40" r="34"/>
+        <path d="M40 14v52M20 30h40"/>
+        <circle cx="40" cy="40" r="4"/>
+      </svg>
+    </div>
+    <span class="enlace__eyebrow">SELAH · ENLACE CON EL NÚCLEO</span>
+    <h2>Abriendo tu espacio</h2>
+    <p id="enlacePaso">Centrando la respiración…</p>
+    <div class="enlace__barra"><i id="enlaceBarra"></i></div>
+    <ol class="enlace__pasos">
+      <li data-paso="0">Centrando la respiración</li>
+      <li data-paso="1">Sincronizando memoria local</li>
+      <li data-paso="2">Ajustando la voz</li>
+      <li data-paso="3">Abriendo el panel</li>
+    </ol>
+    <small>Un alto. Una luz. Un camino.</small>
+  </div>
+
+  <!-- ================= 1. ATRIO (BIENVENIDA) ================= -->
+  <div id="bienvenida" hidden>
+    <div class="atrio-fondo" aria-hidden="true">
+      <div class="atrio-rejilla"></div>
+      <div class="atrio-aurora"></div>
+      <div class="atrio-haz"></div>
+      <div class="atrio-particulas"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+
+    <aside class="atrio-hud atrio-hud--izq" aria-hidden="true">
+      <div class="hud-giro">
+        <svg viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="54" class="g1"/>
+          <circle cx="60" cy="60" r="42" class="g2"/>
+          <circle cx="60" cy="60" r="28" class="g3"/>
+          <path d="M60 38 L63 53 L78 60 L63 67 L60 82 L57 67 L42 60 L57 53 Z" class="g4"/>
+        </svg>
+        <span>SELAH // 01</span>
+      </div>
+      <div class="hud-dato">
+        <div class="hud-dato__cab"><small>MODO</small><b>SERENIDAD</b></div>
+        <div class="hud-onda"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="hud-dato__pie">SINTONÍA EN CALMA</div>
+      </div>
+      <div class="hud-lista">
+        <span><i></i> ESTADO <b>SERENIDAD</b></span>
+        <span><i></i> SINCRONÍA <b>100%</b></span>
+      </div>
+    </aside>
+
+    <main class="atrio">
+      <div class="atrio-sello" aria-hidden="true">
+        <div class="sello-anillos"></div>
+        <div class="sello-cruz">
+          <svg viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="56" class="s1"/>
+            <circle cx="60" cy="60" r="46" class="s2"/>
+            <path d="M60 24v72M38 48h44" class="s3"/>
+            <circle cx="60" cy="60" r="6" class="s4"/>
+          </svg>
+        </div>
+        <span class="sello-punto p1"></span>
+        <span class="sello-punto p2"></span>
+        <span class="sello-punto p3"></span>
+      </div>
+
+      <h1 class="atrio-titulo">SELAH</h1>
+      <p class="atrio-lema">Haz una pausa. Respira. Avanza.</p>
+
+      <section class="consola" aria-labelledby="preguntaNombre">
+        <span class="esquina tl"></span><span class="esquina tr"></span>
+        <span class="esquina bl"></span><span class="esquina br"></span>
+
+        <div class="consola__cab">
+          <span>// INICIAR INTERACCIÓN</span>
+          <span>ID: USUARIO</span>
+        </div>
+
+        <form id="formEntrar" novalidate>
+          <label id="preguntaNombre" for="nombre">¿CÓMO TE LLAMAS?</label>
+          <div class="campo-nombre">
+            <input id="nombre" name="nombre" type="text" placeholder="Escribe tu nombre aquí…"
+              autocomplete="name" maxlength="40" spellcheck="false" aria-describedby="errorNombre">
+            <span class="campo-linea"></span>
+          </div>
+          <label id="preguntaPin" for="pin" class="atrio-pin-label">PIN DE ACCESO</label>
+          <div class="campo-nombre">
+            <input id="pin" name="pin" type="password" inputmode="numeric" placeholder="4 a 8 números"
+              autocomplete="current-password" maxlength="8" aria-describedby="errorNombre">
+            <span class="campo-linea"></span>
+          </div>
+          <p id="errorNombre" class="error-campo" role="alert" aria-live="polite"></p>
+          <button id="entrar" type="submit" class="btn-oro">
+            <span class="btn-oro__brillo"></span>
+            <span id="textoEntrar">Comenzar</span>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </button>
+          <p class="consola__pie">El primer usuario define el PIN · tus datos se quedan en tu equipo</p>
+        </form>
+      </section>
+
+      <div class="atrio-estado">
+        <span id="estadoNucleo"><i class="punto"></i> COMPROBANDO NÚCLEO…</span>
+        <span class="separador">·</span>
+        <span id="estadoVozBienvenida">VOZ: NAVEGADOR</span>
+        <span class="separador">·</span>
+        <span>v3.1</span>
+      </div>
+    </main>
+
+    <aside class="atrio-hud atrio-hud--der" aria-hidden="true">
+      <div class="hud-giro">
+        <svg viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="54" class="g1"/>
+          <circle cx="60" cy="60" r="42" class="g2"/>
+          <circle cx="60" cy="60" r="28" class="g3"/>
+          <path d="M60 38 L63 53 L78 60 L63 67 L60 82 L57 67 L42 60 L57 53 Z" class="g4"/>
+        </svg>
+        <span>AI // CORE</span>
+      </div>
+      <div class="hud-dato">
+        <div class="hud-dato__cab"><small>RESPIRACIÓN</small><b>4 · 4 · 4</b></div>
+        <div class="respiro"><span></span></div>
+        <div class="hud-dato__pie">RITMO VITAL ÓPTIMO</div>
+      </div>
+      <div class="hud-lista">
+        <span><i></i> PROTOCOLO <b>PAUSA</b></span>
+        <span><i></i> GUÍA <b>VOZ</b></span>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ================= 2. APLICACIÓN ================= -->
+  <div id="app" class="app" hidden>
+    <aside class="lateral" id="lateral" aria-label="Menú principal">
+      <div class="marca">
+        <div class="marca__sello" aria-hidden="true">
+          <svg viewBox="0 0 42 42">
+            <circle cx="21" cy="21" r="19" class="m1"/>
+            <circle cx="21" cy="21" r="14" class="m2"/>
+            <path d="M21 7v28M12 17h18" class="m3"/>
+          </svg>
+        </div>
+        <div class="marca__texto">
+          <strong>SELAH</strong>
+          <small>AI ASSISTANT · v3.1</small>
+        </div>
+        <button class="icono-btn marca__compactar" id="btnCompactar" aria-label="Compactar o expandir el menú" aria-pressed="false" title="Compactar menú">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/><path d="M9 6v12"/></svg>
+        </button>
+        <button class="icono-btn marca__cerrar" id="btnCerrarMenu" aria-label="Cerrar menú"></button>
+      </div>
+
+      <div class="lateral__scroll">
+        <nav id="menu" class="menu" aria-label="Módulos"></nav>
+      </div>
+
+      <div class="lateral__pie">
+        <div class="lat-chip"><i class="punto"></i><span id="latEstado">SISTEMA LOCAL</span></div>
+        <div class="lat-chip lat-chip--cyan"><i class="punto"></i><span id="latVoz">VOZ: NAVEGADOR</span></div>
+        <button class="usuario-mini" id="btnPerfil">
+          <span class="avatar" id="avatarMini">S</span>
+          <span class="usuario-mini__txt">
+            <b id="nombreMini">Invitado</b>
+            <small id="rolMini">usuario</small>
+          </span>
+          <span class="usuario-mini__engranaje" id="engranajeMini"></span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="velo" id="velo" hidden></div>
+
+    <div class="principal">
+      <header class="superior">
+        <button class="icono-btn solo-movil" id="btnMenu" aria-label="Abrir menú"></button>
+        <div class="cab-izq">
+          <div class="miga" id="miga">
+            <span class="miga__raiz">SELAH</span>
+            <span class="miga__sep">/</span>
+            <span id="migaModulo">Panel Principal</span>
+            <span class="miga__sep" id="migaSep">/</span>
+            <span id="migaTab" class="miga__tab">Resumen</span>
+          </div>
+          <div class="estado-barra" aria-live="off">
+            <span class="estado-chip" id="estadoServidor" data-tono="ok"><i></i><b>Servidor local</b></span>
+            <span class="estado-chip" id="estadoAsistente" data-tono="activo"><i></i><b>En espera</b></span>
+            <span class="estado-chip estado-chip--proveedor" id="estadoProveedor" data-tono="ok"><i></i><b>IA local</b></span>
+          </div>
+        </div>
+
+        <div class="reloj-hud" aria-live="off">
+          <b id="reloj">--:--</b>
+          <small id="fecha">Cargando…</small>
+        </div>
+
+        <div class="superior__acciones">
+          <button class="buscador" id="btnBuscar" aria-label="Buscar en SELAH">
+            <span class="buscador__ico" id="icoBuscar"></span>
+            <span class="buscador__txt">Buscar en SELAH…</span>
+            <kbd>Ctrl K</kbd>
+          </button>
+          <button class="icono-btn avisos" id="btnAvisos" aria-label="Notificaciones">
+            <span id="icoAvisos"></span>
+            <span class="badge" id="badgeAvisos" hidden>0</span>
+          </button>
+          <button class="icono-btn" id="btnTema" aria-label="Cambiar tema"></button>
+          <button class="avatar avatar--boton" id="btnAvatar" aria-label="Perfil">S</button>
+        </div>
+      </header>
+
+      <main id="vista" class="vista" tabindex="-1" aria-live="polite"></main>
+
+      <div class="dock" id="dock">
+        <div class="dock__estado">
+          <span class="dock-dato"><i class="punto"></i><b id="dockSistema">SISTEMA LOCAL</b></span>
+          <span class="dock-dato"><i class="punto punto--oro"></i><b id="dockFrec">NÚCLEO LISTO</b></span>
+          <span class="dock-dato"><i class="punto punto--cyan"></i><b id="dockLatencia">VOZ NAVEGADOR</b></span>
+        </div>
+
+        <div class="dock__centro">
+          <div class="dock-onda" id="dockOnda" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <button id="btnVoz" class="btn-voz" aria-label="Hablar con SELAH" title="Hablar (Ctrl + Espacio)">
+            <span class="btn-voz__onda"></span>
+            <span class="btn-voz__ico" id="icoVoz"></span>
+            <span class="btn-voz__txt" id="txtVoz">Toca para hablar</span>
+          </button>
+          <div class="dock-onda" id="dockOnda2" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+
+        <div class="dock__acciones">
+          <button class="btn-fantasma" id="btnWidget" title="Widget flotante (Picture-in-Picture)">
+            <span id="icoWidget"></span><span>Widget</span>
+          </button>
+          <button class="btn-fantasma" id="btnTerminal" title="Abrir terminal de chat">
+            <span id="icoTerminal"></span><span>Terminal</span>
+          </button>
+          <button class="btn-fantasma" id="btnPantalla" title="Pantalla completa">
+            <span id="icoPantalla"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 3. CAPAS ================= -->
+  <div id="terminal" class="terminal" hidden aria-label="Terminal de conversación">
+    <header class="terminal__cab">
+      <div>
+        <span class="eyebrow">SELAH / CANAL DIRECTO</span>
+        <h3>Terminal de voz y texto</h3>
+      </div>
+      <div class="terminal__acciones">
+        <button class="icono-btn" id="btnTerminalVoz" aria-label="Hablar">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/></svg>
+        </button>
+        <button class="icono-btn" id="btnTerminalCerrar" aria-label="Cerrar">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </header>
+    <div id="terminalLog" class="terminal__log js-chat-log" aria-live="polite"></div>
+    <form id="terminalForm" class="terminal__form">
+      <input id="terminalTexto" placeholder="Escribe o dicta tu mensaje…" autocomplete="off" aria-label="Mensaje">
+      <button class="btn btn--oro" type="submit" aria-label="Enviar">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg>
+      </button>
+    </form>
+    <p class="terminal__pie">
+      <span id="terminalProveedor">Núcleo local</span>
+      <button class="enlace" id="btnLimpiarChat">Limpiar historial</button>
+    </p>
+  </div>
+
+  <div id="modal" class="overlay" hidden>
+    <div id="modalCaja" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalFoco">
+      <span id="modalFoco" tabindex="-1"></span>
+    </div>
+  </div>
+
+  <div id="paleta" class="overlay overlay--arriba" hidden>
+    <div class="paleta" role="dialog" aria-modal="true" aria-label="Buscador de SELAH">
+      <div class="paleta__cab">
+        <span id="icoPaleta"></span>
+        <input id="paletaInput" placeholder="Buscar módulo, acción o concepto…" autocomplete="off" aria-label="Buscar">
+        <kbd>Esc</kbd>
+      </div>
+      <div id="paletaLista" class="paleta__lista"></div>
+      <div class="paleta__pie"><span>↑ ↓ para moverte</span><span>Enter para abrir</span><span>Esc para cerrar</span></div>
+    </div>
+  </div>
+
+  <div id="panelAvisos" class="popover" hidden>
+    <div class="popover__cab">
+      <strong>Notificaciones</strong>
+      <button class="enlace" id="btnLeerTodo">Marcar todas</button>
+    </div>
+    <div id="listaAvisos" class="popover__lista"></div>
+  </div>
+
+  <div id="toasts" class="toasts" aria-live="polite" aria-atomic="false"></div>
+  <audio id="audioTts" preload="none"></audio>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

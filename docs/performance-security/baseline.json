@@ -1,0 +1,118 @@
+{
+  "etiqueta": "baseline",
+  "fecha": "2026-12-01T05:21:28.757Z",
+  "entorno": {
+    "node": "v24.19.0",
+    "so": "Windows_NT 10.0.26200",
+    "cpus": 16,
+    "ramSistemaMB": 15610.9,
+    "ramLibreSistemaMB": 5059.5
+  },
+  "inicioServidorMs": 303,
+  "memoriaReposoMB": {
+    "rss": 65.1,
+    "heapTotal": 18.8,
+    "heapUsed": 12.2,
+    "external": 4.1,
+    "arrayBuffers": 0.3
+  },
+  "endpointsMs": {
+    "/api/health": {
+      "status": 200,
+      "p50": 1.9,
+      "max": 4.6
+    },
+    "/api/status": {
+      "status": 200,
+      "p50": 1.6,
+      "max": 1.7
+    },
+    "/api/me": {
+      "status": 200,
+      "p50": 1.7,
+      "max": 2.3
+    },
+    "/api/moods": {
+      "status": 200,
+      "p50": 1.4,
+      "max": 1.7
+    },
+    "/api/memory": {
+      "status": 200,
+      "p50": 1.9,
+      "max": 2.4
+    },
+    "/api/chat/history": {
+      "status": 200,
+      "p50": 1.4,
+      "max": 11
+    },
+    "/api/productivity/tasks": {
+      "status": 200,
+      "p50": 1.6,
+      "max": 2.2
+    },
+    "/api/productivity/agenda": {
+      "status": 200,
+      "p50": 1.6,
+      "max": 2
+    },
+    "/api/intelligence/status": {
+      "status": 200,
+      "p50": 1.6,
+      "max": 1.9
+    },
+    "/api/connectors/registry": {
+      "status": 200,
+      "p50": 1.5,
+      "max": 2.1
+    },
+    "/api/wellness/summary": {
+      "status": 200,
+      "p50": 1.6,
+      "max": 1.9
+    },
+    "/api/academic/summary": {
+      "status": 200,
+      "p50": 1.5,
+      "max": 2.6
+    },
+    "/api/diagnostics": {
+      "status": 200,
+      "p50": 1.6,
+      "max": 2.1
+    },
+    "/api/system/info": {
+      "status": 200,
+      "p50": 1.7,
+      "max": 2.1
+    }
+  },
+  "carga": {
+    "sesiones": 5,
+    "solicitudes": 200,
+    "duracionMs": 279,
+    "errores": 0,
+    "limitadas429": 0,
+    "p50": 6.8,
+    "p95": 8,
+    "max": 9
+  },
+  "memoriaTrasCargaMB": {
+    "rss": 64.9,
+    "heapTotal": 13.8,
+    "heapUsed": 11.6,
+    "external": 4,
+    "arrayBuffers": 0.2
+  },
+  "eventLoopMs": {
+    "p50": 15.6,
+    "p99": 16.5,
+    "max": 39
+  },
+  "procesosHijoVivos": 0,
+  "frontendKB": {
+    "css": 125.3,
+    "js": 578
+  }
+}
