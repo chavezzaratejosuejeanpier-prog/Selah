@@ -4,12 +4,14 @@ import { $, $$, esc, icono, api, toast } from "./core.js";
 const ETIQUETA = {
   PENDING: "pendiente", READY: "listo", AWAITING_APPROVAL: "autorización",
   RUNNING: "ejecutando", COMPLETED: "verificado", FAILED: "fallido",
-  CANCELLED: "cancelado", SKIPPED: "omitido", BLOCKED: "bloqueado"
+  CANCELLED: "cancelado", SKIPPED: "omitido", BLOCKED: "bloqueado",
+  TIMEOUT: "tiempo agotado", UNKNOWN_OUTCOME: "resultado incierto"
 };
 
 function tonoPaso(estado) {
   if (estado === "COMPLETED") return "COMPLETED";
   if (estado === "FAILED" || estado === "BLOCKED") return estado;
+  if (estado === "TIMEOUT" || estado === "UNKNOWN_OUTCOME") return "FAILED";
   if (estado === "AWAITING_APPROVAL") return "AWAITING_APPROVAL";
   if (estado === "RUNNING") return "RUNNING";
   return estado || "PENDING";

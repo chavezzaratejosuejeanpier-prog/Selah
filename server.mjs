@@ -525,6 +525,17 @@ ruta("GET", "/api/health", async (ctx) => {
 });
 
 // ---------- INTELLIGENCE CORE ----------
+// Un plan se detiene si el cliente se desconecta o su sesión deja de valer (logout, PIN restablecido, expiración).
+function controlPlan(ctx) {
+  const tokenHash = hashToken(leerCookies(ctx.req).selah_sid || "");
+  const control = new AbortController();
+  ctx.res.on("close", () => { if (!ctx.res.writableFinished) control.abort(); });
+  return {
+    senal: control.signal,
+    vigente: () => Boolean(get("SELECT 1 AS ok FROM sessions WHERE token_hash = ? AND expires_at > ?", tokenHash, ahora()))
+  };
+}
+
 ruta("POST", "/api/intelligence/run", async (ctx) => {
   const u = exigir(ctx);
   if (!origenPermitido(ctx.req)) throw new HttpError(403, "Origen no permitido.");
@@ -535,7 +546,7 @@ ruta("POST", "/api/intelligence/run", async (ctx) => {
     mensaje, usuario: u, rol: u.role, prefs: prefsDe(u.id),
     modulo: limpiarTexto(ctx.body?.modulo || "Panel Principal", 60),
     historial: all("SELECT role, content FROM messages WHERE user_id = ? ORDER BY id DESC LIMIT 10", u.id).reverse(),
-    memoria: memoriasDe(u.id)
+    memoria: memoriasDe(u.id), ...controlPlan(ctx)
   });
   auditar(u.id, "intelligence_run", resultado.plan?.id || resultado.codigo || "sin-plan");
   json(ctx.res, resultado.ok ? 200 : 422, resultado);
@@ -1190,7 +1201,7 @@ ruta("POST", "/api/chat", async (ctx) => {
   if (debeOrquestar(mensaje)) {
     const orchestrado = await intelligence.procesar({
       mensaje, usuario: u, rol: u.role, prefs: prefsDe(u.id), modulo,
-      historial, memoria: memoriasDe(u.id, mensaje)
+      historial, memoria: memoriasDe(u.id, mensaje), ...controlPlan(ctx)
     });
     if (orchestrado.plan) {
       run(
