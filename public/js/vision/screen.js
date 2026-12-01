@@ -5,6 +5,7 @@ export function crearScreenManager({
 } = {}) {
   let stream = null;
   let manejadorFin = null;
+  let turno = 0; // detener() durante un permiso pendiente invalida esa activación
 
   function notificar(estado, detalle = "") {
     alEstado({ estado, detalle, hora: new Date(ahora()).toISOString() });
@@ -17,7 +18,13 @@ export function crearScreenManager({
     }
     detener();
     try {
-      stream = await mediaDevices.getDisplayMedia({ video: { frameRate }, audio: false });
+      const miTurno = ++turno;
+      const obtenido = await mediaDevices.getDisplayMedia({ video: { frameRate }, audio: false });
+      if (miTurno !== turno) {
+        obtenido.getTracks().forEach((t) => t.stop());
+        return { ok: false, motivo: "Detenida antes de concederse el permiso" };
+      }
+      stream = obtenido;
       const track = stream.getVideoTracks()[0];
       manejadorFin = () => { notificar("DETENIDA", "El usuario finalizó la compartición"); stream = null; };
       track?.addEventListener?.("ended", manejadorFin, { once: true });
@@ -31,6 +38,7 @@ export function crearScreenManager({
   }
 
   function detener() {
+    turno++;
     if (!stream) return true;
     const actual = stream;
     try { actual.getVideoTracks()[0]?.removeEventListener?.("ended", manejadorFin); } catch {}

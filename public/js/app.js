@@ -1308,6 +1308,12 @@ function dibujarSelloPip() {
   ctx.beginPath(); ctx.moveTo(cx, cy - r * 0.42); ctx.lineTo(cx, cy + r * 0.46); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(cx - r * 0.26, cy - r * 0.1); ctx.lineTo(cx + r * 0.26, cy - r * 0.1); ctx.stroke();
 }
+// Al cerrar el widget (o si no llega a abrirse) se detienen el dibujo a 15 fps y la pista del canvas.
+function cerrarPip() {
+  clearInterval(pipTimer);
+  pipVideo?.srcObject?.getTracks().forEach((t) => t.stop());
+  pipVideo = pipCanvas = pipTimer = null;
+}
 async function alternarWidget() {
   try {
     if (document.pictureInPictureElement) { await document.exitPictureInPicture(); return; }
@@ -1324,12 +1330,14 @@ async function alternarWidget() {
       pipVideo = document.createElement("video");
       pipVideo.muted = true; pipVideo.playsInline = true;
       pipVideo.srcObject = pipCanvas.captureStream(15);
+      pipVideo.addEventListener("leavepictureinpicture", cerrarPip, { once: true });
     }
     await pipVideo.play();
     await pipVideo.requestPictureInPicture();
     sonar("aviso");
     toast("Widget flotante activo. Ciérralo con el botón de Picture-in-Picture.", "ok", 4000);
   } catch (error) {
+    if (!document.pictureInPictureElement) cerrarPip();
     toast("No pude abrir el widget: " + error.message, "error");
   }
 }

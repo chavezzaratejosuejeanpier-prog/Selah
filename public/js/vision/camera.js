@@ -7,6 +7,7 @@ export function crearCameraManager({
   let dispositivoId = null;
   let enPausa = false;
   let manejadorFin = null;
+  let turno = 0; // detener() durante un permiso pendiente invalida esa activación
 
   function notificar(estado, detalle = "") {
     alEstado({ estado, detalle, hora: new Date(ahora()).toISOString() });
@@ -33,7 +34,13 @@ export function crearCameraManager({
       ? { deviceId: { exact: deviceId }, audio: false }
       : { facingMode, width: { ideal: ancho }, height: { ideal: alto }, audio: false };
     try {
-      stream = await mediaDevices.getUserMedia(restricciones);
+      const miTurno = ++turno;
+      const obtenido = await mediaDevices.getUserMedia(restricciones);
+      if (miTurno !== turno) {
+        obtenido.getTracks().forEach((t) => t.stop());
+        return { ok: false, motivo: "Detenida antes de concederse el permiso" };
+      }
+      stream = obtenido;
       enPausa = false;
       const track = stream.getVideoTracks()[0];
       manejadorFin = () => { notificar("DESCONECTADA", "El dispositivo dejó de estar disponible"); stream = null; };
@@ -64,6 +71,7 @@ export function crearCameraManager({
   }
 
   function detener() {
+    turno++;
     if (!stream) return true;
     const actual = stream;
     try {

@@ -138,6 +138,7 @@ export class Voz {
       return;
     }
     this.abortarTts = new AbortController();
+    let url = null;
     try {
       const respuesta = await fetch("/api/tts", {
         method: "POST",
@@ -155,21 +156,21 @@ export class Voz {
         }
         throw new Error(datos.error || "La voz no respondió.");
       }
-      const url = URL.createObjectURL(await respuesta.blob());
+      url = URL.createObjectURL(await respuesta.blob());
       this.audio.src = url;
       this.conectarAnalizador();
       await this.audio.play();
       await new Promise((resolver) => {
-        const fin = () => { this.audio.removeEventListener("ended", fin); resolver(); };
+        const fin = () => { this.audio.removeEventListener("ended", fin); this.audio.removeEventListener("error", fin); resolver(); };
         this.audio.addEventListener("ended", fin);
-        this.audio.addEventListener("error", fin, { once: true });
+        this.audio.addEventListener("error", fin);
       });
-      URL.revokeObjectURL(url);
     } catch (error) {
       if (error.name === "AbortError") return;
       this.diagnostico.error(error.message);
       this.hablarConNavegador(limpio);
     } finally {
+      if (url) URL.revokeObjectURL(url);
       if (!this.navegadorActivo) this._finHablar();
     }
   }
@@ -372,9 +373,12 @@ export class Voz {
       return false;
     }
     try {
-      this._vadStream = await navigator.mediaDevices.getUserMedia({
+      const turno = (this._vadTurno = (this._vadTurno || 0) + 1);
+      const microfono = await navigator.mediaDevices.getUserMedia({
         audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
       });
+      if (turno !== this._vadTurno) { microfono.getTracks().forEach((t) => t.stop()); return false; } // desactivado durante el permiso
+      this._vadStream = microfono;
       const Ctx = window.AudioContext || window.webkitAudioContext;
       this._vadCtx = new Ctx();
       const fuente = this._vadCtx.createMediaStreamSource(this._vadStream);
@@ -403,6 +407,7 @@ export class Voz {
   }
 
   desactivarVAD() {
+    this._vadTurno = (this._vadTurno || 0) + 1;
     this._vadActivo = false;
     liberarRecursosVAD({ stream: this._vadStream, ctx: this._vadCtx, frame: this._vad, cancelar: cancelAnimationFrame });
     this._vadStream = null;

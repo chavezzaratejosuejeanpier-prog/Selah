@@ -74,6 +74,7 @@ export async function vision(root, ctx) {
   };
 
   ctx.alSalir(() => {
+    window.removeEventListener("selah:vision-fin", detener); // si nunca llegó, no se acumula en cada visita
     detener();
     sesiones.cerrarUsuario(estado.usuario?.id || "anonymo");
   });

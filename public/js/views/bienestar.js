@@ -252,6 +252,7 @@ async function escaner(root, ctx) {
         video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } },
         audio: false
       });
+      if (!ctx.activa()) { stream.getTracks().forEach((t) => t.stop()); stream = null; return; } // se salió con el permiso pendiente
       video.srcObject = stream;
       await video.play();
       $("#camaraOff", root).hidden = true;

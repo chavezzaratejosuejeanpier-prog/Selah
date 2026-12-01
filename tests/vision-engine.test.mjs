@@ -164,3 +164,18 @@ test("29-33. diagnóstico, offline, procesamiento local y navegación", async ()
   const store = crearMemoryStore({ all: () => [], get: () => null, run: () => ({ id: 1 }), ahora: () => new Date().toISOString(), diagnostico: crearDiagnosticoMemoria() });
   assert.equal(store.listar(1).length, 0);
 });
+
+test("Fase 12.2 F: detener con el permiso pendiente apaga el stream que llega tarde (cámara y pantalla)", async () => {
+  for (const [crear, metodo] of [[crearCameraManager, "getUserMedia"], [crearScreenManager, "getDisplayMedia"]]) {
+    const track = trackMock();
+    let conceder;
+    const gestor = crear({ mediaDevices: mediaMock({ [metodo]: () => new Promise((r) => { conceder = () => r({ getTracks: () => [track], getVideoTracks: () => [track] }); }) }) });
+    const pendiente = gestor.activar();
+    gestor.detener(); // el usuario sale de la vista mientras el navegador pregunta
+    conceder();
+    const r = await pendiente;
+    assert.equal(r.ok, false, metodo);
+    assert.equal(track.detencion, true, `${metodo}: la cámara/pantalla no queda encendida`);
+    assert.equal(gestor.activo, false, metodo);
+  }
+});
