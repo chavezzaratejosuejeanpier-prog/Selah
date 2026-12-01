@@ -573,7 +573,7 @@ async function agenda(root, ctx) {
           <div class="tarjeta__cuerpo">
             <div id="diaLista"></div>
             <form class="chat-form mt-12" id="diaForm">
-              <input id="diaTexto" placeholder="Nueva meta para este día…" maxlength="120" aria-label="Meta del día">
+              <input class="entrada" id="diaTexto" placeholder="Nueva meta para este día…" maxlength="120" aria-label="Meta del día">
               <button class="btn btn--oro" type="submit" aria-label="Agregar">${icono("plus", 15)}</button>
             </form>
           </div>

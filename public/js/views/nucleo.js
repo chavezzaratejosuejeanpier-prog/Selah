@@ -55,7 +55,7 @@ async function conversacion(root, ctx) {
             ${SUGERENCIAS.slice(0, 2).map((s) => `<button class="chip" data-sugerencia="${esc(s)}">${esc(s)}</button>`).join("")}
           </div>
           <form class="chat-form mt-8" id="chatNucleoForm">
-            <input id="chatNucleoTexto" placeholder="Escribe tu mensaje o pregunta…" autocomplete="off" aria-label="Mensaje">
+            <input class="entrada" id="chatNucleoTexto" placeholder="Escribe tu mensaje o pregunta…" autocomplete="off" aria-label="Mensaje">
             <button class="btn btn--oro" type="submit" aria-label="Enviar">${icono("send", 15)}</button>
           </form>
           <p class="texto-tenue mt-8">La conversación se guarda en tu SQLite local. Si hay claves de IA, SELAH usa el proveedor disponible; si no, responde su núcleo local.</p>

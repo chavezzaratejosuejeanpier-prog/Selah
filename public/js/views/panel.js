@@ -251,7 +251,7 @@ export async function panel(root, ctx) {
                 `<button class="chip" data-sugerencia="${esc(t)}">${esc(t)}</button>`).join("")}
             </div>
             <form class="chat-form" id="chatPanelForm">
-              <input id="chatPanelTexto" placeholder="Pregunta con parámetros: «explícame…», «organiza…», «clima en…»" autocomplete="off" aria-label="Mensaje">
+              <input class="entrada" id="chatPanelTexto" placeholder="Pregunta con parámetros: «explícame…», «organiza…», «clima en…»" autocomplete="off" aria-label="Mensaje">
               <button class="btn btn--oro" type="submit" aria-label="Enviar">${icono("send", 15)}</button>
             </form>
           </div>
