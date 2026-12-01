@@ -153,3 +153,37 @@ test("35-40. integración, telemetría, SSE, memoria, visión y documentos", asy
   assert.equal(Buffer.from(doc.datos).subarray(0, 2).toString(), "PK");
   assert.ok(diag.instantanea().consultas > 0);
 });
+
+test("Fase 12.1: archivos — junction intermedia, rutas de dispositivo, UNC, flujos NTFS y .env.* bloqueados", async () => {
+  const fs = await import("node:fs");
+  const os = await import("node:os");
+  const path = await import("node:path");
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), "selah-files-"));
+  const raiz = path.join(base, "raiz");
+  const fuera = path.join(base, "fuera");
+  fs.mkdirSync(raiz); fs.mkdirSync(fuera);
+  fs.writeFileSync(path.join(fuera, "privado.txt"), "sintetico");
+  fs.writeFileSync(path.join(raiz, "ok.txt"), "hola");
+  fs.symlinkSync(fuera, path.join(raiz, "puente"), "junction");
+  const g = crearFileManager({ fsImpl: fs });
+  g.registrarRaiz(1, raiz);
+
+  // Junction intermedia hacia fuera: ni listar, ni copiar desde ella, ni escribir dentro.
+  assert.equal(g.listar(1, "puente").ok, false);
+  assert.equal(g.resolver(1, "puente/privado.txt").ok, false, "enlace intermedio");
+  assert.equal(g.copiar(1, "puente/privado.txt", "robado.txt").ok, false);
+  assert.equal(g.crearCarpeta(1, "puente/nueva").ok, false);
+  assert.ok(!fs.existsSync(path.join(fuera, "nueva")));
+  assert.ok(!g.buscar(1, { nombre: "privado" }).resultados.length, "la búsqueda no cruza junctions");
+
+  for (const mala of ["../fuera/privado.txt", String.raw`\\servidor\c$\x`, String.raw`\\.\COM1`, String.raw`\\?\C:\Windows`, String.raw`C:\Windows\win.ini`,
+                      "D:relativo", "nul", "CON.txt", "ok.txt:flujo", "carpeta.", "nota ", ".env.local", "sub/.ENV", "a\0b"]) {
+    assert.equal(g.resolver(1, mala).ok, false, `debió bloquear ${JSON.stringify(mala)}`);
+  }
+  // Lo legítimo sigue funcionando y no se sobrescribe.
+  assert.equal(g.copiar(1, "ok.txt", "copia.txt").ok, true);
+  assert.equal(g.copiar(1, "ok.txt", "copia.txt").ok, false);
+  assert.equal(g.renombrar(1, "copia.txt", "Copia Dos.txt").ok, true);
+  assert.equal(fs.readFileSync(path.join(fuera, "privado.txt"), "utf8"), "sintetico");
+  fs.rmSync(base, { recursive: true, force: true });
+});
