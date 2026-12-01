@@ -251,12 +251,12 @@ async function plagio(root, ctx) {
           </div>
           <div class="campo">
             <label>Fuentes para comparar (máx. 3)</label>
-            <input id="fuente1" placeholder="Nombre de la fuente 1 (ej. artículo, libro)" class="mb-8">
-            <textarea id="fuente1Texto" style="min-height:70px" placeholder="Pega el texto de la fuente 1…"></textarea>
-            <input id="fuente2" placeholder="Nombre de la fuente 2" class="mt-8 mb-8">
-            <textarea id="fuente2Texto" style="min-height:70px" placeholder="Pega el texto de la fuente 2…"></textarea>
-            <input id="fuente3" placeholder="Nombre de la fuente 3" class="mt-8 mb-8">
-            <textarea id="fuente3Texto" style="min-height:70px" placeholder="Pega el texto de la fuente 3…"></textarea>
+            <input id="fuente1" aria-label="Nombre de la fuente 1" placeholder="Nombre de la fuente 1 (ej. artículo, libro)" class="mb-8">
+            <textarea id="fuente1Texto" aria-label="Texto de la fuente 1" style="min-height:70px" placeholder="Pega el texto de la fuente 1…"></textarea>
+            <input id="fuente2" aria-label="Nombre de la fuente 2" placeholder="Nombre de la fuente 2" class="mt-8 mb-8">
+            <textarea id="fuente2Texto" aria-label="Texto de la fuente 2" style="min-height:70px" placeholder="Pega el texto de la fuente 2…"></textarea>
+            <input id="fuente3" aria-label="Nombre de la fuente 3" placeholder="Nombre de la fuente 3" class="mt-8 mb-8">
+            <textarea id="fuente3Texto" aria-label="Texto de la fuente 3" style="min-height:70px" placeholder="Pega el texto de la fuente 3…"></textarea>
           </div>
           <button class="btn btn--oro btn--bloque" id="plagioAnalizar">${icono("search", 15)} Analizar originalidad</button>
           <p class="texto-tenue mt-8">Compara con frases de 5 palabras y frecuencia de términos. No reemplaza Turnitin, pero detecta copia literal antes de entregar.</p>

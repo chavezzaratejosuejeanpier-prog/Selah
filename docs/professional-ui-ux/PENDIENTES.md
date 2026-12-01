@@ -57,3 +57,38 @@ No se declaró SELAH 4.0 estable: la versión visible sigue siendo 3.1.
 - Punto 8 (rendimiento): esfera y feria medidas (PRUEBAS.md de performance-security, Fase 12.3).
 - Punto 9 (tema claro): verificado en el modal de edición (amanecer, 360 y 1280 px). Resto de vistas internas no.
 - Punto 1 (módulo por módulo): sigue sin hacerse. En la 12.3 solo hubo correcciones localizadas.
+
+## Estado tras la Fase 12.4
+
+Barrido automático de las 54 rutas en el servidor temporal, con cuenta de administrador sintética. Se hizo en cuatro combinaciones: oscuro y claro a 1280×720, y oscuro a 390×844.
+En cada ruta se comprobó:
+- `pageerror`;
+- vista vacía;
+- desbordamiento horizontal;
+- controles tapados después de llevarlos al centro de la pantalla;
+- contraste aproximado (los fondos con degradado no se evalúan);
+- botones sin nombre y campos sin etiqueta;
+- objetivos de menos de 24 px en móvil.
+
+Resultado tras las correcciones:
+- 0 `pageerror`, 0 respuestas 429, 0 vistas vacías, 0 desbordamientos, 0 controles tapados, 0 botones sin nombre, 0 campos sin etiqueta.
+- Las únicas respuestas 502 vienen de fuentes externas bloqueadas por la barrera de red de las pruebas.
+
+Correcciones reales:
+- Control → Aplicaciones: los 6 botones se veían como botones grises nativos, sin estilo. Ahora usan `.btn` dentro de `.fila`.
+- `.chip` usado como `<button>` (pomodoro, Mensajería, Ánimo, Pulso) heredaba el gris nativo. Ahora `background: transparent`.
+- Campos sin etiqueta asociada: ubicación de clima cuando falla el servicio (3 campos) y fuentes de plagio (6 campos).
+- Contraste:
+  - `.msg__hora` (4,1:1);
+  - `--tenue` en tema claro;
+  - segmento activo en tema claro (3,9:1 → 5,2:1);
+  - estado del visor y de la cámara en tema claro (1,76:1).
+
+Residuales que no se corrigieron:
+- En tema claro hay texto pequeño en `small` sobre paneles tintados de entre 3,3:1 y 4,46:1 (KPI de Progreso y Repaso, Escáner, segmentos).
+  Bajar más `--tenue` lo igualaría a `--suave`. Queda para una revisión de diseño.
+- Los botones `.enlace` miden 24 px de alto en móvil. Son enlaces dentro del texto; se mantiene la corrección de la 12.3.
+- No se repitió el tema claro a 390 px. Solo cambian colores, que ya se midieron a 1280.
+- No se probaron las otras 5 resoluciones en todas las rutas.
+
+No se declara conformidad WCAG.

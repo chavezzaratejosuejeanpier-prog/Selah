@@ -188,6 +188,7 @@ kbd {
   display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px;
   border: 1px solid var(--borde); border-radius: 20px; font-size: .68rem;
   color: var(--suave); letter-spacing: .04em; text-transform: uppercase; white-space: nowrap;
+  background: transparent; /* como <button> no debe heredar el gris nativo (ButtonFace) */
 }
 .chip--oro { color: var(--oro); border-color: var(--borde-oro); background: rgba(var(--oro-rgb), .07); }
 .chip--cel { color: var(--cel); border-color: rgba(var(--cel-rgb), .35); background: rgba(var(--cel-rgb), .07); }
@@ -842,7 +843,7 @@ kbd {
 .msg__burbuja { padding: 8px 11px; border-radius: 10px; background: rgba(var(--cel-rgb), .07); border: 1px solid rgba(var(--cel-rgb), .14); font-size: .78rem; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
 .msg--yo .msg__burbuja { background: rgba(var(--oro-rgb), .09); border-color: rgba(var(--oro-rgb), .18); }
 .msg--accion .msg__burbuja { border-color: rgba(var(--oro-rgb), .45); background: rgba(var(--oro-rgb), .06); }
-.msg__hora { display: block; font-size: .54rem; color: var(--tenue); margin-top: 3px; }
+.msg__hora { display: block; font-size: .54rem; color: var(--suave); margin-top: 3px; }
 .chat-form { display: flex; gap: 7px; }
 .chat-form input { flex: 1; }
 .typing { display: inline-flex; gap: 3px; }
@@ -975,7 +976,7 @@ kbd {
 .camara-hud::after { bottom: 12px; right: 12px; border-left: 0; border-top: 0; }
 .camara-linea { position: absolute; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--cel), transparent); box-shadow: 0 0 14px var(--cel); animation: escanear 2.6s ease-in-out infinite; }
 @keyframes escanear { 0%,100% { top: 8%; opacity: .2; } 50% { top: 92%; opacity: .9; } }
-.camara-estado { position: absolute; left: 12px; bottom: 12px; right: 12px; display: flex; justify-content: space-between; font-family: "Chakra Petch", sans-serif; font-size: .56rem; letter-spacing: .1em; color: var(--cel); text-shadow: 0 1px 4px #000; }
+.camara-estado { position: absolute; left: 12px; bottom: 12px; right: 12px; display: flex; justify-content: space-between; font-family: "Chakra Petch", sans-serif; font-size: .56rem; letter-spacing: .1em; color: #00D9FF; /* sobre el video oscuro también en tema claro */ text-shadow: 0 1px 4px #000; }
 .camara-off { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; gap: 8px; padding: 20px; color: var(--suave); font-size: .78rem; }
 .scan-resultados { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .scan-dato { text-align: center; padding: 10px 6px; border: 1px solid var(--borde); border-radius: 9px; background: rgba(0,0,0,.12); }
@@ -1234,6 +1235,7 @@ kbd {
 .segmento { display: inline-flex; padding: 3px; border: 1px solid var(--borde); border-radius: 8px; background: rgba(0,0,0,.12); flex-wrap: wrap; }
 .segmento button { padding: 5px 10px; border: 0; border-radius: 5px; background: none; color: var(--suave); font-size: .68rem; }
 .segmento button.on { background: rgba(var(--oro-rgb), .14); color: var(--oro); }
+:root[data-tema="amanecer"] .segmento button.on { color: #73551F; } /* oro sobre su tinte: 3,9:1 → 5,2:1 */
 .pista { font-size: .7rem; color: var(--tenue); border-left: 2px solid var(--borde); padding-left: 9px; line-height: 1.5; }
 .codigo { font-family: "Cascadia Code", Consolas, monospace; font-size: .72rem; background: rgba(0,0,0,.25); border: 1px solid var(--borde); border-radius: 7px; padding: 8px 10px; overflow-x: auto; white-space: pre; }
 .barra-acciones { display: flex; gap: 7px; flex-wrap: wrap; }
@@ -1397,7 +1399,7 @@ body.voz-activa .dock-onda i { box-shadow: 0 0 8px rgba(var(--cel-rgb), .55); }
 .visor__marco i:nth-child(2) { top: 0; right: 0; border-width: 2px 2px 0 0; }
 .visor__marco i:nth-child(3) { bottom: 0; right: 0; border-width: 0 2px 2px 0; }
 .visor__marco i:nth-child(4) { bottom: 0; left: 0; border-width: 0 0 2px 2px; }
-.visor__estado { position: absolute; left: 12px; bottom: 12px; padding: 4px 10px; border-radius: 999px; background: rgba(6,16,30,.72); color: var(--cel); font: 600 .62rem/1 "Chakra Petch", Inter, sans-serif; letter-spacing: .12em; }
+.visor__estado { position: absolute; left: 12px; bottom: 12px; padding: 4px 10px; border-radius: 999px; background: rgba(6,16,30,.72); color: #00D9FF; /* fondo oscuro fijo: cian de marca en ambos temas */ font: 600 .62rem/1 "Chakra Petch", Inter, sans-serif; letter-spacing: .12em; }
 
 /* ---------- 15B. MODO JARVIS · micro-etiquetas de cockpit ----------
    Se activan solo cuando la preferencia estilo = "jarvis".
@@ -1540,7 +1542,7 @@ html[data-estilo="jarvis"] .vista__cab::after {
   --titulo: #0B1B2A;
   --texto: #22374A;
   --suave: #526579;
-  --tenue: #6B7C8D;
+  --tenue: #596B7C; /* 12.4: #6B7C8D daba 3,99:1 sobre --fondo; ahora 5,1:1 */
   --luz: rgba(0, 108, 128, .06);
   --sombra: 0 18px 40px rgba(16, 40, 62, .12);
   --sombra-suave: 0 6px 18px rgba(16, 40, 62, .08);

@@ -30,6 +30,8 @@ Fondo `#F4F7FA`, superficies `#FFFFFF`/`#E9EFF6`, acento `#006C80`,
 azul `#2B5B96`, violeta `#6D3FD1`, texto `#22374A`, secundario `#526579`.
 No es una inversión mecánica: mantiene jerarquía y superficies propias.
 Se corrigieron los paneles HUD del atrio (antes oscuros sobre fondo claro).
+En la 12.4 `--tenue` pasó de `#6B7C8D` a `#596B7C`, porque daba 3,99:1 sobre el fondo; ahora da 5,1:1.
+Los textos sobre video (`.visor__estado`, `.camara-estado`) usan `#00D9FF` en los dos temas porque su fondo siempre es oscuro.
 
 ## Tokens nuevos
 
@@ -105,4 +107,5 @@ toman `--estado`; no hay indicadores simulados.
 - Nodos y enlaces se calculan una sola vez; la proyección reutiliza el array.
 - Con `prefers-reduced-motion: reduce` se pinta un frame estático y no hay bucle.
 
-No se midieron FPS; no se afirman cifras de rendimiento.
+Desde la 12.4 avanza según el tiempo transcurrido, con un máximo de 60 cuadros/s (`FPS_MAX`).
+Las mediciones están en RENDIMIENTO.md de performance-security.

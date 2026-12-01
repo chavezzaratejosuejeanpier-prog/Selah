@@ -179,10 +179,10 @@ function horaTexto(iso) {
 
 function ubicacionHtml() {
   return `<article class="tarjeta mt-16"><div class="tarjeta__cuerpo">
-    <div class="campo"><label>Ciudad</label><input id="ciudadInput" value="${esc(estado.prefs.ciudad || "Piura")}"></div>
+    <div class="campo"><label for="ciudadInput">Ciudad</label><input id="ciudadInput" maxlength="40" value="${esc(estado.prefs.ciudad || "Piura")}"></div>
     <div class="fila-campos">
-      <div class="campo"><label>Latitud</label><input id="latInput" type="number" step="0.0001" value="${estado.prefs.lat}"></div>
-      <div class="campo"><label>Longitud</label><input id="lonInput" type="number" step="0.0001" value="${estado.prefs.lon}"></div>
+      <div class="campo"><label for="latInput">Latitud</label><input id="latInput" type="number" step="0.0001" value="${estado.prefs.lat}"></div>
+      <div class="campo"><label for="lonInput">Longitud</label><input id="lonInput" type="number" step="0.0001" value="${estado.prefs.lon}"></div>
     </div>
     <button class="btn btn--oro" id="climaGuardar">Guardar ubicación</button>
   </div></article>`;

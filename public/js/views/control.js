@@ -76,7 +76,7 @@ async function apps(root, ctx) {
     lista = datos.apps || [];
     const caja = $("#appsLista", root);
     caja.innerHTML = lista.length
-      ? `<div class="roles">${lista.map((a) => `<button data-app="${esc(a.id)}">${icono("grid", 15)} ${esc(a.nombre)}</button>`).join("")}</div>`
+      ? `<div class="fila">${lista.map((a) => `<button class="btn" data-app="${esc(a.id)}">${icono("grid", 15)} ${esc(a.nombre)}</button>`).join("")}</div>`
       : `<p class="texto-tenue">No encontré aplicaciones permitidas en esta computadora.</p>`;
     $$("[data-app]", root).forEach((b) => b.addEventListener("click", async () => {
       const app = lista.find((x) => x.id === b.dataset.app);
