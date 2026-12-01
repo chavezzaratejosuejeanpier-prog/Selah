@@ -28,6 +28,9 @@ const PALETAS = {
   offline: { a: [115, 134, 153], b: [90, 105, 120], giro: 0.35, pulso: 0.25 }
 };
 
+const FPS_MAX = 60; // medido en 12.4 a 144 Hz: 144→72 cuadros/s, CPU del renderer ~14,6 % → ~9,6 % (RENDIMIENTO.md)
+const INTERVALO_MIN = FPS_MAX ? (1000 / FPS_MAX) * 0.8 : 0; // tolerancia: a 144 Hz dibuja 1 de cada 2 cuadros, no 1 de 3
+
 export function crearEsfera(canvas) {
   if (!canvas) return { pulso() {}, setNivel() {}, setHablando() {}, setEstado() {}, destruir() {} };
   const ctx = canvas.getContext("2d");
@@ -45,6 +48,7 @@ export function crearEsfera(canvas) {
   let activo = true;
   let visible = true;
   let idRaf = 0;
+  let ultimoCuadro = 0;
 
   // Estado real del sistema (por defecto idle hasta que estados.js actúe).
   let estado = "idle";
@@ -134,10 +138,11 @@ export function crearEsfera(canvas) {
     return { x: x1, y: y1, z: z2 };
   }
 
-  function aproximarColores() {
+  function aproximarColores(k) {
+    const f = 1 - Math.pow(0.93, k);
     for (let i = 0; i < 3; i++) {
-      colA[i] += (paleta.a[i] - colA[i]) * 0.07;
-      colB[i] += (paleta.b[i] - colB[i]) * 0.07;
+      colA[i] += (paleta.a[i] - colA[i]) * f;
+      colB[i] += (paleta.b[i] - colB[i]) * f;
     }
   }
 
@@ -254,15 +259,20 @@ export function crearEsfera(canvas) {
     idRaf = requestAnimationFrame(pintar);
   }
 
-  function pintar() {
+  // Movimiento por tiempo (k = cuadros de 60 Hz transcurridos): misma velocidad a 60, 144 o 30 Hz. Las constantes
+  // se diseñaron para 60 Hz; antes avanzaban por cuadro y a 144 Hz la esfera giraba 2,4 veces más rápido.
+  function pintar(ahora) {
     idRaf = 0;
     if (!activo) return;
-    if (!visible || document.hidden) return; // se reanuda al volver a verse
-    t += 0.016;
-    nivelSuave += (nivel - nivelSuave) * 0.09;
-    pulso *= 0.94;
-    giro += (0.0022 + nivelSuave * 0.006) * ritmo;
-    aproximarColores();
+    if (!visible || document.hidden) { ultimoCuadro = 0; return; } // se reanuda al volver a verse
+    if (ultimoCuadro && ahora - ultimoCuadro < INTERVALO_MIN) { programar(); return; }
+    const k = ultimoCuadro ? Math.min((ahora - ultimoCuadro) / (1000 / 60), 4) : 1;
+    ultimoCuadro = ahora;
+    t += 0.016 * k;
+    nivelSuave += (nivel - nivelSuave) * (1 - Math.pow(0.91, k));
+    pulso *= Math.pow(0.94, k);
+    giro += (0.0022 + nivelSuave * 0.006) * ritmo * k;
+    aproximarColores(k);
     dibujar();
     programar();
   }

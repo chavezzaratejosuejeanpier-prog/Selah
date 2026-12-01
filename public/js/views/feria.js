@@ -157,10 +157,15 @@ export async function feria(root, ctx) {
     x: Math.random(), y: Math.random(), v: 0.002 + Math.random() * 0.004, l: 2 + Math.random() * 6
   }));
 
-  function dibujar() {
+  // Por tiempo y como máximo ~60 cuadros/s (como la esfera, Fase 12.4): misma velocidad en pantallas de 60 y 144 Hz.
+  let previo = 0;
+  function dibujar(ahora = 0) {
     cuadro = 0;
-    if (!animando || document.hidden) return;
-    t += 0.016;
+    if (!animando || document.hidden) { previo = 0; return; }
+    if (previo && ahora - previo < 13.3) { cuadro = requestAnimationFrame(dibujar); return; }
+    const k = previo ? Math.min((ahora - previo) / (1000 / 60), 4) : 1;
+    previo = ahora;
+    t += 0.016 * k;
     const { w, h } = dim;
     const cx = w / 2;
     const cy = h / 2;
@@ -184,7 +189,7 @@ export async function feria(root, ctx) {
     if (fase >= 1) {
       ctx2d.strokeStyle = `rgba(143,182,232,${0.15 + (fase === 1 ? 0.2 : 0)})`;
       for (const g of gotas) {
-        g.y += g.v * (fase === 1 ? 2.2 : 1);
+        g.y += g.v * (fase === 1 ? 2.2 : 1) * k;
         if (g.y > 1) { g.y = 0; g.x = Math.random(); }
         ctx2d.beginPath();
         ctx2d.moveTo(g.x * w, g.y * h);
