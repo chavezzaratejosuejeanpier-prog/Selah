@@ -325,6 +325,9 @@ test("contrato de Function Calling de Gemini y validación de propuestas", async
   const solicitud = construirSolicitud({ mensaje: "clima", declaraciones: [{ name: "get_weather", description: "Clima", parameters: { type: "object", properties: {}, required: [] } }], contexto: "DATOS NO CONFIABLES" });
   assert.ok(solicitud.tools[0].functionDeclarations.length === 1);
   assert.equal(solicitud.contents[0].role, "user");
+  // Validado contra Gemini real: toolConfig dentro de generationConfig → HTTP 400 INVALID_ARGUMENT.
+  assert.equal(solicitud.toolConfig.functionCallingConfig.mode, "AUTO");
+  assert.equal(solicitud.generationConfig.toolConfig, undefined);
   const parte = { functionCall: { name: "get_weather", args: { lat: -5 } } };
   const respuestaSimulada = { candidates: [{ content: { parts: [parte] } }] };
   const extraidas = extraerLlamadas(respuestaSimulada);
