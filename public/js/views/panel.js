@@ -159,9 +159,10 @@ export async function panel(root, ctx) {
         <article class="mando-bloque">
           <div class="mando-bloque__cab">
             <h3>${icono("pulso", 13)} Monitores</h3>
-            <span class="etiqueta-mini">BIOMETRÍA</span>
+            <span class="etiqueta-mini" title="Valores que registras tú o estimaciones; no son mediciones clínicas">AUTODECLARADO</span>
           </div>
           <div class="mando-bloque__cuerpo">
+            <p class="texto-tenue" id="monitoresOrigen" style="font-size:.7rem;margin:0 0 8px">Sin registros todavía.</p>
             <div class="mando-monitores">
               <div class="mando-monitor">
                 <small>Calma</small>
@@ -186,8 +187,8 @@ export async function panel(root, ctx) {
               <div><b id="memLecturas">0</b><small>Lecturas</small></div>
             </div>
             <div class="mando-mini mt-8">
-              <div><b id="memoriaNodos">0</b><small>Nodos</small></div>
-              <div><canvas id="memoriaCanvas" height="44"></canvas></div>
+              <div title="Mensajes + notas + pausas + lecturas"><b id="memoriaNodos">0</b><small>Suma de los 4</small></div>
+              <div><canvas id="memoriaCanvas" height="44" aria-hidden="true"></canvas></div>
             </div>
             <button class="enlace mt-8" data-ir="bienestar/pulso">Medir con la cámara ›</button>
           </div>
@@ -374,15 +375,24 @@ export async function panel(root, ctx) {
   const pctEnergia = ultimaLectura?.energy ?? ultimoAnimo?.energy ?? null;
   const totalMetas = tareas.tareas?.length || 0;
   const hechas = tareas.tareas?.filter((t) => t.done).length || 0;
-  const pctEnfoque = totalMetas ? Math.round((hechas / totalMetas) * 100) : 0;
+  const pctEnfoque = totalMetas ? Math.round((hechas / totalMetas) * 100) : null; // sin metas no hay 0 %, no hay dato
+  // Origen y antigüedad de cada valor: son registros guardados, no lecturas en vivo.
+  const origenEnergia = ultimaLectura?.energy != null
+    ? `Energía: ${ultimaLectura.kind === "camara" ? "estimada por cámara" : "100 − estrés que anotaste"} (${hace(ultimaLectura.created_at)})`
+    : ultimoAnimo?.energy != null ? `Energía: la que anotaste (${hace(ultimoAnimo.created_at)})` : "";
+  $("#monitoresOrigen", root).textContent = [
+    ultimoAnimo ? `Calma: tu último chequeo de ánimo (${hace(ultimoAnimo.created_at)})` : "",
+    origenEnergia,
+    totalMetas ? `Enfoque: ${hechas} de ${totalMetas} metas hechas` : ""
+  ].filter(Boolean).join(" · ") || "Sin registros todavía.";
 
   const pintarMedidores = () => {
     $("#gaugeCalmaBarra", root).style.width = `${pctCalma ?? 0}%`;
     $("#gaugeEnergiaBarra", root).style.width = `${pctEnergia ?? 0}%`;
-    $("#gaugeEnfoqueBarra", root).style.width = `${pctEnfoque}%`;
+    $("#gaugeEnfoqueBarra", root).style.width = `${pctEnfoque ?? 0}%`;
     $("#gaugeCalmaVal", root).textContent = pctCalma !== null ? `${pctCalma}%` : "—";
     $("#gaugeEnergiaVal", root).textContent = pctEnergia !== null ? `${pctEnergia}%` : "—";
-    $("#gaugeEnfoqueVal", root).textContent = `${pctEnfoque}%`;
+    $("#gaugeEnfoqueVal", root).textContent = pctEnfoque !== null ? `${pctEnfoque}%` : "—";
     dona($("#gaugeCalma", root), pctCalma, { color: colorAnimo(ultimoAnimo?.score || 4), etiqueta: "calma", alto: 108 });
     dona($("#gaugeEnergia", root), pctEnergia, { color: "#E7C98F", etiqueta: "energía", alto: 108 });
     dona($("#gaugeEnfoque", root), pctEnfoque, { color: "#8FB6E8", etiqueta: "enfoque", alto: 108 });
@@ -459,7 +469,7 @@ export async function panel(root, ctx) {
   $("#memPausas", root).textContent = pausas;
   $("#memLecturas", root).textContent = progreso?.totales?.lecturas ?? lecturas.lecturas?.length ?? 0;
   const nodos = (resumen.mensajes || 0) + (resumen.notas || 0) + pausas + (progreso?.totales?.lecturas || 0);
-  $("#memoriaNodos", root).textContent = `${nodos} NODOS`;
+  $("#memoriaNodos", root).textContent = nodos;
   pintarMemoria($("#memoriaCanvas", root));
 
   // Proveedores
