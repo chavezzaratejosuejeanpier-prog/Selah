@@ -125,3 +125,23 @@ test("SELAH_DEV=1: el acceso de desarrollo no abre cuentas existentes sin su PIN
   assert.equal((await pedir("POST", "/api/dev/login", { nombre: "Ana Admin", pin: "000000" })).status, 403);
   assert.equal((await pedir("POST", "/api/dev/login", { nombre: "Ana Admin", pin: "246813" })).status, 200);
 });
+
+test("invitado: solo lectura propia, sin administración, exportación, escritura ni datos del equipo", async () => {
+  const { pedir } = await levantar(false);
+  const admin = (await pedir("POST", "/api/auth/login", { nombre: "Ana Admin", pin: "246813" })).cookie;
+  assert.equal((await pedir("POST", "/api/memory", { texto: "Ana guarda su color favorito azul" }, admin)).status, 201);
+  assert.equal((await pedir("POST", "/api/admin/users", { nombre: "Visita Feria", pin: "135790", role: "invitado" }, admin)).status, 201);
+  const inv = (await pedir("POST", "/api/auth/login", { nombre: "Visita Feria", pin: "135790" })).cookie;
+
+  for (const [metodo, ruta, cuerpo] of [
+    ["POST", "/api/memory", { texto: "intento del invitado" }], ["POST", "/api/tasks", { title: "x" }],
+    ["GET", "/api/reports/export?formato=json"], ["GET", "/api/admin/users"], ["PUT", "/api/prefs", { ciudad: "x" }],
+    ["POST", "/api/intelligence/run", { mensaje: "clima" }]
+  ]) assert.equal((await pedir(metodo, ruta, cuerpo, inv)).status, 403, `${metodo} ${ruta}`);
+
+  assert.ok(!JSON.stringify((await pedir("GET", "/api/memory", null, inv)).datos).includes("azul"), "no ve memoria ajena");
+  const telemetria = JSON.stringify((await pedir("GET", "/api/system/telemetry", null, inv)).datos);
+  assert.ok(!telemetria.includes(os.userInfo().username), "sin nombre de usuario del sistema");
+  assert.ok(!telemetria.includes(os.hostname()), "sin nombre del equipo");
+  assert.equal((await pedir("POST", "/api/auth/logout", {}, inv)).status, 200, "puede cerrar sesión");
+});
