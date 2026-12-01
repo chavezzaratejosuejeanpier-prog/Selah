@@ -99,7 +99,11 @@ document.addEventListener("click", async (evento) => {
     try {
       await api("/api/intelligence/cancel", { method: "POST", body: { planId: cancelar.dataset.icCancelar } });
       toast("Plan cancelado; los pasos pendientes no se ejecutarán.", "info", 5000);
-      cancelar.disabled = true;
+      // La tarjeta está copiada en cada registro de chat (Núcleo, panel, terminal): actualizar todas.
+      for (const t of $$(`[data-plan-card="${CSS.escape(cancelar.dataset.icCancelar)}"]`)) {
+        t.querySelector(".chip--cel").textContent = "CANCELLED";
+        for (const b of t.querySelectorAll("[data-ic-cancelar], [data-ic-aprobar]")) b.disabled = true;
+      }
     } catch (error) {
       toast(error.message, "error");
     }
@@ -113,7 +117,11 @@ document.addEventListener("click", async (evento) => {
         body: { planId: aprobar.dataset.icAprobar, stepId: aprobar.dataset.step, firma: aprobar.dataset.firma }
       });
       toast("Acción autorizada. Reenvía la solicitud para continuar.", "ok", 5000);
-      aprobar.disabled = true;
+      const { icAprobar, step } = aprobar.dataset;
+      for (const b of $$(`[data-ic-aprobar="${CSS.escape(icAprobar)}"][data-step="${CSS.escape(step)}"]`)) {
+        b.disabled = true;
+        b.textContent = `${step} autorizado`;
+      }
     } catch (error) {
       toast(error.message, "error");
     }
