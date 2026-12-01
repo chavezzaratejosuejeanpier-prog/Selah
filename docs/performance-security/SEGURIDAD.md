@@ -17,7 +17,7 @@ en estado incierto. Con `iniciar-supervisado.cmd` se reinicia solo.
 
 - **SELAH_DEV**: solo habilita `POST /api/dev/login` (admin con PIN `SELAH_DEV_PIN`, 1234 por defecto) y `detalle` en errores 500. `.env` real tiene `SELAH_DEV=0` → la ruta devuelve 404. Para Exhibición/Producción: mantener `0`.
 - **Origen de IP en limitadores**: solo `socket.remoteAddress`; no confía en `X-Forwarded-For` → el límite de PIN no se elude con cabeceras.
-- **PIN**: scrypt + sal de 16 bytes, comparación `timingSafeEqual`. Límite 6 intentos/min por IP+nombre. PIN de 4 dígitos ⇒ ~10 000 combinaciones ⇒ ~28 h de fuerza bruta desde una sola IP: aceptable en loopback, **insuficiente si se expone** (túnel).
+- **PIN**: scrypt + sal de 16 bytes, comparación `timingSafeEqual`. Límite 6 intentos/min por IP+nombre. Desde la Fase 12.1, PIN nuevo de 6 dígitos ⇒ 10⁶ combinaciones ⇒ ~115 días para recorrer el espacio completo a 6/min desde una IP (~58 de media) (antes 4 dígitos ≈ 28 h). Sigue sin ser suficiente detrás de un túnel (A5).
 - **Cookies**: `HttpOnly; SameSite=Lax`, `Secure` si llega por HTTPS. Escrituras exigen `Origin` igual a `Host` (o sin `Origin`, cliente local).
 - **CSP**: `script-src 'self'` sin `unsafe-inline`, `object-src`/`frame-src`/`frame-ancestors 'none'`, `connect-src 'self'`. `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy: no-referrer`.
 - **XSS (muestra)**: chat (`nodoMensaje`), tarjetas de aprobación y `toast` escapan con `esc()`. **No** se auditaron los 198 `innerHTML` restantes.
@@ -27,14 +27,42 @@ en estado incierto. Con `iniciar-supervisado.cmd` se reinicia solo.
 - **Service worker**: no intercepta `/api/`; caché versionada (`selah-v3.1.6-ui`) con borrado de cachés antiguas.
 - **Fuentes**: sin referencias a Google Fonts en `public/` y CSP sin dominios de fuentes externos.
 
-## Abiertos (no corregidos: cambian comportamiento funcional o requieren decisión)
+## Fase 12.1 — corregidos (cada uno con prueba de regresión)
+
+| ID | Prioridad | Hallazgo | Corrección |
+|---|---|---|---|
+| A1 | **P1** | Registro abierto y toma de cuentas sin PIN (ver arriba). | El login ya no crea cuentas: nombre desconocido → 403 `PIN_INCORRECTO` (misma respuesta que un PIN malo, no revela nombres). Cuenta sin PIN → 403 `PIN_NO_CONFIGURADO`; el visitante no puede fijarle PIN. Alta y recuperación solo por admin (`POST /api/admin/users`, `PUT /api/admin/users/:id/pin`, que revoca las sesiones de esa cuenta). PIN nuevo o cambiado: 6–8 dígitos; los PIN antiguos de 4–5 siguen entrando. `/api/dev/login` exige el PIN de cuentas existentes. Creación del primer admin síncrona (sin `await` entre `COUNT` e `INSERT`): sin carrera en un proceso. La base real tiene 2 cuentas, ambas con PIN: nadie queda bloqueado (consulta de solo lectura). |
+| A2 | P2 | El contenido de un recuerdo eliminado seguía en `selah.db`. | `cambiarEstado(DELETED)` vacía `valor`, `content`, `normalized_content`, `clave` (contenía el texto normalizado), título, etiquetas, referencia y vigencia. Ver límites en MIGRACIONES_Y_BACKUP.md. |
+| S4 | **P1** | **SOLO_LOCAL/SIN_IA_EXTERNA no se aplicaba**: el chat (`responderIA`) y el orquestador enviaban mensaje, historial y memoria a Anthropic/OpenAI/Gemini/GitHub si había clave; solo el endpoint informativo del router respetaba el modo. | `responderIA({soloLocal})`, orquestador condicionado a `prefs.aiMode`, `/api/tts` → 501 (voz del navegador), `/api/vision` → 403 en modo local. |
+| S5 | **P1** | `use_in_chat = 0` solo impedía *guardar*; los recuerdos seguían yendo al prompt mientras SELAH respondía "No usaré recuerdos". | `memoriaParaPrompt()` en `memoriasDe`. |
+| S6 | P2 | Recuerdos `sensitivity: sensible` (salud, credenciales confirmadas) entraban en prompts externos. | Excluidos de cualquier prompt. |
+| S7 | P2 | Junction/symlink en una carpeta **intermedia** permitía leer y copiar fuera de la raíz autorizada (solo se hacía `lstat` del último componente). Comprobado: la prueba falla con el código anterior. | `resolver()` compara la ruta real del ancestro existente con la raíz real; además bloquea nombres de dispositivo (CON, NUL, COM1…), `:` (flujos NTFS, `D:relativo`), punto/espacio final y `.env.*`. `copiar` usa `COPYFILE_EXCL`. |
+| S8 | P2 | CSV de `/api/reports/export` sin protección de fórmulas (`=HYPERLINK(…)` en una meta se ejecutaba en Excel); `tipo` sin validar en `Content-Disposition`. | Reutiliza `aCSV`/`protegerCelda` (ahora también espacios iniciales y LF; números intactos); nombre con tipo de lista cerrada. `esc()` de XML quita caracteres de control. XLSX: ya solo usaba celdas `inlineStr`, sin `<f>` ni macros. |
+| S9 | P2 | `pedir()` seguía redirecciones a cualquier origen y no limitaba tamaño. | Redirección solo al mismo origen (máx. 3), `Content-Length` > 5 MB rechazado. Inventario: todos los destinos salientes son constantes; la entrada solo viaja codificada en query/path. Ninguna herramienta acepta una URL. |
+| S10 | P2 | `href`/`window.open` con URLs de USGS, RSS y del buscador aceptaban `javascript:`/`data:` (la CSP lo frenaba, pero era la única barrera). | `urlExterna()` en `core.js` (solo http/https). |
+| S11 | P3 | `PUT /api/prefs` guardaba cualquier JSON (HTML en `lat` acababa en `value="…"`): self-XSS. | Cada preferencia toma el tipo de su valor por defecto. |
+| S12 | P3 | Telemetría (visible para invitado) incluía la ruta completa con el usuario de Windows. | Solo la unidad (`C:\`). |
+| S13 | P3 | Herramientas `list/search` de memoria devolvían archivados y filas eliminadas. | Solo `ACTIVE`. |
+
+**XSS — 198 `innerHTML`** (escáner en Node + revisión manual): 56 estáticos, 80 solo con valores escapados (`esc`,
+`icono`, números), 62 marcados → revisadas **todas** sus expresiones a mano: ids, números, clases internas, ternarios con
+literales y constantes de `data.js`. Chat (incluidas respuestas de IA), USGS/NOAA/CISA, memoria, programaciones, directorio
+y noticias escapan con `esc()`. Restos corregidos: S10, S11 y la versión del catálogo CISA. Seguimiento: 0 conocidos.
+
+**Invitado**: sonda en servidor temporal por todos los GET (sin rutas de red externa). Sin acceso a administración, exportación,
+escritura, planes ni datos de otras cuentas; único dato del equipo expuesto era S12.
+
+**Catálogo (150)**: `tests/catalogo.test.mjs` verifica identificadores únicos, esquemas cerrados con cadenas acotadas, roles
+(invitado sin herramientas), aprobación obligatoria para EXTERNAL/SYSTEM/SENSITIVE y para efectos de borrado, archivos,
+procesos, programaciones y memoria, timeouts ≤ 60 s y solicitudes manipuladas (herramienta inventada, rol ajeno, tipos
+inválidos, `userId`/`rol` inyectados).
+
+## Abiertos
 
 | ID | Prioridad | Riesgo | Recomendación |
 |---|---|---|---|
-| A1 | P1 si se expone / P3 en loopback | **Registro abierto y cuentas sin PIN**: cualquier nombre nuevo crea un usuario `usuario` sin PIN; quien escriba ese nombre entra en esa cuenta, y si envía un PIN **lo fija** (toma de la cuenta). Con `iniciar-remoto.cmd` (túnel) esto queda expuesto a Internet, y todos los clientes del túnel comparten la IP 127.0.0.1 en los limitadores. | Feria: no usar el túnel; en la máquina de exhibición, usuarios demo con PIN. Antes de exponer: PIN obligatorio y alta solo por admin. |
-| A2 | P2 | Borrado lógico: el contenido de un recuerdo eliminado sigue en `selah.db` (y en archivos WAL) aunque ya no salga en respaldos nuevos. | Vaciar `content/valor` al pasar a DELETED (el tombstone guarda solo el hash). Requiere decisión: es un cambio de semántica. |
 | A3 | P3 | Restaurar un archivo que no trae `created_at`/`updated_at` → error 500 (transacción revertida, sin pérdida de datos). | Responder 400 con mensaje claro. |
-| A4 | P3 | `atributosCookie` confía en `X-Forwarded-Proto` para añadir `Secure`; solo puede romper la sesión del propio cliente, no la de otros. | Aceptable. |
+| A4 | P3 | `atributosCookie` confía en `X-Forwarded-Proto` para añadir `Secure`; solo puede romper la sesión del propio cliente. | Aceptable. |
+| A5 | P3 | Túnel (`iniciar-remoto.cmd`): todos los clientes comparten la IP 127.0.0.1 en los limitadores, así que un atacante agota el límite de PIN de los demás. | No exponer. Si se expone, limitar también por cuenta con bloqueo progresivo. |
 
-No revisado en esta sesión: SSRF en conectores/proveedores, path traversal y enlaces simbólicos en System Control,
-inyección de fórmulas CSV/XLSX, prompt injection desde noticias/documentos, 150 herramientas una por una, Privacy Router / SOLO_LOCAL.
+No revisado: prompt injection con casos adversarios y cancelación real en cada herramienta (ver PENDIENTES.md).

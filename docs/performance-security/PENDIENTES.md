@@ -1,33 +1,38 @@
 # Pendientes y punto de continuación
 
-## Punto exacto de continuación
+## Punto exacto de continuación (tras Fase 12.1)
 
-Bloques A y D completos. B, C y E parciales. Siguiente paso: **Bloque B, matriz de migraciones**: leer `abrirDb`
-y `asegurarColumna` en `lib/db.mjs` y probar los 7 escenarios de MIGRACIONES_Y_BACKUP.md sobre bases temporales.
-Después: Bloque C (SSRF en `lib/providers.mjs`/`lib/connectors/`, path traversal y enlaces simbólicos en
-`lib/system/files.mjs`, inyección de fórmulas CSV/XLSX en `lib/productivity/documents.mjs`).
+Los 10 bloques de la Fase 12.1 tienen código y pruebas (159/159). **La Fase 12 no está completa.** Siguiente paso
+(Fase 12.2), en este orden:
 
-## Por bloque
+1. **Prompt injection** desde noticias, documentos y resultados de herramientas: `lib/intelligence/context.mjs`
+   (`construirContexto`) y `formatearMemoria`. Ya marcan los datos como "no confiables"; falta probarlo con casos adversarios.
+2. **Cancelación herramienta por herramienta**: el executor propaga la señal, pero no se comprobó que cada una de las
+   150 la respete (los `fetch` de `lib/providers.mjs` usan su propio `AbortSignal.timeout`, no la señal del plan).
+3. **A3** (restaurar sin `created_at` → 500) y **duplicación del supervisor** (sección E de la Fase 12.0).
+4. Bloques F–H de la Fase 12.0 (esfera/Canvas, accesibilidad, pruebas en navegador): siguen sin empezar, por instrucción.
 
-| Bloque | Estado | Falta |
+## Fase 12.1 por bloque
+
+| Bloque | Estado | Queda abierto |
 |---|---|---|
-| A | Hecho | — |
-| B | Parcial | Matriz y pruebas de migraciones; EXPLAIN QUERY PLAN de consultas frecuentes (los endpoints ya tardan ~1,5 ms, así que es prioridad baja) |
-| C | Parcial | SSRF, archivos, CSV/XLSX, Privacy Router/SOLO_LOCAL, 150 herramientas una por una, prompt injection, 198 `innerHTML`; decisión sobre A1 (registro abierto / PIN opcional) |
-| D | Hecho | Decisión sobre A2 (vaciar el contenido de recuerdos al borrarlos) |
-| E | Parcial | SSE prolongado de 15–30 min; simulación de caída con supervisor; prevención de instancias duplicadas del supervisor (no existe: dos `iniciar-supervisado.cmd` lanzan dos supervisores, y, según el código (no probado), el segundo servidor sale con EADDRINUSE y su supervisor reintenta indefinidamente con backoff de hasta 30 s) |
-| F | No iniciado | Medición de la esfera/Canvas, Dashboard, CSS |
-| G | No iniciado | Ajustes visuales y accesibilidad |
-| H | No iniciado | Pruebas autenticadas en navegador y medición de solicitudes/min de la UI frente al limitador de 240/min |
-| I | Parcial | Comparación hecha solo para el backend |
+| A Git local | Hecho | — |
+| B Autenticación | Hecho | Tope de cuentas admin no limitado (un admin puede crear otros admin: decisión de producto). `/api/dev/login` (solo `SELAH_DEV=1`) sigue creando el admin inicial con `SELAH_DEV_PIN`, que puede tener 4 dígitos |
+| C Migraciones | Hecho | No se probó contra una copia de la base real (requiere autorización y `VACUUM INTO`) |
+| D Eliminación | Hecho | Limitaciones inherentes documentadas en MIGRACIONES_Y_BACKUP.md |
+| E SSRF | Hecho | `lib/automation.mjs` y `lib/telegram-bot.mjs` usan `fetch` directo con redirección por defecto (destinos fijos de Google/Telegram); cuerpos *chunked* sin `Content-Length` no se cortan |
+| F Archivos | Hecho | `renombrar` no es atómico frente a un destino creado entre la comprobación y el `rename` (Windows lo sobrescribe) |
+| G CSV/XLSX | Hecho | En XLSX la comilla de protección se ve literalmente (las celdas ya son texto) |
+| H Privacy Router | Hecho | Las herramientas de visión vía planes no comprueban SOLO_LOCAL por sí mismas (hoy inalcanzable: el plan local no las propone y en SOLO_LOCAL no se consulta a Gemini) |
+| I XSS | Hecho para lo de alto riesgo | Escáner heurístico: una plantilla construida fuera de la asignación `innerHTML` (variable intermedia) se clasifica por la expresión, no por su contenido |
+| J Catálogo | Hecho | 21 herramientas WRITE sin aprobación (documentos en memoria y registros propios): política aceptada, no un fallo |
 
 ## Validaciones externas (requieren al usuario; no ejecutadas)
 
-Gemini real, Function Calling/functionResponse, micrófono, altavoces, cámara, captura de pantalla, apertura de
-DOCX/XLSX/PPTX en Office. Procedimiento: arrancar con `iniciar.cmd`, iniciar sesión con un usuario de prueba,
-y en cada módulo usar la función una vez, anotando si funcionó. No se hicieron llamadas a Gemini ni a proveedores de pago.
+Gemini real, Function Calling, micrófono, altavoces, cámara, captura de pantalla, apertura de DOCX/XLSX/PPTX en Office,
+interfaz de Administración (formulario de alta y botón PIN) en un navegador real.
 
 ## Pendientes heredados (siguen abiertos)
 
 Rediseño de vistas secundarias, HUD ampliado, skeletons, auditoría formal de accesibilidad, rendimiento gráfico medido,
-restauración de recuerdos (mitigada, ver limitación), SSE prolongado, consumo real de recursos en el navegador, ausencia de Git.
+SSE prolongado, consumo real de recursos en el navegador.

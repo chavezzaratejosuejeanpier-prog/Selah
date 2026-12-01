@@ -28,10 +28,50 @@ Qué ocurre si también se pierde el registro de eliminaciones (base nueva sin t
 
 Probado solo sobre bases temporales (`tests/fase12.test.mjs`, `tests/http.test.mjs`). La base real no se tocó.
 
-## Migraciones acumuladas — NO completado
+## Purga al eliminar (Fase 12.1)
 
-No se construyó la matriz de migraciones ni se probaron los 7 escenarios (base vacía, versión anterior,
-parcialmente migrada, reejecución, fallo intermedio, datos históricos, aislamiento). Lo único observado:
-`abrirDb` usa `CREATE TABLE/INDEX IF NOT EXISTS` y `asegurarColumna(...)`, lo que hace la reejecución idempotente
-en principio, y activa `journal_mode = WAL`. No se evaluó una copia de la base real (requiere autorización
-expresa y `VACUUM INTO` o la API de backup de SQLite, nunca copiar `selah.db` sin sus `-wal/-shm`).
+`memoryStore.cambiarEstado(id, "DELETED")` (el único camino: `DELETE /api/memory/:id` y la herramienta `delete_memory`):
+1. Inserta el tombstone `(user_id, hash SHA-1 del texto normalizado, memory_id, fecha)`. **Sin texto.**
+2. Vacía `valor`, `content`, `normalized_content`, `title`, `tags`, `source_reference`, `valid_from/until`, `supersedes_id`,
+   y reemplaza `clave` (que contenía el texto normalizado) por `eliminado:<id>`. Quedan id, dueño, categoría, sensibilidad,
+   importancia, fechas y estado.
+3. ARCHIVED y SUPERSEDED **conservan** el contenido (recuperables). DELETED es terminal.
+
+No hay índices FTS (SQLite sin FTS5 en uso: la recuperación es `LIKE` sobre la tabla), ni vectores (no hay proveedor de
+embeddings), ni caché de recuerdos en memoria: no queda representación derivada que limpiar.
+
+**El hash del tombstone** no guarda el texto, pero permite *comprobar* una suposición: quien tenga la base y adivine la frase
+exacta puede confirmar que existió. Es el mínimo necesario para impedir que un respaldo antiguo la reintroduzca.
+
+**Lo que esta purga NO borra** (no se afirma borrado físico irreversible):
+- **Respaldos antiguos** creados antes del borrado: contienen el texto. Sin tombstone, se restauraría.
+- **Historial de chat**: si el recuerdo se dijo en una conversación ("recuerda que…"), el mensaje sigue en `messages`.
+- **Auditoría**: la tabla `audit` registra `memoria_guardada` con el texto del recuerdo en `meta` (chat "recuerda que…").
+- **Páginas libres de SQLite y WAL**: el texto anterior puede seguir en bloques no reutilizados de `selah.db` y en `selah.db-wal`
+  hasta un checkpoint y la reutilización de la página. Solo `VACUUM` (no ejecutado: requiere autorización) lo reescribiría.
+- **Copias externas**: exportaciones JSON/CSV ya descargadas, sincronizaciones del disco, papelera del sistema.
+- **Pérdida del registro de eliminaciones**: si se pierden los tombstones, un respaldo previo al borrado lo devuelve.
+
+## Migraciones acumuladas (Fase 12.1) — probado sobre bases sintéticas
+
+`abrirDb` no tiene número de versión: aplica en orden (1) `ESQUEMA` con `CREATE TABLE IF NOT EXISTS` (39 tablas),
+(2) `asegurarColumna` aditivas, (3) rellenos idempotentes, (4) `INDICES` con `IF NOT EXISTS` (29). Nunca borra columnas ni filas.
+
+| Motor | Tabla | Columnas añadidas | Relleno |
+|---|---|---|---|
+| v1 → auth | users | name_key, role (def. usuario), pin_hash, last_seen | name_key = normalizar(name) |
+| v1 → multiusuario | messages | user_id, module, provider | ninguno: los mensajes v1 quedan sin dueño (no se asignan a nadie) |
+| Crisis Intelligence | directorio | fuente, verificado, fecha_verificacion | — |
+| Smart Productivity | tasks | descripcion, categoria, duracion_estimada, status, project_id, depends_on, updated_at | status = PENDING, depends_on = [] |
+| Memory Engine | memory | category, title, content, normalized_content, source_type, source_reference, tags, importance, verification_status, sensitivity, last_accessed_at, valid_from, valid_until, status, supersedes_id | content = valor; normalized_content = lower(valor) |
+| Sesiones | sessions | ultima_actividad | = created_at |
+| Academic & Wellness | (tablas nuevas) | — | — |
+
+`tests/migraciones.test.mjs` (5 pruebas, bases temporales): base vacía (esquema completo, WAL); base antigua sintética
+(columnas añadidas, rellenos, datos y dueños conservados); base parcialmente migrada (columnas existentes sin relleno → se
+completa); fallo a mitad (base bloqueada con `BEGIN EXCLUSIVE`: error explícito, datos intactos, el reintento completa);
+reejecución (esquema y filas idénticos). `PRAGMA integrity_check = ok` y `foreign_key_check` vacío en todas.
+
+Limitación: cada `ALTER` es su propia transacción implícita, así que un fallo deja la base *parcialmente migrada*. La prueba 3
+muestra que la siguiente apertura la completa. No se probó con una copia de la base real (requiere autorización y `VACUUM INTO`
+o la API de backup; nunca copiar `selah.db` sin `-wal/-shm`).
