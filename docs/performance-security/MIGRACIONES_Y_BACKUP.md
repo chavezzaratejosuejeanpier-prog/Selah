@@ -78,6 +78,15 @@ o la API de backup; nunca copiar `selah.db` sin `-wal/-shm`).
 
 ## Actualización controlada del servidor real (Fase 12.4 M) — procedimiento, NO ejecutado
 
+**Ejecutado el 2026-12-01 (Fase 14), con autorización del propietario.** `VACUUM INTO` → `backups/selah-pre-fase14-2026-12-01T18-15-57-010Z.db`
+(integrity_check ok, 39 tablas con las mismas filas). Sin escrituras ni conexiones desde el respaldo → PID 25164 detenido
+(forzado, sin supervisor). Arranque: `node supervisor.mjs` lanzado con la ruta completa de node; `iniciar-supervisado.cmd`
+también sirve desde una consola normal. Tras el arranque: quick_check ok, ninguna tabla con menos filas, `/api/me` → 401,
+`/api/dev/login` → 404, escucha solo en 127.0.0.1.
+Ojo: el supervisor lee `.env` al iniciar y se lo pasa al servidor, así que **un cambio en `.env` exige reiniciar el
+supervisor**, no basta con que reinicie el servidor. Recuperación: detener el supervisor y el servidor, copiar el respaldo
+como `selah.db` (borrando `selah.db-wal` y `selah.db-shm`) y arrancar.
+
 El proceso real reportado como PID 25164 ejecuta código anterior a 12.x. En esta fase no se detuvo, no se reinició ni se
 copió su base. Estos pasos requieren autorización del propietario y una ventana sin uso. Comandos en PowerShell, carpeta `SELAH`.
 

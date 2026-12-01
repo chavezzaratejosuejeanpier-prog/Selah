@@ -12,7 +12,8 @@ const dataset = new Proxy({}, {
   }
 });
 const sinEfecto = new Proxy(() => sinEfecto, { get: () => sinEfecto });
-globalThis.document = { body: { dataset }, hidden: false, addEventListener() {}, removeEventListener() {} };
+const oyentesDoc = [];
+globalThis.document = { body: { dataset }, hidden: false, addEventListener(tipo, fn) { oyentesDoc.push([tipo, fn]); }, removeEventListener() {} };
 let movimientoReducido = false;
 globalThis.window = { matchMedia: (q) => ({ matches: q.includes("reduced-motion") && movimientoReducido, addEventListener() {}, removeEventListener() {} }), devicePixelRatio: 1 };
 globalThis.MutationObserver = class { constructor(cb) { this.cb = cb; } observe() { observadores.add(this); } disconnect() { observadores.delete(this); } };
@@ -66,6 +67,23 @@ test("Fase 13: protocolo de presentación — 7 etapas, activable por texto y vo
   assert.match(fuente, /calculadora: async \(\) => \{\s*if \(!\(await confirmar\(/, "abrir una aplicación pide confirmación");
   const app = fs.readFileSync(new URL("../public/js/app.js", import.meta.url), "utf8");
   assert.equal(app.match(/PATRON_PROTOCOLO\.test/g).length, 2, "voz (interpretarOrden) y texto (enviarMensaje)");
+});
+
+test("api(): una escritura lanzada desde un clic deshabilita su botón hasta responder (doble clic no duplica)", async () => {
+  const { api } = await import("../public/js/core.js");
+  let responder;
+  const fetchReal = globalThis.fetch;
+  globalThis.fetch = () => new Promise((ok) => { responder = () => ok(new Response("{}", { headers: { "content-type": "application/json" } })); });
+  const boton = { disabled: false };
+  for (const [tipo, fn] of oyentesDoc) if (tipo === "click") fn({ target: { closest: () => boton } });
+  const peticion = api("/api/tasks", { method: "POST", body: {} });
+  assert.equal(boton.disabled, true, "bloqueado mientras la escritura está en curso");
+  responder(); await peticion;
+  assert.equal(boton.disabled, false, "se libera al responder");
+  await new Promise((r) => setTimeout(r));
+  api("/api/x", { method: "POST", body: {} }); // sin clic reciente: no toca ningún botón
+  assert.equal(boton.disabled, false);
+  responder(); globalThis.fetch = fetchReal;
 });
 
 test("PWA: el service worker precarga todos los módulos y archivos que existen, y nunca guarda /api/", async () => {

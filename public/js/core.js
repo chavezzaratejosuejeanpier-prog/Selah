@@ -42,8 +42,21 @@ export function urlExterna(valor) {
 // GET idénticos simultáneos comparten una sola petición (p. ej. /api/health desde el arranque y el panel).
 // Solo en memoria de esta pestaña; cada llamador recibe su copia. No se cachea nada tras responder.
 const enCurso = new Map();
+
+// Una escritura lanzada desde un clic bloquea su botón hasta que responde: un doble clic no la duplica.
+let botonDelClic = null;
+globalThis.document?.addEventListener?.("click", (e) => {
+  botonDelClic = e.target?.closest?.("button") || null;
+  setTimeout(() => { botonDelClic = null; });
+}, true);
+
 export function api(ruta, opciones = {}) {
   const metodo = (opciones.method || "GET").toUpperCase();
+  if (metodo !== "GET" && botonDelClic && !botonDelClic.disabled) {
+    const boton = botonDelClic;
+    boton.disabled = true;
+    return pedirApi(ruta, opciones).finally(() => { boton.disabled = false; });
+  }
   if (metodo !== "GET" || opciones.signal) return pedirApi(ruta, opciones);
   if (!enCurso.has(ruta)) enCurso.set(ruta, pedirApi(ruta, opciones).finally(() => enCurso.delete(ruta)));
   return enCurso.get(ruta).then((datos) => (datos && typeof datos === "object" ? structuredClone(datos) : datos));
