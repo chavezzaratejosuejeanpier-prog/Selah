@@ -236,6 +236,51 @@ export function confirmar(titulo, mensaje, textoOk = "Confirmar") {
   });
 }
 
+/**
+ * Pide un PIN nuevo (6–8 dígitos) dos veces en un diálogo con campos de contraseña. Devuelve el PIN o null si se
+ * cancela. El valor solo vive en los campos y en la promesa: no se guarda ni se registra; los campos se vacían al cerrar.
+ */
+export function pedirPin(titulo, ayuda = "") {
+  return new Promise((resolver) => {
+    let entregado = false;
+    const entregar = (valor) => { if (!entregado) { entregado = true; resolver(valor); } };
+    const vaciar = (caja) => caja?.querySelectorAll("input").forEach((i) => { i.value = ""; });
+    const validar = (caja) => {
+      const pin = caja.querySelector("#pinNuevo").value;
+      const error = caja.querySelector("#pinError");
+      error.textContent = !/^\d{6,8}$/.test(pin) ? "El PIN debe tener entre 6 y 8 números."
+        : pin !== caja.querySelector("#pinRepetir").value ? "Los PIN no coinciden." : "";
+      if (error.textContent) { caja.querySelector(error.textContent.startsWith("Los") ? "#pinRepetir" : "#pinNuevo").focus(); return false; }
+      entregar(pin);
+      vaciar(caja);
+      return true;
+    };
+    const m = modal({
+      titulo,
+      ancho: "420px",
+      cuerpo: `
+        ${ayuda ? `<p class="texto-suave">${esc(ayuda)}</p>` : ""}
+        <form id="pinForm" novalidate>
+          <label class="campo">PIN nuevo (6 a 8 números)
+            <input id="pinNuevo" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8" pattern="\d{6,8}" required aria-describedby="pinError">
+          </label>
+          <label class="campo">Repite el PIN
+            <input id="pinRepetir" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8" required aria-describedby="pinError">
+          </label>
+          <p id="pinError" class="error-campo" role="alert" aria-live="assertive"></p>
+        </form>`,
+      acciones: [
+        { texto: "Cancelar", onClick: (caja) => { vaciar(caja); entregar(null); } },
+        { texto: "Guardar PIN", clase: "btn--oro", onClick: (caja) => validar(caja) }
+      ],
+      alCerrar: () => { vaciar(m?.caja); entregar(null); }
+    });
+    if (!m) return entregar(null);
+    m.caja.querySelector("#pinForm").addEventListener("submit", (e) => { e.preventDefault(); if (validar(m.caja)) m.cerrar(); });
+    m.caja.querySelector("#pinNuevo").focus();
+  });
+}
+
 // ---------- PORTAPAPELES Y DESCARGA ----------
 export async function copiar(texto) {
   try {

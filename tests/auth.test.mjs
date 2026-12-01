@@ -54,21 +54,24 @@ test("autenticación: alta inicial, registro cerrado, apropiación, recuperació
   const adminCookie = admin.cookie;
 
   // Registro posterior deshabilitado: nombre desconocido no crea cuenta, con o sin PIN, y responde igual que un PIN malo.
+  const desconocido = [];
   for (const cuerpo of [{ nombre: "Intruso Nuevo" }, { nombre: "Intruso Nuevo", pin: "111111" }]) {
     const r = await pedir("POST", "/api/auth/login", cuerpo);
     assert.equal(r.status, 403);
     assert.equal(r.datos.codigo, "PIN_INCORRECTO");
+    desconocido.push(r.datos);
   }
   const base = db();
   assert.equal(base.prepare("SELECT COUNT(*) AS c FROM users").get().c, 1);
 
-  // Cuenta heredada sin PIN (creada por versiones anteriores): un visitante no puede entrar ni fijarle PIN.
+  // Cuenta heredada sin PIN (creada por versiones anteriores): un visitante no puede entrar ni fijarle PIN,
+  // y la respuesta es idéntica a la de un nombre inexistente (Fase 12.2: antes PIN_NO_CONFIGURADO la delataba).
   base.prepare("INSERT INTO users (name, name_key, role, pin_hash, created_at) VALUES ('Beto Antiguo', 'beto antiguo', 'usuario', NULL, '2026-01-01')").run();
   const idBeto = base.prepare("SELECT id FROM users WHERE name_key = 'beto antiguo'").get().id;
-  for (const cuerpo of [{ nombre: "Beto Antiguo" }, { nombre: "Beto Antiguo", pin: "999999" }]) {
+  for (const [i, cuerpo] of [{ nombre: "Beto Antiguo" }, { nombre: "Beto Antiguo", pin: "999999" }].entries()) {
     const r = await pedir("POST", "/api/auth/login", cuerpo);
     assert.equal(r.status, 403);
-    assert.equal(r.datos.codigo, "PIN_NO_CONFIGURADO");
+    assert.deepEqual(r.datos, desconocido[i]);
   }
   assert.equal(base.prepare("SELECT pin_hash FROM users WHERE id = ?").get(idBeto).pin_hash, null, "el visitante no fijó PIN");
 

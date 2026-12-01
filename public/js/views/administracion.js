@@ -7,7 +7,7 @@
 // ==========================================================
 import {
   $, $$, esc, api, estado, icono, ir, fecha, hora, hace, toast,
-  modal, confirmar, aplicarTema, guardarPref, cargando, vacio, descargar
+  modal, confirmar, pedirPin, aplicarTema, guardarPref, cargando, vacio, descargar
 } from "../core.js";
 
 export async function administracion(root, ctx) {
@@ -112,8 +112,7 @@ async function usuarios(root, ctx) {
 
   $$("[data-pin]", root).forEach((boton) => {
     boton.addEventListener("click", async () => {
-      // shortcut: prompt() muestra el PIN en claro mientras se escribe; cambiar a un modal con input password si molesta.
-      const pin = prompt("Nuevo PIN para esta cuenta (6 a 8 números):");
+      const pin = await pedirPin("Asignar PIN", "Se cerrarán las sesiones abiertas de esa cuenta.");
       if (!pin) return;
       try {
         await api(`/api/admin/users/${boton.dataset.pin}/pin`, { method: "PUT", body: { pin } });

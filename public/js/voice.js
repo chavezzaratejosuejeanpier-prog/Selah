@@ -175,7 +175,11 @@ export class Voz {
     }
   }
 
-  _puedeUsarServidor() { return typeof fetch === "function"; }
+  _puedeUsarServidor() { return typeof fetch === "function" && !this._soloLocal(); }
+  // Modo solo local: el dictado del navegador (Chrome/Edge) envía el audio a servidores externos y algunas voces
+  // de síntesis son remotas; en ese modo no se usan. shortcut: lee las prefs de esta pestaña; si el modo se cambió
+  // desde otra pestaña, rige tras recargar (el servidor ya bloquea su propia voz externa en ese modo).
+  _soloLocal() { return ["SOLO_LOCAL", "SIN_IA_EXTERNA"].includes(window.SELAH?.estado?.prefs?.aiMode); }
 
   hablarConNavegador(texto) {
     if (!("speechSynthesis" in window)) {
@@ -187,8 +191,16 @@ export class Voz {
     u.lang = "es-PE";
     u.rate = Math.max(0.7, Math.min(1.4, this.velocidad));
     u.volume = this.volumen;
-    const voces = speechSynthesis.getVoices();
+    const soloLocal = this._soloLocal();
+    const voces = speechSynthesis.getVoices().filter((v) => !soloLocal || v.localService);
     const preferida = voces.find((v) => /es[-_](PE|MX|US|ES)/i.test(v.lang)) || voces.find((v) => v.lang.startsWith("es"));
+    if (soloLocal && !preferida) {
+      // Sin voz instalada en el equipo: no se habla antes que enviar el texto a una voz remota.
+      this.navegadorActivo = false;
+      this.alError("Modo solo local: no hay una voz en español instalada en este equipo; la respuesta queda en texto.");
+      this._finHablar();
+      return;
+    }
     if (preferida) u.voice = preferida;
     u.onend = () => { this.navegadorActivo = false; this._finHablar(); };
     u.onerror = () => { this.navegadorActivo = false; this._finHablar(); };
@@ -257,6 +269,10 @@ export class Voz {
 
   // ---------------- ESCUCHA ----------------
   iniciarEscucha({ continuo = false } = {}) {
+    if (this._soloLocal()) {
+      this.alError("Modo solo local: el dictado está desactivado porque el reconocimiento de voz del navegador puede enviar el audio a servidores externos. Escribe tu mensaje o cambia de modo.");
+      return false;
+    }
     if (!SR) {
       this.alError("Este navegador no escucha por voz. Usa Chrome o Edge en la computadora, o escribe.");
       return false;

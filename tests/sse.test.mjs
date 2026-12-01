@@ -89,3 +89,12 @@ test("bus: desuscribir no deja conjuntos vacíos por usuario", () => {
   bus.emitir(1, "x");
   assert.deepEqual(bus.listar(1, "desconocido"), []);
 });
+
+test("Fase 12.2 H: en modo solo local el servidor no pide teselas remotas para esa cuenta", async () => {
+  const cuenta = await c.entrar("Admin Sintetico", "135790");
+  assert.equal((await c.pedir("PUT", "/api/prefs", { aiMode: "SOLO_LOCAL" }, cuenta)).status, 200);
+  const r = await c.pedir("GET", "/api/tiles/3/2/4.png", null, cuenta); // 403 antes de cualquier petición a OpenStreetMap
+  assert.equal(r.status, 403);
+  assert.match(await r.text(), /solo local/);
+  await c.pedir("PUT", "/api/prefs", { aiMode: "AUTOMATICO" }, cuenta);
+});

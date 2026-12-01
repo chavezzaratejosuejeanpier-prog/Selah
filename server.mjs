@@ -1010,6 +1010,8 @@ ruta("GET", "/api/fuentes", async (ctx) => {
 // PIN de cuentas nuevas o PIN cambiados: 6–8 dígitos. Los PIN antiguos de 4–5 dígitos siguen sirviendo para entrar.
 const PIN_NUEVO = /^\d{6,8}$/;
 
+const PIN_SENUELO = hashPin(crypto.randomBytes(8).toString("hex")); // nunca coincide; iguala el coste del login fallido
+
 const manejarLogin = async (ctx) => {
   if (!origenPermitido(ctx.req)) throw new HttpError(403, "Origen no permitido.");
   if (!limiteLogin.permitir(ctx.ip)) throw new HttpError(429, "Demasiados intentos. Espera un minuto.");
@@ -1043,17 +1045,13 @@ const manejarLogin = async (ctx) => {
       "Tu espacio local está listo. Define o cambia tu PIN en Seguridad → Contraseñas.",
       ahora()
     );
-  } else if (!usuario) {
-    // Registro público deshabilitado: solo un administrador crea cuentas. Misma respuesta que un PIN
-    // incorrecto para no revelar qué nombres existen.
-    throw new HttpError(403, "Nombre o PIN incorrecto.", "PIN_INCORRECTO");
   } else {
-    // Una cuenta sin PIN ya no se abre solo con el nombre ni acepta que el visitante le fije un PIN.
-    if (!usuario.pin_hash) {
-      throw new HttpError(403, "Esta cuenta no tiene PIN. Pide a un administrador que te asigne uno.", "PIN_NO_CONFIGURADO");
-    }
+    // Registro público deshabilitado y cuentas sin PIN cerradas. Nombre inexistente, cuenta sin PIN y PIN
+    // incorrecto dan la misma respuesta, el mismo límite y el mismo coste (scrypt contra un señuelo), para no
+    // revelar qué nombres existen. El estado "sin PIN" solo lo ve el administrador en su panel.
     if (!limitePin.permitir(clavePin)) throw new HttpError(429, "Demasiados intentos de PIN. Espera un minuto.");
-    if (!verificarPin(pin, usuario.pin_hash)) {
+    const valido = verificarPin(pin, usuario?.pin_hash || PIN_SENUELO);
+    if (!usuario?.pin_hash || !valido) {
       throw new HttpError(403, "Nombre o PIN incorrecto.", "PIN_INCORRECTO");
     }
     limitePin.reiniciar(clavePin);
@@ -2765,6 +2763,12 @@ const servidor = http.createServer(async (req, res) => {
   // Teselas del mapa (patrón con extensión .png)
   const tesela = pathname.match(/^\/api\/tiles\/(\d+)\/(\d+)\/(\d+)\.png$/);
   if (tesela && req.method === "GET") {
+    // Modo solo local: el servidor no pide teselas a OpenStreetMap por esa cuenta (revelaría la zona consultada).
+    const sesion = sesionDe(req);
+    if (sesion && !sesion.inactiva && soloLocalDe(sesion.id)) {
+      res.writeHead(403, { "Content-Type": "text/plain; charset=utf-8" });
+      return res.end("Mapa remoto desactivado en modo solo local.");
+    }
     try {
       const buffer = await obtenerTesela(tesela[1], tesela[2], tesela[3]);
       res.writeHead(200, {
