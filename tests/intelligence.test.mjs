@@ -338,3 +338,17 @@ test("contrato de Function Calling de Gemini y validación de propuestas", async
   assert.equal(respuesta.estado, "FUNCIONES_PROPUESTAS");
   assert.equal(respuesta.llamadas.length, 1);
 });
+
+test("Fase 12.4: plan local — «mis tareas» consulta sin crear; «tarea para X» crea con ese título", () => {
+  const registro = registroSimulado();
+  const herramientas = (objetivo) => planLocal({ objetivo, registro }).plan?.pasos?.map((p) => [p.herramienta, p.parametros?.titulo]) ?? [];
+  // Antes: create_task con título «plan: mis tareas y mis metas».
+  assert.deepEqual(herramientas("plan: mis tareas y mis metas").map(([h]) => h).sort(), ["get_user_goals", "list_tasks"]);
+  assert.ok(!herramientas("plan: mis tareas en un informe word").some(([h]) => h === "create_task"));
+  assert.deepEqual(herramientas("plan: crea una tarea para Ensayar demo").find(([h]) => h === "create_task"), ["create_task", "Ensayar demo"]);
+  assert.deepEqual(herramientas("crea tarea: Única").find(([h]) => h === "create_task"), ["create_task", "Única"]);
+  assert.deepEqual(herramientas("mis tareas y crea una tarea para Comprar pan").find(([h]) => h === "create_task"), ["create_task", "Comprar pan"]);
+  const sinTitulo = planLocal({ objetivo: "crea una tarea", registro });
+  assert.ok(!(sinTitulo.plan?.pasos || []).some((p) => p.herramienta === "create_task"));
+  assert.ok((sinTitulo.aclaraciones || sinTitulo.plan?.aclaraciones || []).length > 0, "pide el título");
+});
