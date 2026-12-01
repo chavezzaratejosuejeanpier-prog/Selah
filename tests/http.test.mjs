@@ -229,3 +229,24 @@ test("Fase 12.1: preferencias toman el tipo del valor por defecto (sin HTML en c
   assert.equal(prefs.manosLibres, false);
   assert.equal(typeof prefs.ciudad, "string");
 });
+
+test("Fase 12.2: respaldo con filas inválidas → 400/422 controlado, sin trazas y sin cambios", async () => {
+  const { cifrarRespaldo } = await import("../lib/backup.mjs");
+  await pedir("POST", "/api/moods", { score: 4, energy: 2, note: "antes de restaurar mal" });
+  const enviar = (datos) => pedir("POST", "/api/admin/restore", { passphrase: "clave-segura-123", contenido: cifrarRespaldo(datos, "clave-segura-123") });
+  for (const [datos, codigo] of [
+    [{ tablas: { moods: [{ score: 1, energy: 1 }] } }, 400], // sin created_at: antes 500
+    [{ tablas: { moods: [{ score: 1, energy: 1, created_at: "ayer" }] } }, 400],
+    [{ tablas: { moods: [{ score: 1, energy: 1, created_at: "2026-01-01T00:00:00Z", note: ["x"] }, 7] } }, 200],
+    [{ tablas: [] }, 400],
+    [{ tablas: { messages: [{ role: "intruso", content: "x", created_at: "2026-01-01T00:00:00Z" }] } }, 422]
+  ]) {
+    const r = await enviar(datos);
+    const cuerpo = await r.text();
+    assert.equal(r.status, codigo, cuerpo);
+    assert.doesNotMatch(cuerpo, /\.mjs:\d|SQLITE_|stack/i);
+    if (codigo === 200) await pedir("POST", "/api/moods", { score: 4, energy: 2, note: "antes de restaurar mal" });
+  }
+  const animos = await (await pedir("GET", "/api/moods")).json();
+  assert.ok(JSON.stringify(animos).includes("antes de restaurar mal"), "un respaldo rechazado no modifica nada");
+});

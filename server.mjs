@@ -33,7 +33,7 @@ import {
 import { analizarPlagio } from "./lib/plagio.mjs";
 import { listarFuentes, resumenFuentes } from "./lib/fuentes.mjs";
 import { cifrarRespaldo, descifrarRespaldo } from "./lib/backup.mjs";
-import { validarRespaldo, restaurarDatos } from "./lib/restore.mjs";
+import { validarRespaldo, restaurarDatos, RespaldoInvalido } from "./lib/restore.mjs";
 import { buscarUniversal } from "./lib/universal.mjs";
 import { sesionInactiva } from "./lib/permisos.mjs";
 import { autorizar, capacidadesDe, puede } from "./lib/capacidades.mjs";
@@ -2492,7 +2492,15 @@ ruta("POST", "/api/admin/restore", async (ctx) => {
   } catch (error) {
     throw new HttpError(400, error.message);
   }
-  const resumen = restaurarDatos(u.id, datos);
+  let resumen;
+  try {
+    resumen = restaurarDatos(u.id, datos);
+  } catch (error) {
+    if (error instanceof RespaldoInvalido) throw new HttpError(400, error.message, "RESPALDO_INVALIDO");
+    // Restricción de SQLite en un INSERT: la transacción ya se revirtió, la base queda como estaba.
+    if (/constraint/i.test(error?.message || "")) throw new HttpError(422, "El respaldo contiene datos incompatibles con esta versión; no se modificó nada.", "RESPALDO_INCOMPATIBLE");
+    throw error;
+  }
   auditar(u.id, "respaldo_restaurado", ctx.req, Object.keys(resumen).join(","));
   const { memory_omitidos: omitidos = 0, ...restauradas } = resumen;
   json(ctx.res, 200, {

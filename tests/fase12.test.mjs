@@ -102,3 +102,8 @@ test("eliminar purga el texto del recuerdo; archivar lo conserva; el tombstone n
   const resumen = restaurarDatos(1, { tablas: { memory: [{ clave: "x", valor: texto, content: texto, status: "ACTIVE", created_at: "2026-01-01", updated_at: "2026-01-01" }] } });
   assert.equal(resumen.memory_omitidos, 1);
 });
+
+test("Fase 12.2: la validación previa no bloquea filas DELETED que de todos modos se omiten", () => {
+  const resumen = restaurarDatos(1, { tablas: { memory: [{ status: "DELETED", content: "sin fechas" }] } });
+  assert.equal(resumen.memory_omitidos, 1);
+});
