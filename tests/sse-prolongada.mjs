@@ -1,6 +1,7 @@
 // Prueba SSE prolongada (Fase 12.2 E) y utilidades compartidas con tests/sse.test.mjs.
 // Uso: node tests/sse-prolongada.mjs [minutos=15]  → JSON con las mediciones en la salida estándar.
 // Servidor temporal (copia en %TEMP%, puerto aleatorio, sin .env), base temporal y cuentas sintéticas.
+import "./sin-claves.mjs"; // sin credenciales reales en el servidor temporal
 import { spawn, execFileSync } from "node:child_process";
 import fs from "node:fs";
 import http from "node:http";

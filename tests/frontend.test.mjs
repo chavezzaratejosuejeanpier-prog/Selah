@@ -64,3 +64,13 @@ test("PWA: el service worker precarga todos los módulos y archivos que existen,
   assert.ok(lista.every((r) => !r.startsWith("/api/")));
   assert.match(sw, /if \(url\.pathname\.startsWith\("\/api\/"\)\) return;/);
 });
+
+test("pruebas sin credenciales reales: ni el proceso de prueba ni los servidores temporales ven claves de proveedores", async () => {
+  const { execFileSync } = await import("node:child_process");
+  for (const nombre of ["OPENAI_API_KEY", "GEMINI_API_KEY", "ANTHROPIC_API_KEY", "ELEVENLABS_API_KEY", "GITHUB_TOKEN"]) {
+    assert.equal(process.env[nombre] ?? "", "", `${nombre} vacía (falta --import ./tests/sin-claves.mjs)`);
+  }
+  // Un hijo lanzado como los servidores temporales ({ ...process.env }) tampoco las ve.
+  const hijo = execFileSync(process.execPath, ["-e", "process.stdout.write(Object.entries(process.env).filter(([k,v])=>/(KEY|TOKEN|SECRET)/i.test(k)&&v).map(([k])=>k).join(','))"], { env: { ...process.env } }).toString();
+  assert.equal(hijo, "", `el hijo ve: ${hijo}`);
+});

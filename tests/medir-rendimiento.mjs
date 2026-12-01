@@ -2,6 +2,7 @@
 // Uso: node tests/medir-rendimiento.mjs [etiqueta]  → imprime JSON en stdout.
 // Copia server.mjs + lib + public a un directorio temporal (sin .env ⇒ sin claves,
 // sin llamadas a proveedores) y solo consulta endpoints locales. La base real no se toca.
+import "./sin-claves.mjs"; // sin credenciales reales en el servidor temporal
 import { spawn, execFileSync } from "node:child_process";
 import fs from "node:fs";
 import http from "node:http";
