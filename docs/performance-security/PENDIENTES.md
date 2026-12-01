@@ -12,7 +12,7 @@ Abiertos, en orden de prioridad para la feria:
 1. **Servidor real (PID 25164) con código anterior.** Actualizar solo con autorización y siguiendo
    MIGRACIONES_Y_BACKUP.md: los datos reales están casi todos en `selah.db-wal` (4 KB el `.db`, 2,7 MB el WAL).
 2. **PPTX:** desde Fase 13 lleva patrón, diseño y tema (validación estructural OK; los informes de productividad y crisis salían sin diapositivas). Falta abrir las
-   muestras en Office (instrucciones en PRUEBAS.md, L) antes de decidir la corrección.
+   muestras en Office (instrucciones en PRUEBAS.md, L) antes de afirmar compatibilidad.
 3. **Validaciones físicas no ejecutadas:** Gemini real, cámara, micrófono, pantalla compartida, apertura en Office.
 4. **heapUsed:** residuo de ~14 KB/min tras GC forzado (SSE_RELIABILITY.md). Cerrar con 60 min + instantáneas de heap.
 5. **Historial:** las dos eliminaciones de 12.2 siguen sin reproducirse (cobertura en PRUEBAS.md, Fase 12.4 nuevas).
