@@ -183,8 +183,10 @@ const limitePin = new Limitador({ ventanaMs: 60_000, maximo: 6, nombre: "pin" })
 const limiteChat = new Limitador({ ventanaMs: 60_000, maximo: 30, nombre: "chat" });
 const limiteVoz = new Limitador({ ventanaMs: 60_000, maximo: 20, nombre: "voz" });
 const limiteGeneral = new Limitador({ ventanaMs: 60_000, maximo: 240, nombre: "general" });
+// Archivos de public/ (solo lectura, ~55 por carga): presupuesto propio para que recargar no deje la API sin cupo.
+const limiteEstatico = new Limitador({ ventanaMs: 60_000, maximo: 1200, nombre: "estatico" });
 setInterval(() => {
-  for (const l of [limiteLogin, limitePin, limiteChat, limiteVoz, limiteGeneral]) l.limpiar();
+  for (const l of [limiteLogin, limitePin, limiteChat, limiteVoz, limiteGeneral, limiteEstatico]) l.limpiar();
 }, 5 * 60_000).unref();
 
 function limpiarSesiones() {
@@ -2735,11 +2737,18 @@ function servirEstatico(req, res, pathname) {
     const tipo = MIMES[ext] || "application/octet-stream";
     // JS y CSS siempre se revalidan: así una actualización de SELAH se ve al instante.
     const cacheable = [".svg", ".png", ".jpg", ".jpeg", ".webp", ".ico", ".woff2"].includes(ext);
-    res.writeHead(200, {
-      "Content-Type": tipo,
-      "Content-Length": info.size,
-      "Cache-Control": cacheable ? "public, max-age=86400" : "no-cache, must-revalidate"
-    });
+    const etiqueta = `W/"${info.size.toString(36)}-${Math.floor(info.mtimeMs).toString(36)}"`;
+    const cabeceras = {
+      "Cache-Control": cacheable ? "public, max-age=86400" : "no-cache, must-revalidate",
+      ETag: etiqueta,
+      "Last-Modified": info.mtime.toUTCString()
+    };
+    // Revalidación barata: el navegador ya tiene esta versión.
+    if (req.headers["if-none-match"] === etiqueta) {
+      res.writeHead(304, cabeceras);
+      return res.end();
+    }
+    res.writeHead(200, { ...cabeceras, "Content-Type": tipo, "Content-Length": info.size });
     if (req.method === "HEAD") return res.end();
     fs.createReadStream(destino).pipe(res);
   });
@@ -2755,8 +2764,11 @@ const servidor = http.createServer(async (req, res) => {
 
   for (const [clave, valor] of Object.entries(CABECERAS_SEGURIDAD)) res.setHeader(clave, valor);
 
-  if (!limiteGeneral.permitir(ip)) {
-    res.setHeader("Retry-After", String(limiteGeneral.espera(ip)));
+  // Por destino real: fuera de /api/ solo hay GET/HEAD a archivos de public/ (lo demás → 405). Escrituras, rutas
+  // /api/ desconocidas y teselas siguen en el límite general.
+  const limitador = !pathname.startsWith("/api/") && (req.method === "GET" || req.method === "HEAD") ? limiteEstatico : limiteGeneral;
+  if (!limitador.permitir(ip)) {
+    res.setHeader("Retry-After", String(limitador.espera(ip)));
     return json(res, 429, { ok: false, codigo: "LIMITE", error: "Demasiadas peticiones. Espera un momento." });
   }
 

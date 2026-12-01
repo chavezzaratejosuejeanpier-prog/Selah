@@ -2,6 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { api } from "../public/js/core.js";
+import fs from "node:fs";
 import { servidorTemporal } from "./sse-prolongada.mjs";
 
 const fetchNativo = globalThis.fetch;
@@ -47,5 +48,57 @@ test("servidor: el límite general (240/min, sin cambiar) responde 429 con Retry
     assert.equal(ultima.status, 429);
     const espera = Number(ultima.headers.get("retry-after"));
     assert.ok(espera >= 1 && espera <= 60, String(espera));
+  } finally { await srv.cerrar(); }
+});
+
+// Fase 12.3 A (G2): recargas reales = todos los archivos de public/ + lecturas de la API, varias veces por minuto.
+const archivosPublicos = (dir = new URL("../public/", import.meta.url), base = "") =>
+  fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => e.isDirectory()
+    ? archivosPublicos(new URL(`${e.name}/`, dir), `${base}${e.name}/`)
+    : [`/${base}${e.name}`]);
+
+test("G2: recargar no agota la API; la API, las rutas desconocidas y las escrituras siguen limitadas", async () => {
+  globalThis.fetch = fetchNativo;
+  const srv = await servidorTemporal();
+  try {
+    const archivos = archivosPublicos();
+    let api = 0;
+    for (let recarga = 0; recarga < 5; recarga++) {
+      for (const a of archivos) assert.equal((await fetch(srv.base + a)).status, 200, `recarga ${recarga}: ${a}`);
+      for (let i = 0; i < 20; i++, api++) assert.equal((await fetch(`${srv.base}/api/health`)).status, 200, `recarga ${recarga}: API`);
+    }
+    // Agotar el cupo de la API (240/min sin cambios)
+    let r;
+    while (api++ <= 240) r = await fetch(`${srv.base}/api/health`);
+    assert.equal(r.status, 429);
+    assert.ok(Number(r.headers.get("retry-after")) >= 1);
+    assert.equal((await fetch(`${srv.base}/api/no-existe`)).status, 429, "ruta /api/ desconocida: límite general");
+    assert.equal((await fetch(`${srv.base}/api/tiles/3/2/4.png`)).status, 429, "teselas: límite general");
+    assert.equal((await fetch(`${srv.base}/index.html`, { method: "POST" })).status, 429, "escritura fuera de /api/: límite general");
+    // Rutas manipuladas no llegan a la API: van al servidor de archivos y dan 404
+    for (const truco of ["/%61pi/health", "/api%2Fhealth", "/API/health"]) {
+      const t = await fetch(srv.base + truco);
+      assert.equal(t.status, 404, truco);
+      assert.doesNotMatch(await t.text(), /"ok"/, `${truco} no responde como la API`);
+    }
+    assert.equal((await fetch(`${srv.base}/js/app.js`)).status, 200, "con la API agotada la interfaz sigue cargando");
+  } finally { await srv.cerrar(); }
+});
+
+test("G2: los estáticos tienen su propio límite (429 + Retry-After) y revalidación 304", async () => {
+  globalThis.fetch = fetchNativo;
+  const srv = await servidorTemporal();
+  try {
+    const primera = await fetch(`${srv.base}/js/core.js`);
+    const etiqueta = primera.headers.get("etag");
+    assert.ok(etiqueta && primera.headers.get("last-modified"));
+    const r304 = await fetch(`${srv.base}/js/core.js`, { headers: { "If-None-Match": etiqueta } });
+    assert.equal(r304.status, 304);
+    assert.equal((await r304.text()).length, 0);
+    let ultima;
+    for (let i = 0; i < 1200; i++) ultima = await fetch(`${srv.base}/no-existe-${i}.js`); // desconocidas también cuentan
+    assert.equal(ultima.status, 429);
+    assert.ok(Number(ultima.headers.get("retry-after")) >= 1);
+    assert.equal((await fetch(`${srv.base}/api/health`)).status, 200, "agotar los estáticos no toca la API");
   } finally { await srv.cerrar(); }
 });
