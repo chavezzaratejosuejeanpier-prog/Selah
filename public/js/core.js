@@ -67,7 +67,10 @@ async function pedirApi(ruta, opciones, reintento = false) {
       await new Promise((r) => setTimeout(r, esperaSeg * 1000));
       return pedirApi(ruta, opciones, true);
     }
-    const error = new Error(datos?.error || `Error ${respuesta.status}`);
+    // 502 con el texto crudo de Node ("fetch failed", ENOTFOUND…): mensaje legible; el resto pasa tal cual.
+    const crudo = /fetch failed|ENOTFOUND|ECONNREFUSED|ECONNRESET|ETIMEDOUT|EAI_AGAIN|aborted|timeout/i;
+    const texto = respuesta.status === 502 && crudo.test(datos?.error || "") ? "La fuente externa no respondió (sin internet o servicio caído). Prueba de nuevo más tarde." : datos?.error;
+    const error = new Error(texto || `Error ${respuesta.status}`);
     error.reintentarEn = esperaSeg || null;
     error.status = respuesta.status;
     error.codigo = datos?.codigo || "";

@@ -98,3 +98,10 @@ Teclado (12.4):
 - Orden de tabulación: menú lateral → cabecera → pestañas → contenido → dock.
 - Antes había 23 paradas hasta llegar al contenido. Se añadió el botón «Saltar al contenido», que solo aparece con el foco: enfoca `#vista`.
 - Es un botón y no un enlace `#vista` porque el enrutador usa el hash.
+
+Refinamiento visual (Bloque H, 12.4). Cambios reales, todos pequeños; no hubo rediseño:
+- Control → Aplicaciones: botones con el estilo de la casa (ver arriba).
+- Estados de error de Sismos, Noticias, CISA y del resto de fuentes externas: mostraban el texto crudo de Node «fetch failed».
+  Ahora `api()` lo traduce, solo en respuestas 502 con errores de red, a «La fuente externa no respondió (sin internet o servicio caído)…».
+- Revisados en captura sin cambios: Visión (estado «Cámara apagada», privacidad visible) y Aprendizaje → Juegos.
+- No se hizo una revisión visual completa de las 13 vistas. Esas vistas se cubrieron con el barrido automático, que no evalúa jerarquía ni espaciado.
