@@ -75,3 +75,51 @@ reejecución (esquema y filas idénticos). `PRAGMA integrity_check = ok` y `fore
 Limitación: cada `ALTER` es su propia transacción implícita, así que un fallo deja la base *parcialmente migrada*. La prueba 3
 muestra que la siguiente apertura la completa. No se probó con una copia de la base real (requiere autorización y `VACUUM INTO`
 o la API de backup; nunca copiar `selah.db` sin `-wal/-shm`).
+
+## Actualización controlada del servidor real (Fase 12.4 M) — procedimiento, NO ejecutado
+
+El proceso real reportado como PID 25164 ejecuta código anterior a 12.x. En esta fase no se detuvo, no se reinició ni se
+copió su base. Estos pasos requieren autorización del propietario y una ventana sin uso. Comandos en PowerShell, carpeta `SELAH`.
+
+1. **Identidad.** `Get-CimInstance Win32_Process -Filter "ProcessId=25164" | Select ProcessId,ParentProcessId,CreationDate,CommandLine`
+   → debe ser `node … server.mjs` (o `supervisor.mjs`) dentro de esta carpeta. Si el PID ya no existe o la línea de órdenes es
+   otra, detenerse: el número se pudo reutilizar.
+2. **¿Supervisor?** Revisar el `ParentProcessId`: si es `node supervisor.mjs` o `iniciar-supervisado.cmd`, detener el
+   servidor solo reinicia otro. La tarea `schtasks /Query /TN "SELAH Local"` indica si arranca al iniciar sesión.
+   El código anterior no tiene el bloqueo de instancia (`tomarBloqueo`), así que dos supervisores podían coexistir.
+3. **Actividad.** `Get-NetTCPConnection -LocalPort 4173 -State Established` y preguntar al usuario: sin planes en
+   espera de autorización, sin descargas ni grabación de voz en curso. Las programaciones (`/api/schedules`) se
+   ejecutan solas: anotar la próxima.
+4. **Respaldo consistente.** No copiar `selah.db` con el servidor en marcha: los cambios recientes pueden estar solo en
+   `selah.db-wal`. Dos opciones válidas:
+   - con el servidor **detenido** (paso 6 primero): copiar juntos `selah.db`, `selah.db-wal` y `selah.db-shm` si existen;
+   - con el servidor **en marcha**: `node -e "const {DatabaseSync}=require('node:sqlite');new DatabaseSync('selah.db',{readOnly:true}).exec(\"VACUUM INTO 'respaldo-AAAAMMDD.db'\")"`
+     (instantánea transaccional que incluye el WAL). Guardar el respaldo fuera de la carpeta del repositorio.
+   Además, si se desea, el respaldo cifrado por usuario desde Administración → Datos.
+5. **Integridad del respaldo.** Abrir la **copia** (nunca la original) y ejecutar `PRAGMA integrity_check;`
+   (`ok`) y `PRAGMA foreign_key_check;` (vacío). Anotar recuentos de control:
+   `SELECT COUNT(*) FROM` `users`, `messages`, `memory`, `tasks`, `moods`, `flashcards`; y `MAX(id)` de `messages`.
+   La fecha de modificación de `selah.db` no demuestra nada: en WAL el archivo principal puede no cambiar durante horas.
+6. **Detener.** Con supervisor: cerrar su ventana o `Ctrl+C` (envía «apagar» por IPC; `cerrar()` termina las SSE y sale).
+   Sin supervisor: `Ctrl+C` en su consola. **No** `Stop-Process`/`taskkill /F`: en Windows no pasa por `cerrar()`.
+   Ese comportamiento es el del código actual; el proceso real ejecuta código anterior: confirmar con el paso 1 que el
+   PID desaparece y que el puerto 4173 queda libre (`Get-NetTCPConnection -LocalPort 4173`) antes de seguir.
+   Si la tarea programada está activa, deshabilitarla temporalmente (`schtasks /Change /TN "SELAH Local" /DISABLE`).
+7. **Migraciones.** No hay paso aparte: `abrirDb` aplica las acumuladas al arrancar (ver la tabla anterior). Ensayarlas antes
+   en una carpeta copia del proyecto (la base está junto a `server.mjs`) con la copia del paso 4 como `selah.db`:
+   `$env:SELAH_SIN_ENV="1"; $env:PORT="4199"; npm start` (sin `.env` real ni proveedores); comprobar arranque,
+   `integrity_check` y los recuentos del paso 5. Borrar la carpeta de ensayo al terminar (contiene datos reales).
+8. **Iniciar** el código actual con `iniciar-supervisado.cmd` (rehabilitar la tarea si se deshabilitó).
+9. **Salud.** `Invoke-RestMethod http://127.0.0.1:4173/api/health` → `ok`.
+10. **Autenticación.** Entrar con una cuenta real del propietario (lo hace el propietario, no un script) y cerrar sesión.
+11. **Datos históricos.** Repetir los recuentos del paso 5 sobre la base en uso: deben ser ≥ los anotados; abrir
+    Conversación, Memoria y Agenda y comprobar elementos conocidos.
+12. **Configuración.** `HOST` debe seguir en `127.0.0.1`; `iniciar-remoto.cmd`/Cloudflare sin activar; `.env` sin cambios
+    (comprobar solo que las variables existen, sin imprimir valores).
+13. **Recuperación si falla.** Detener (paso 6), mover a un lado `selah.db*` actuales, restaurar los tres archivos
+    copiados en el paso 4 (o el `.db` de `VACUUM INTO`, sin `-wal/-shm`), volver al commit anterior con
+    `git switch --detach <commit>` y arrancar. Comprobar salud y recuentos.
+
+Riesgos conocidos: las migraciones son aditivas y no versionadas (un fallo deja la base parcialmente migrada y la
+siguiente apertura completa, prueba 3); no existe un paso automático de «bajar» migraciones, por eso el respaldo del paso 4
+es obligatorio.
