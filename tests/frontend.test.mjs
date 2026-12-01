@@ -1,0 +1,54 @@
+// Fase 12.3: comportamiento del frontend con un DOM mínimo simulado (sin navegador).
+import test from "node:test";
+import assert from "node:assert/strict";
+
+// MutationObserver como el real: cada asignación del atributo genera un registro, aunque el valor no cambie.
+const observadores = new Set();
+const dataset = new Proxy({}, {
+  set(obj, clave, valor) {
+    obj[clave] = valor;
+    for (const o of observadores) queueMicrotask(() => o.cb([{ attributeName: `data-${clave}` }]));
+    return true;
+  }
+});
+const sinEfecto = new Proxy(() => sinEfecto, { get: () => sinEfecto });
+globalThis.document = { body: { dataset }, hidden: false, addEventListener() {}, removeEventListener() {} };
+let movimientoReducido = false;
+globalThis.window = { matchMedia: (q) => ({ matches: q.includes("reduced-motion") && movimientoReducido, addEventListener() {}, removeEventListener() {} }), devicePixelRatio: 1 };
+globalThis.MutationObserver = class { constructor(cb) { this.cb = cb; } observe() { observadores.add(this); } disconnect() { observadores.delete(this); } };
+globalThis.ResizeObserver = globalThis.IntersectionObserver = class { observe() {} disconnect() {} };
+globalThis.requestAnimationFrame = () => 0;
+globalThis.cancelAnimationFrame = () => {};
+const canvas = { getContext: () => sinEfecto, getBoundingClientRect: () => ({ width: 190, height: 190 }), width: 0, height: 0 };
+
+const { crearEsfera } = await import("../public/js/sphere.js");
+
+test("esfera: setEstado desde un observador de data-estado (vista Núcleo) no entra en bucle", async () => {
+  const esfera = crearEsfera(canvas);
+  let llamadas = 0;
+  // Lo que hace views/nucleo.js: al cambiar data-estado, pasar el valor a la esfera.
+  const obs = new MutationObserver(() => { if (++llamadas < 1000) esfera.setEstado(document.body.dataset.estado); });
+  obs.observe();
+  document.body.dataset.estado = "processing";
+  for (let i = 0; i < 50; i++) await Promise.resolve();
+  assert.ok(llamadas <= 2, `${llamadas} reacciones a un solo cambio de estado (antes: infinitas, la pestaña se congelaba)`);
+  assert.equal(esfera.estado, "processing");
+  esfera.setEstado("success");
+  assert.equal(document.body.dataset.estado, "success", "setEstado sigue cambiando el estado cuando es distinto");
+  obs.disconnect();
+  esfera.destruir();
+});
+
+test("esfera: con movimiento reducido se crea sin error y pinta un cuadro quieto por estado", () => {
+  movimientoReducido = true;
+  let trazos = 0;
+  const ctx = new Proxy(() => {}, { get: (_, k) => (k === "stroke" ? () => { trazos++; } : sinEfecto) });
+  const esfera = crearEsfera({ ...canvas, getContext: () => ctx }); // antes: ReferenceError (ancho antes de inicializar)
+  assert.ok(trazos > 0, "cuadro inicial");
+  const antes = trazos;
+  esfera.setEstado("error");
+  assert.equal(esfera.estado, "error");
+  assert.ok(trazos > antes, "repinta al cambiar de estado");
+  esfera.destruir();
+  movimientoReducido = false;
+});

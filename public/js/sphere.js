@@ -82,7 +82,7 @@ export function crearEsfera(canvas) {
 
   const tono = (c, alfa) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${alfa})`;
 
-  function leerEstado() {
+  function leerEstado(pintar = true) {
     const nuevo = String(document.body?.dataset?.estado || "idle").toLowerCase();
     const elegida = PALETAS[nuevo] ? nuevo : "idle";
     if (elegida === estado && estado !== "idle") return;
@@ -90,9 +90,9 @@ export function crearEsfera(canvas) {
     paleta = PALETAS[estado];
     ritmo = paleta.giro;
     energia = paleta.pulso;
-    if (reducir.matches) pintarQuieto();
+    if (pintar && reducir.matches) pintarQuieto();
   }
-  leerEstado();
+  leerEstado(false); // el lienzo aún no está medido; con movimiento reducido se pinta al final
   paleta = PALETAS[estado] || paleta;
   ritmo = paleta.giro;
   energia = paleta.pulso;
@@ -313,7 +313,10 @@ export function crearEsfera(canvas) {
       if (reducir.matches) pintarQuieto();
     },
     setEstado(nuevo) {
-      if (nuevo) document.body.dataset.estado = String(nuevo).toLowerCase();
+      // Escribir el mismo valor también genera un registro de MutationObserver: quien llame a esto desde un
+      // observador de data-estado (núcleo) entraría en un bucle de microtareas que congela la pestaña.
+      const valor = nuevo ? String(nuevo).toLowerCase() : "";
+      if (valor && document.body.dataset.estado !== valor) document.body.dataset.estado = valor;
       leerEstado();
     },
     get estado() { return estado; },
