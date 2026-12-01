@@ -2,17 +2,20 @@
 // esto solo oculta/deshabilita acciones para evitar mensajes 403 confusos.
 
 export const SELECTORES_POR_CAPACIDAD = Object.freeze({
-  chat: ["#chatForm button", "#chatForm input", "#planEnviar"],
+  chat: [
+    "#chatNucleoForm button", "#chatNucleoForm input", "#chatPanelForm button", "#chatPanelForm input",
+    "#terminalForm button", "#terminalForm input", "#planEnviar"
+  ],
   escribir: [
     "#animoGuardar", "#avisoCrear", "#bibGuardar", "#bloqueoGuardar", "#calCrear",
     "#climaGuardar", "#devImportar", "#flashCrear", "#memoriaGuardar", "#metaCrear",
     "#notActualizar", "#panelMetaForm button", "#pinGuardar", "#progGuardar",
     "#pulsoGuardar", "#rutinaCrear", "#scanGuardar", "#suenoGuardar", "#tempGuardar",
-    "#vozGuardar", "#notaGuardar", "#planGenerar"
+    "#vozGuardar", "#planGenerar", "#diaForm button"
   ],
   exportar: ["#repCsv", "#repJson", "#repImprimir", "#agendaIcs", "#docImprimir", "#backupDescargar"],
   herramientas: ["#docGenerar", "#plagioAnalizar", "#docImprimir", "#panelAbrirTerminal"],
-  conectores: ["#tgEnviar", "#gmEnviar", "#calEnviar", "#iaRefrescar", "#devImportar"],
+  conectores: ["#tgEnviar", "#gmEnviar", "#iaRefrescar", "#devImportar"],
   borrarHistorial: ["#btnLimpiarChat"],
   administrar: ["#backupRestaurar", "#dirGuardar", "#dirPlantilla", "#auditRefrescar", "#sysGuardar"]
 });

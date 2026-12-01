@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import path from "node:path";
 import { formatearMemoria, sanitizarRecuerdo, MAX_RECUERDOS, MAX_LONGITUD_RECUERDO } from "../lib/memory.mjs";
 import { construirSistema, prepararMensaje } from "../lib/providers.mjs";
 import { capacidadesDe, puede, autorizar, ROLES } from "../lib/capacidades.mjs";
@@ -60,6 +61,12 @@ test("las capacidades por rol son centralizadas y el backend manda", () => {
   const backend = capacidadesDe("admin");
   for (const clave of Object.keys(SELECTORES_POR_CAPACIDAD)) {
     assert.ok(Object.hasOwn(backend, clave), `La capacidad UI ${clave} existe en el backend`);
+  }
+  // Un id que no existe deja el control habilitado sin avisar (así pasó con #chatForm: el invitado podía escribir y recibía 403).
+  const fuente = fs.readdirSync("public", { recursive: true }).filter((f) => /\.(js|html)$/.test(f))
+    .map((f) => fs.readFileSync(path.join("public", f), "utf8")).join("\n");
+  for (const id of new Set(Object.values(SELECTORES_POR_CAPACIDAD).flat().map((s) => s.match(/#([\w-]+)/)[1]))) {
+    assert.ok(fuente.includes(`id="${id}"`), `#${id} existe en public/`);
   }
 });
 

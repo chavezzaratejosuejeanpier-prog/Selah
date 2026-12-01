@@ -64,9 +64,6 @@ async function arrancar() {
     const datos = await api("/api/me");
     window.__boot.paso = "me";
     await iniciarApp(datos);
-    if (datos.usuario?.rol === "invitado") {
-      setTimeout(() => toast("Modo invitado: puedes explorar, pero no modificar datos.", "info", 6000), 900);
-    }
   } catch (error) {
     window.__boot.paso = "sin-sesion";
     window.__boot.errores.push(String(error?.message || error));
@@ -315,6 +312,9 @@ async function mostrarEnlace(datos) {
 // ==========================================================
 async function iniciarApp(datos) {
   estado.usuario = datos.usuario;
+  if (datos.usuario?.rol === "invitado") {
+    setTimeout(() => toast("Modo invitado: puedes explorar, pero no modificar datos.", "info", 6000), 900);
+  }
   estado.prefs = datos.prefs || {};
   estado.capacidades = datos.capacidades || {};
   estado.maquina = crearMaquina("IDLE");
@@ -368,7 +368,7 @@ async function iniciarApp(datos) {
       ? `${saludoHora()}, ${nombre}. Soy SELAH. Este espacio es tuyo y vive en tu computadora. ¿Por dónde empezamos?`
       : `${saludoHora()}, ${nombre}. Todo listo. ¿Revisamos tu día?`;
     toast(frase, "ok", 6000);
-    api("/api/chat/saludo", { method: "POST", body: { texto: frase } }).catch(() => {});
+    if (estado.capacidades.chat !== false) api("/api/chat/saludo", { method: "POST", body: { texto: frase } }).catch(() => {});
     if (estado.prefs.saludoVoz !== false) setTimeout(() => voz?.hablar(frase), 700);
   }
 
@@ -946,7 +946,9 @@ async function enviarMensaje(texto, { tipo = "text" } = {}) {
   } catch (error) {
     quitarEscribiendo();
     estado.maquina?.cambiar("ERROR");
-    agregarMensaje("assistant", `No pude responder: ${error.message}. Revisa que el servidor siga encendido.`);
+    // Con status hubo respuesta del servidor (403, 429…): pedir que revise si está encendido confunde.
+    const motivo = String(error.message).replace(/\.+$/, "");
+    agregarMensaje("assistant", error.status ? `No pude responder: ${motivo}.` : `No pude responder: ${motivo}. Revisa que el servidor siga encendido.`);
     toast("Error al conversar: " + error.message, "error", 5000);
   } finally {
     estado.enviando = false;
