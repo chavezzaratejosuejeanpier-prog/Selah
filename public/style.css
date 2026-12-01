@@ -770,6 +770,7 @@ kbd {
 .tabla { width: 100%; border-collapse: collapse; font-size: .74rem; min-width: 460px; }
 .tabla th { text-align: left; font-family: "Chakra Petch", sans-serif; font-size: .58rem; letter-spacing: .1em; text-transform: uppercase; color: var(--tenue); padding: 9px 11px; border-bottom: 1px solid var(--borde); background: rgba(0,0,0,.12); font-weight: 500; }
 .tabla td { padding: 8px 11px; border-bottom: 1px solid rgba(150,194,208,.07); vertical-align: middle; }
+.tabla td > a[href] { display: inline-block; padding: 5px 0; } /* objetivo táctil ≥ 24 px sin cambiar el texto */
 .tabla tr:last-child td { border-bottom: 0; }
 @media (hover: hover) and (pointer: fine) { .tabla tbody tr:hover { background: rgba(var(--cel-rgb), .035); } }
 .tabla .num { font-family: "Chakra Petch", sans-serif; color: var(--oro); }
@@ -1353,7 +1354,8 @@ kbd {
 body.voz-activa .dock-onda i { box-shadow: 0 0 8px rgba(var(--cel-rgb), .55); }
 
 /* ---------- 14B. ENLACE CON EL NÚCLEO (Jarvis espiritual) ---------- */
-.enlace {
+/* Por id: .enlace es también la clase de los enlaces de texto; con clase, cada uno se volvía una capa fija. */
+#enlace {
   position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column;
   align-items: center; justify-content: center; gap: 12px; text-align: center;
   background: radial-gradient(ellipse 55% 45% at 50% 42%, rgba(243,201,105,.10), transparent 70%),
@@ -1371,8 +1373,8 @@ body.voz-activa .dock-onda i { box-shadow: 0 0 8px rgba(var(--cel-rgb), .55); }
 .enlace__cruz circle { fill: none; stroke: rgba(var(--oro-rgb), .6); stroke-width: 1; }
 .enlace__cruz path { stroke: var(--oro); stroke-width: 2.4; stroke-linecap: round; fill: none; }
 .enlace__eyebrow { color: var(--cel); font: 600 .68rem/1 "Chakra Petch", sans-serif; letter-spacing: .22em; }
-.enlace h2 { font-family: Cinzel, serif; font-size: 1.7rem; color: var(--titulo); font-weight: 600; }
-.enlace > p { color: var(--suave); font-size: .9rem; min-height: 1.2em; }
+#enlace h2 { font-family: Cinzel, serif; font-size: 1.7rem; color: var(--titulo); font-weight: 600; }
+#enlace > p { color: var(--suave); font-size: .9rem; min-height: 1.2em; }
 .enlace__barra { width: min(300px, 76vw); height: 3px; border-radius: 3px; background: rgba(var(--cel-rgb), .14); overflow: hidden; }
 .enlace__barra i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--cel), var(--oro)); box-shadow: 0 0 10px rgba(var(--oro-rgb), .5); transition: width .38s ease; }
 .enlace__pasos { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 3px; color: var(--suave); font-size: .74rem; }
@@ -1381,7 +1383,7 @@ body.voz-activa .dock-onda i { box-shadow: 0 0 8px rgba(var(--cel-rgb), .55); }
 .enlace__pasos li.activo { opacity: 1; color: var(--texto); }
 .enlace__pasos li.hecho { opacity: .72; }
 .enlace__pasos li.hecho::before { content: "✦ "; color: var(--cel); }
-.enlace > small { color: var(--suave); font-family: "Cormorant Garamond", serif; font-style: italic; font-size: .95rem; margin-top: 4px; }
+#enlace > small { color: var(--suave); font-family: "Cormorant Garamond", serif; font-style: italic; font-size: .95rem; margin-top: 4px; }
 #estadoNucleo.off { color: #E3A07A; }
 #estadoNucleo.off .punto { background: #E3A07A; box-shadow: 0 0 8px #E3A07A; }
 #estadoNucleo.on .punto { background: var(--ok); box-shadow: 0 0 8px var(--ok); }

@@ -286,7 +286,7 @@ async function notificaciones(root, ctx) {
             <button class="btn btn--bloque mt-8" id="notifPermiso">${icono("bell", 14)} Pedir permiso</button>
             <div class="switch mt-12">
               <div class="switch__txt"><b>Recordatorio de pausa</b><small>Cada 50 minutos de uso</small></div>
-              <input type="checkbox" id="prefNotif" ${estado.prefs.notificaciones !== false ? "checked" : ""}>
+              <input type="checkbox" aria-label="Recordatorio de pausa" id="prefNotif" ${estado.prefs.notificaciones !== false ? "checked" : ""}>
             </div>
           </div>
         </article>
@@ -374,15 +374,15 @@ async function sistema(root, ctx) {
           </div>
           <div class="switch">
             <div class="switch__txt"><b>Saludo con voz</b><small>Al entrar a SELAH</small></div>
-            <input type="checkbox" id="sysSaludo" ${p.saludoVoz !== false ? "checked" : ""}>
+            <input type="checkbox" aria-label="Saludo con voz" id="sysSaludo" ${p.saludoVoz !== false ? "checked" : ""}>
           </div>
           <div class="switch">
             <div class="switch__txt"><b>Leer respuestas</b><small>Voz al responder</small></div>
-            <input type="checkbox" id="sysLeer" ${p.leerRespuestas !== false ? "checked" : ""}>
+            <input type="checkbox" aria-label="Leer respuestas" id="sysLeer" ${p.leerRespuestas !== false ? "checked" : ""}>
           </div>
           <div class="switch">
             <div class="switch__txt"><b>Manos libres</b><small>Escucha con palabra clave</small></div>
-            <input type="checkbox" id="sysManos" ${p.manosLibres ? "checked" : ""}>
+            <input type="checkbox" aria-label="Manos libres" id="sysManos" ${p.manosLibres ? "checked" : ""}>
           </div>
           <div class="campo mt-12"><label for="sysPalabra">Palabra de activación</label><input id="sysPalabra" maxlength="24" value="${esc(p.wakeWord || "selah")}"></div>
         </div>

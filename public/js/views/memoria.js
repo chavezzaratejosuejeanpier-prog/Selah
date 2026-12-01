@@ -49,7 +49,7 @@ function pintar(root, recuerdos, categorias, configuracion) {
           </div>
           <div class="switch mt-8">
             <div class="switch__txt"><b>Usar recuerdos en el chat</b><small>Solo información relevante y autorizada</small></div>
-            <input type="checkbox" id="memoriaEnChat" ${configuracion.use_in_chat !== 0 ? "checked" : ""}>
+            <input type="checkbox" id="memoriaEnChat" aria-label="Usar recuerdos en el chat" ${configuracion.use_in_chat !== 0 ? "checked" : ""}>
           </div>
           <button class="btn btn--chico mt-8" id="memoriaGuardarAjustes">Guardar configuración</button>
           <p class="texto-tenue mt-8">Modo inicial: solo recuerdos explícitos. Nunca se guardan contraseñas, tokens ni decisiones de permiso.</p>

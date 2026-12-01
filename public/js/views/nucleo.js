@@ -295,19 +295,19 @@ ELEVENLABS_VOICE_ID=tu_voice_id</div>
           </div>
           <div class="switch">
             <div class="switch__txt"><b>Escucha manos libres</b><small>Micrófono continuo con palabra clave</small></div>
-            <input type="checkbox" id="vozManos" ${estado.prefs.manosLibres ? "checked" : ""}>
+            <input type="checkbox" aria-label="Escucha manos libres" id="vozManos" ${estado.prefs.manosLibres ? "checked" : ""}>
           </div>
           <div class="switch">
             <div class="switch__txt"><b>Saludo con voz al entrar</b><small>Bienvenida hablada</small></div>
-            <input type="checkbox" id="vozSaludo" ${estado.prefs.saludoVoz !== false ? "checked" : ""}>
+            <input type="checkbox" aria-label="Saludo con voz al entrar" id="vozSaludo" ${estado.prefs.saludoVoz !== false ? "checked" : ""}>
           </div>
           <div class="switch">
             <div class="switch__txt"><b>Leer respuestas</b><small>Voz al terminar cada mensaje</small></div>
-            <input type="checkbox" id="vozLeer" ${estado.prefs.leerRespuestas !== false ? "checked" : ""}>
+            <input type="checkbox" aria-label="Leer respuestas" id="vozLeer" ${estado.prefs.leerRespuestas !== false ? "checked" : ""}>
           </div>
           <div class="switch">
             <div class="switch__txt"><b>Conversación continua</b><small>Tras responder, vuelve a escuchar para seguir hablando</small></div>
-            <input type="checkbox" id="vozContinua" ${estado.prefs.conversacionContinua ? "checked" : ""}>
+            <input type="checkbox" aria-label="Conversación continua" id="vozContinua" ${estado.prefs.conversacionContinua ? "checked" : ""}>
           </div>
 
           <div class="campo mt-12">
@@ -337,11 +337,11 @@ ELEVENLABS_VOICE_ID=tu_voice_id</div>
           </div>
           <div class="switch">
             <div class="switch__txt"><b>Narrar planes</b><small>Comunicar inicio, aprobaciones y resultados</small></div>
-            <input type="checkbox" id="vozNarrarPlanes" ${estado.prefs.narrarPlanes !== false ? "checked" : ""}>
+            <input type="checkbox" aria-label="Narrar planes" id="vozNarrarPlanes" ${estado.prefs.narrarPlanes !== false ? "checked" : ""}>
           </div>
           <div class="switch">
             <div class="switch__txt"><b>Permitir interrupciones</b><small>Barge-in mientras SELAH habla</small></div>
-            <input type="checkbox" id="vozBargeIn" ${estado.prefs.bargeIn !== false ? "checked" : ""}>
+            <input type="checkbox" aria-label="Permitir interrupciones" id="vozBargeIn" ${estado.prefs.bargeIn !== false ? "checked" : ""}>
           </div>
           <div class="fila mt-12">
             <button class="btn btn--chico" id="micProbar">${icono("micro", 14)} Probar micrófono</button>

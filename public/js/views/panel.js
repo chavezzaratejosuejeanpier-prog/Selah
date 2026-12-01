@@ -73,7 +73,7 @@ export async function panel(root, ctx) {
             <ul class="metas-lista" id="panelMetas"></ul>
             <form class="meta-form" id="panelMetaForm">
               <input id="panelMetaInput" placeholder="Nueva meta breve…" maxlength="120" aria-label="Nueva meta">
-              <button class="btn btn--chico btn--oro" type="submit">${icono("plus", 14)}</button>
+              <button class="btn btn--chico btn--oro" type="submit" aria-label="Agregar meta">${icono("plus", 14)}</button>
             </form>
           </div>
         </article>
