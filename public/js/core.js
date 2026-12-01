@@ -276,7 +276,12 @@ export function pedirPin(titulo, ayuda = "") {
       alCerrar: () => { vaciar(m?.caja); entregar(null); }
     });
     if (!m) return entregar(null);
-    m.caja.querySelector("#pinForm").addEventListener("submit", (e) => { e.preventDefault(); if (validar(m.caja)) m.cerrar(); });
+    // Enter en cualquiera de los dos campos (un form con dos campos y sin botón submit no se envía solo).
+    m.caja.querySelector("#pinForm").addEventListener("keydown", (e) => {
+      if (e.key !== "Enter") return;
+      e.preventDefault();
+      if (validar(m.caja)) m.cerrar();
+    });
     m.caja.querySelector("#pinNuevo").focus();
   });
 }
