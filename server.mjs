@@ -1157,7 +1157,9 @@ ruta("GET", "/api/chat/history", async (ctx) => {
 ruta("DELETE", "/api/chat/history", async (ctx) => {
   const u = exigir(ctx);
   run("DELETE FROM messages WHERE user_id = ?", u.id);
-  auditar(u.id, "historial_borrado", ctx.req);
+  // Qué control lo pidió (diagnóstico de borrados inesperados, Fase 12.3); cualquier otro valor queda como desconocido.
+  const origen = ["chat", "privacidad"].includes(ctx.query.get("origen")) ? ctx.query.get("origen") : "desconocido";
+  auditar(u.id, "historial_borrado", ctx.req, { origen });
   json(ctx.res, 200, { ok: true });
 });
 

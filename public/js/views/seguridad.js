@@ -385,7 +385,7 @@ async function privacidad(root, ctx) {
   $("#privChat", root).addEventListener("click", async () => {
     if (!(await confirmar("Borrar historial", "Se eliminarán todas tus conversaciones. Las notas, metas y mediciones se conservan.", "Borrar"))) return;
     try {
-      await api("/api/chat/history", { method: "DELETE" });
+      await api("/api/chat/history?origen=privacidad", { method: "DELETE" });
       toast("Historial de chat borrado.", "ok");
     } catch (error) {
       toast(error.message, "error");

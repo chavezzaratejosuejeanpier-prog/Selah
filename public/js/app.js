@@ -927,6 +927,8 @@ async function enviarMensaje(texto, { tipo = "text" } = {}) {
     if (datos.requiereAprobacion && datos.intencion) {
       estado.maquina?.cambiar("AWAITING_APPROVAL");
       agregarAccion(datos.intencion);
+      // El servidor guarda esta pregunta en el historial; sin esto desaparecía de la conversación al cambiar de vista.
+      if (datos.respuesta) estado.historial.push({ role: "assistant", content: datos.respuesta, created_at: new Date().toISOString() });
     } else {
       estado.maquina?.cambiar("SUCCESS");
       agregarMensaje("assistant", datos.respuesta);
@@ -1010,7 +1012,7 @@ $("#terminalForm")?.addEventListener("submit", (e) => {
 $("#btnLimpiarChat")?.addEventListener("click", async () => {
   if (!(await confirmar("Borrar historial", "Se eliminarán todas las conversaciones guardadas en selah.db. Esta acción no se puede deshacer.", "Borrar"))) return;
   try {
-    await api("/api/chat/history", { method: "DELETE" });
+    await api("/api/chat/history?origen=chat", { method: "DELETE" });
     estado.historial = [];
     $$(".js-chat-log").forEach((log) => (log.innerHTML = ""));
     toast("Historial borrado", "ok");

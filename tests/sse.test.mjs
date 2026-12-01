@@ -98,3 +98,29 @@ test("Fase 12.2 H: en modo solo local el servidor no pide teselas remotas para e
   assert.match(await r.text(), /solo local/);
   await c.pedir("PUT", "/api/prefs", { aiMode: "AUTOMATICO" }, cuenta);
 });
+
+test("Fase 12.3: el historial se conserva al conversar, cancelar planes, reconectar y cambiar de sesión; borrar queda auditado con su origen", async () => {
+  assert.equal((await c.pedir("POST", "/api/admin/users", { nombre: "Historial Sintetico", pin: "314159", role: "usuario" }, admin)).status, 201);
+  const s1 = await c.entrar("Historial Sintetico", "314159");
+  const historial = async (s) => (await (await c.pedir("GET", "/api/chat/history?limite=200", null, s)).json()).mensajes;
+  for (const m of ["hola", "¿qué hora es?"]) assert.equal((await c.pedir("POST", "/api/chat", { mensaje: m, tipo: "text", modulo: "Núcleo" }, s1)).status, 200);
+  const base = (await historial(s1)).map((m) => m.id);
+  assert.ok(base.length >= 4, "pregunta y respuesta de cada turno");
+
+  const sse = await c.abrirSSE(s1);
+  const plan = (await (await c.pedir("POST", "/api/intelligence/run", { mensaje: "crea una tarea para Revisar el historial" }, s1)).json()).plan;
+  await c.pedir("POST", "/api/intelligence/cancel", { planId: plan.id }, s1);
+  sse.cerrar();
+  const reanudada = await c.abrirSSE(s1, sse.eventos.at(-1)?.id);
+  reanudada.cerrar();
+  await c.pedir("POST", "/api/auth/logout", null, s1);
+  const s2 = await c.entrar("Historial Sintetico", "314159");
+  assert.equal((await c.pedir("DELETE", "/api/chat/history?origen=chat", null, admin)).status, 200, "otra cuenta borra lo suyo");
+  const tras = (await historial(s2)).map((m) => m.id);
+  assert.deepEqual(tras.slice(0, base.length), base, "mismos mensajes, mismo orden, tras cancelar, reconectar, cerrar sesión y el borrado ajeno");
+
+  assert.equal((await c.pedir("DELETE", "/api/chat/history?origen=privacidad", null, s2)).status, 200);
+  assert.equal((await historial(s2)).length, 0);
+  const registros = (await (await c.pedir("GET", "/api/admin/audit", null, admin)).json()).registros.filter((r) => r.action === "historial_borrado");
+  assert.deepEqual(registros.slice(0, 2).map((r) => [r.name, JSON.parse(r.meta).origen]), [["Historial Sintetico", "privacidad"], ["Admin Sintetico", "chat"]]);
+});
