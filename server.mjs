@@ -2758,7 +2758,8 @@ const servidor = http.createServer(async (req, res) => {
   for (const [clave, valor] of Object.entries(CABECERAS_SEGURIDAD)) res.setHeader(clave, valor);
 
   if (!limiteGeneral.permitir(ip)) {
-    return json(res, 429, { ok: false, error: "Demasiadas peticiones. Espera un momento." });
+    res.setHeader("Retry-After", String(limiteGeneral.espera(ip)));
+    return json(res, 429, { ok: false, codigo: "LIMITE", error: "Demasiadas peticiones. Espera un momento." });
   }
 
   // Teselas del mapa (patrón con extensión .png)

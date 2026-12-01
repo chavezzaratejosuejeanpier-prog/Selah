@@ -39,7 +39,17 @@ export function urlExterna(valor) {
 }
 
 // ---------- API ----------
-export async function api(ruta, opciones = {}) {
+// GET idénticos simultáneos comparten una sola petición (p. ej. /api/health desde el arranque y el panel).
+// Solo en memoria de esta pestaña; cada llamador recibe su copia. No se cachea nada tras responder.
+const enCurso = new Map();
+export function api(ruta, opciones = {}) {
+  const metodo = (opciones.method || "GET").toUpperCase();
+  if (metodo !== "GET" || opciones.signal) return pedirApi(ruta, opciones);
+  if (!enCurso.has(ruta)) enCurso.set(ruta, pedirApi(ruta, opciones).finally(() => enCurso.delete(ruta)));
+  return enCurso.get(ruta).then((datos) => (datos && typeof datos === "object" ? structuredClone(datos) : datos));
+}
+
+async function pedirApi(ruta, opciones, reintento = false) {
   const respuesta = await fetch(ruta, {
     credentials: "same-origin",
     headers: { "Content-Type": "application/json", ...(opciones.headers || {}) },
@@ -51,7 +61,14 @@ export async function api(ruta, opciones = {}) {
   const datos = tipo.includes("json") ? await respuesta.json().catch(() => ({})) : await respuesta.text();
 
   if (!respuesta.ok) {
+    // 429 en una lectura: un único reintento respetando Retry-After (≤ 10 s). Las escrituras nunca se repiten solas.
+    const esperaSeg = Number(respuesta.headers.get("retry-after"));
+    if (respuesta.status === 429 && !reintento && (opciones.method || "GET").toUpperCase() === "GET" && esperaSeg > 0 && esperaSeg <= 10) {
+      await new Promise((r) => setTimeout(r, esperaSeg * 1000));
+      return pedirApi(ruta, opciones, true);
+    }
     const error = new Error(datos?.error || `Error ${respuesta.status}`);
+    error.reintentarEn = esperaSeg || null;
     error.status = respuesta.status;
     error.codigo = datos?.codigo || "";
     error.datos = datos;

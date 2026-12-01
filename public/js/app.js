@@ -357,7 +357,8 @@ async function iniciarApp(datos) {
   actualizarEstadoVoz();
   actualizarEstadoSistema();
 
-  if (!location.hash || location.hash === "#") location.hash = "#/panel/resumen";
+  // replaceState no dispara hashchange: antes el panel se montaba dos veces al entrar (9 peticiones duplicadas).
+  if (!location.hash || location.hash === "#") history.replaceState(null, "", "#/panel/resumen");
   await navegar();
   actualizarSaludo();
 
