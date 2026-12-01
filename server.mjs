@@ -512,6 +512,8 @@ ruta("GET", "/api/health", async (ctx) => {
     version: VERSION,
     mensaje: "Servidor local funcionando",
     uptimeSeg: Math.round((Date.now() - INICIO) / 1000),
+    // Identifica al hijo del supervisor (no es secreto): así el watchdog no confunde otro proceso en el puerto.
+    instancia: process.env.SELAH_INSTANCIA || null,
     baseDatos: { motor: "SQLite nativo (node:sqlite)", archivo: "selah.db", bytes: tamanoDb },
     ia: { claves: clavesIA(), proveedor: proveedorPreferido(), modelos: modelosSugeridos() },
     voz: estadoVoz(),
@@ -2823,6 +2825,12 @@ const servidor = http.createServer(async (req, res) => {
 servidor.requestTimeout = 120_000;
 servidor.headersTimeout = 20_000;
 
+servidor.on("error", (error) => {
+  if (error.code !== "EADDRINUSE") throw error;
+  console.error(`  [SELAH] El puerto ${puerto} ya está en uso por otro proceso; no se inicia una segunda instancia.`);
+  process.exit(3);
+});
+
 servidor.listen(puerto, host, () => {
   const claves = clavesIA();
   const activas = Object.entries(claves).filter(([, v]) => v).map(([k]) => k);
@@ -2852,11 +2860,20 @@ process.on("uncaughtException", (error) => {
   process.exit(1);
 });
 
-for (const senal of ["SIGINT", "SIGTERM"]) {
-  process.on(senal, () => {
-    console.log("\n  Cerrando SELAH…");
-    detenerTelegram();
-    servidor.close(() => process.exit(0));
-    setTimeout(() => process.exit(0), 2500).unref();
-  });
+let cerrando = false;
+function cerrar() {
+  if (cerrando) return;
+  cerrando = true;
+  console.log("\n  Cerrando SELAH…");
+  detenerTelegram();
+  servidor.close(() => process.exit(0));
+  servidor.closeAllConnections(); // las conexiones SSE impedirían que close() termine
+  setTimeout(() => process.exit(0), 2500).unref();
+}
+for (const senal of ["SIGINT", "SIGTERM"]) process.on(senal, cerrar);
+// Lanzado por supervisor.mjs con canal IPC: si el supervisor muere o pide apagar, no queda un servidor huérfano.
+// (En Windows kill("SIGTERM") termina el proceso sin pasar por los manejadores de señal.)
+if (process.send) {
+  process.on("disconnect", cerrar);
+  process.on("message", (m) => { if (m === "apagar") cerrar(); });
 }
