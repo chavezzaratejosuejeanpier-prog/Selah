@@ -23,6 +23,31 @@ git checkout <commit>~1 -- <archivo> # recuperar solo un archivo como estaba ant
 
 `git revert` no toca `selah.db` ni `.env` (no están versionados). Revertir el bloque B reabre el defecto A1.
 
+## Fase 12.2 — commits y archivos
+
+Un commit por bloque: `f600fd7` A, `d4fa98f` B, `ec8602f` C, `9ddc9be` D, `22ec4d2` E, `c33d6ae` F, `1ed76e4` G,
+`4126c21` y `1e0ac53` H, más el de esta documentación. Revertir uno con `git revert <commit>` reabre su hallazgo
+(SEGURIDAD.md); D y E cambian `server.mjs` en las mismas zonas, conviene revertirlos juntos.
+
+| Archivo | Bloques | Cambio |
+|---|---|---|
+| `lib/intelligence/orchestrator.mjs`, `executor.mjs`, `provider-adapter.mjs`, `config.mjs`, `tool-registry.mjs` | A, B | Aprobaciones de un uso, autorización de escrituras del modelo, revalidación, dependencias, paralelismo; señal por paso, tiempo global, TIMEOUT/UNKNOWN_OUTCOME/PARTIAL |
+| `lib/cancelacion.mjs` (nuevo) | B | Señal del paso en `AsyncLocalStorage` |
+| `lib/providers.mjs` | A, B | `systemInstruction`; `pedir()` usa la señal del paso |
+| `lib/system/engine.mjs`, `windows-adapter.mjs` | B | `execFile` con señal; opción `execImpl` |
+| `lib/restore.mjs` | C | `validarFilas`, `RespaldoInvalido` |
+| `supervisor.mjs` | D | Reescrito: bloqueo de instancia, IPC, backoff, apagado ordenado |
+| `lib/intelligence/events.mjs` | E | Sin conjuntos vacíos; `suscritos()` |
+| `lib/security.mjs` | G | `Limitador.espera()` |
+| `server.mjs` | C, D, E, G, H | 400/422 en restore; `instancia` y `sse` en salud, salida 3, `cerrar()`; registro y límites SSE, revocación; `Retry-After`; login sin enumeración; teselas 403 en solo local |
+| `public/js/intel-plan.js` | E | Reconexión con backoff y `?desde` |
+| `public/js/vision/camera.js`, `screen.js`, `views/bienestar.js`, `views/vision.js`, `app.js`, `voice.js` | F, H | Liberación de streams, blobs, listeners y PiP; sin doble montaje del panel; solo local en voz |
+| `public/js/core.js` | G, H | Deduplicación de GET y 429; `pedirPin()` |
+| `public/js/views/administracion.js` | H | Diálogo de PIN |
+| `lib/connectors/local-ai.mjs` | H | Ruta de Ollama desde `LOCALAPPDATA` |
+| `package.json` | A–G | 5 archivos de prueba nuevos en `test` |
+| `tests/` | A–H | Ver PRUEBAS.md |
+
 ## Archivos modificados en la Fase 12.1
 
 | Archivo | Cambio |

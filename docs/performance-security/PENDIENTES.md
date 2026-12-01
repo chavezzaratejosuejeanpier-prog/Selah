@@ -1,38 +1,49 @@
 # Pendientes y punto de continuación
 
-## Punto exacto de continuación (tras Fase 12.1)
+## Punto exacto de continuación (tras Fase 12.2)
 
-Los 10 bloques de la Fase 12.1 tienen código y pruebas (159/159). **La Fase 12 no está completa.** Siguiente paso
-(Fase 12.2), en este orden:
+Los 8 bloques de la Fase 12.2 (A–H) tienen código, pruebas y commit (193/193). **La Fase 12 no está completa.**
 
-1. **Prompt injection** desde noticias, documentos y resultados de herramientas: `lib/intelligence/context.mjs`
-   (`construirContexto`) y `formatearMemoria`. Ya marcan los datos como "no confiables"; falta probarlo con casos adversarios.
-2. **Cancelación herramienta por herramienta**: el executor propaga la señal, pero no se comprobó que cada una de las
-   150 la respete (los `fetch` de `lib/providers.mjs` usan su propio `AbortSignal.timeout`, no la señal del plan).
-3. **A3** (restaurar sin `created_at` → 500) y **duplicación del supervisor** (sección E de la Fase 12.0).
-4. Bloques F–H de la Fase 12.0 (esfera/Canvas, accesibilidad, pruebas en navegador): siguen sin empezar, por instrucción.
+**Decisión pendiente del usuario (antes o al empezar la 12.3):** el límite general (240/min por IP) cuenta también los
+archivos estáticos. Una carga con login son ~79 peticiones (53 estáticas) y una recarga ~71: tres recargas en un minuto,
+o navegación rápida con dos pestañas, devuelven 429 a módulos JS y la vista queda en blanco (observado en Playwright,
+G2 en SEGURIDAD.md). El cambio mínimo — aplicar el límite solo a `/api/*` — se preparó pero **no se aplicó**: estrecha el
+alcance de un rate limit y la instrucción era no debilitarlos. Alternativas sin tocar el límite: empaquetar módulos o
+precargar vistas con el service worker (trabajo de 12.3).
 
-## Fase 12.1 por bloque
+Fase 12.3, en este orden:
+
+1. Decidir G2 (arriba).
+2. Pruebas de navegador no completadas en la 12.2: tarjeta de plan por la interfaz del chat (Autorizar/Cancelar),
+   invitado y logout por la interfaz. Están cubiertos por pruebas HTTP; en Playwright el navegador dejó de
+   responder al enviar desde el chat del Núcleo (causa no determinada; ver PRUEBAS.md).
+3. Quitar los `prompt()`/`confirm()` que quedan: edición de recuerdos en `public/js/views/memoria.js` y confirmaciones
+   de Administración.
+4. `public/js/views/feria.js`: la animación se detiene para siempre si la pestaña se oculta (`document.hidden` → `return`
+   sin reprogramar).
+5. Bloques F–H de la Fase 12.0 (esfera/Canvas, accesibilidad, pruebas visuales de las 54 rutas): sin empezar.
+6. SSE prolongado de 60+ min para confirmar o descartar la deriva de RSS (SSE_RELIABILITY.md).
+
+## Fase 12.2 por bloque
 
 | Bloque | Estado | Queda abierto |
 |---|---|---|
-| A Git local | Hecho | — |
-| B Autenticación | Hecho | Tope de cuentas admin no limitado (un admin puede crear otros admin: decisión de producto). `/api/dev/login` (solo `SELAH_DEV=1`) sigue creando el admin inicial con `SELAH_DEV_PIN`, que puede tener 4 dígitos |
-| C Migraciones | Hecho | No se probó contra una copia de la base real (requiere autorización y `VACUUM INTO`) |
-| D Eliminación | Hecho | Limitaciones inherentes documentadas en MIGRACIONES_Y_BACKUP.md |
-| E SSRF | Hecho | `lib/automation.mjs` y `lib/telegram-bot.mjs` usan `fetch` directo con redirección por defecto (destinos fijos de Google/Telegram); cuerpos *chunked* sin `Content-Length` no se cortan |
-| F Archivos | Hecho | `renombrar` no es atómico frente a un destino creado entre la comprobación y el `rename` (Windows lo sobrescribe) |
-| G CSV/XLSX | Hecho | En XLSX la comilla de protección se ve literalmente (las celdas ya son texto) |
-| H Privacy Router | Hecho | Las herramientas de visión vía planes no comprueban SOLO_LOCAL por sí mismas (hoy inalcanzable: el plan local no las propone y en SOLO_LOCAL no se consulta a Gemini) |
-| I XSS | Hecho para lo de alto riesgo | Escáner heurístico: una plantilla construida fuera de la asignación `innerHTML` (variable intermedia) se clasifica por la expresión, no por su contenido |
-| J Catálogo | Hecho | 21 herramientas WRITE sin aprobación (documentos en memoria y registros propios): política aceptada, no un fallo |
+| A Inyección | Hecho, 18 casos | El modelo sigue pudiendo *proponer* acciones; la defensa es que el backend decide (aprobación, rol, esquema, raíces). Visión: las instrucciones en imágenes solo producen texto |
+| B Cancelación | Hecho, matriz de 150 | `get_cpu_status` espera 500 ms sin señal; las escrituras SQLite no se interrumpen una vez iniciadas; `open_application` deja la app abierta (por diseño) |
+| C Restauración | Hecho | Valida presencia, tipo y fechas por columna declarada; no reglas de negocio entre columnas |
+| D Supervisor | Hecho | El proceso real PID 25164 no se tocó; ejecuta código anterior y no tiene el bloqueo de instancia hasta que el usuario lo reinicie |
+| E SSE | Hecho, 15,14 min | Deriva de RSS +1,4 MB sin conclusión |
+| F Recursos | Hecho | feria.js (arriba); no se midió memoria del navegador en sesiones largas |
+| G Peticiones | Hecho parcialmente | G2 (arriba). Observación no reproducida: 2 `DELETE /api/chat/history` en una sesión con el navegador visible; ambas rutas exigen confirmación en un modal |
+| H Seguridad | Hecho | SOLO_LOCAL: el mapa propio (`public/js/map.js`) sigue pidiendo teselas al proxy, que ahora responde 403; no se cambió la vista para explicarlo |
 
 ## Validaciones externas (requieren al usuario; no ejecutadas)
 
-Gemini real, Function Calling, micrófono, altavoces, cámara, captura de pantalla, apertura de DOCX/XLSX/PPTX en Office,
-interfaz de Administración (formulario de alta y botón PIN) en un navegador real.
+Gemini real, Function Calling, micrófono, altavoces, cámara, captura de pantalla, voces `localService` instaladas en
+Windows, apertura de DOCX/XLSX/PPTX en Office, reinicio del servidor real con `iniciar-supervisado.cmd`.
 
-## Pendientes heredados (siguen abiertos)
+## De la Fase 12.1 (siguen abiertos)
 
-Rediseño de vistas secundarias, HUD ampliado, skeletons, auditoría formal de accesibilidad, rendimiento gráfico medido,
-SSE prolongado, consumo real de recursos en el navegador.
+Tope de cuentas admin; `/api/dev/login` con `SELAH_DEV_PIN` de 4 dígitos (solo `SELAH_DEV=1`); migraciones no probadas
+contra una copia de la base real; `renombrar` no atómico en Windows; comilla visible en XLSX; escáner XSS heurístico;
+21 herramientas WRITE sin aprobación cuando las pide el usuario (las propuestas por el modelo sí la exigen desde 12.2 A).

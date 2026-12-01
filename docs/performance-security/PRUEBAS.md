@@ -1,6 +1,6 @@
 # Pruebas
 
-`npm run check`: OK. `npm test`: **159/159** (Fase 12.0 terminó en 133; la 12.1 añade 26). Todas las pruebas nuevas usan
+`npm run check`: OK. `npm test`: **193/193** (Fase 12.0 terminó en 133; la 12.1 añade 26; la 12.2, 34). Todas las pruebas nuevas usan
 bases, carpetas y servidores temporales (puerto aleatorio en 127.0.0.1, sin `.env`, sin red externa). La base real no se tocó
 (`selah.db` 2026-11-30 19:18, WAL 23:32, sin cambios durante la sesión).
 
@@ -35,7 +35,36 @@ bases, carpetas y servidores temporales (puerto aleatorio en 127.0.0.1, sin `.en
 | Bordes del modo silencio con `ahoraMs` inyectable | Horas y cambio de día | No |
 | Programador: ticks solapados → 1 aviso | Duplicados | Sí |
 
+## Fase 12.2 — nuevas (cada una comprobada fallando con el código anterior, salvo la matriz)
+
+| Archivo | Pruebas | Cubre |
+|---|---|---|
+| `tests/inyeccion.test.mjs` | 11 | Los 18 casos adversarios con proveedor simulado que devuelve llamadas maliciosas **válidas**: rol y permisos, credenciales, SOLO_LOCAL, recuerdos privados, otras cuentas, shell/apps, archivos fuera de raíz, envío externo, omitir/reutilizar/alterar aprobaciones, cambio de proveedor, objetivo ampliado, imágenes, resultados falsos; revalidación tras sustituir; dependencias; paralelismo |
+| `tests/cancelacion.test.mjs` | 7 | Socket cerrado por la señal (< 1,5 s); TIMEOUT por herramienta con 1 reintento solo de lectura; proceso hijo muerto por señal/timeout/maxBuffer (< 5 s); escritura interrumpida → UNKNOWN_OUTCOME con `posiblesEfectos`; la app abierta sigue abierta; tiempo global, sesión revocada, señal ya abortada; cancelar en espera de aprobación; 0 listeners tras 25 planes; matriz de 150 = documento |
+| `tests/supervisor.test.mjs` | 4 | Bloqueo (duplicado, obsoleto tras SIGKILL, canal ajeno); reinicio con backoff y watchdog; apagado por IPC; puerto ocupado sin matar al otro; sin huérfanos |
+| `tests/sse.test.mjs` | 6 | Ver SSE_RELIABILITY.md; teselas 403 en SOLO_LOCAL |
+| `tests/peticiones.test.mjs` | 3 | Deduplicación de GET con copias independientes; 429 → un reintento de lectura, ninguno de escritura; 245 peticiones → 429 con `Retry-After` |
+| `tests/http.test.mjs`, `fase12.test.mjs` | +1, +1 | Respaldos inválidos → 400/422 sin cambios; filas DELETED no bloquean la validación |
+| `tests/vision-engine.test.mjs` | +1 | Stream tardío de cámara/pantalla detenido |
+
+`tests/auth.test.mjs`: la aserción de cuenta sin PIN pasa de esperar `PIN_NO_CONFIGURADO` a exigir respuesta **idéntica**
+a la de un nombre desconocido (más estricta). Ninguna aserción se quitó.
+
+Script prolongado: `node tests/sse-prolongada.mjs <min>` (ejecutado 15,14 min). Matriz: `node tests/matriz-cancelacion.mjs`.
+
+## Fase 12.2 — navegador (Playwright, servidor y base temporales, cuentas sintéticas)
+
+| Comprobado | Resultado |
+|---|---|
+| Alta administrativa | Cuenta creada con rol `usuario` y `tiene_pin` |
+| Diálogo de PIN | Campos `password`, foco inicial, etiqueta, `role="alert"`; "12" → error de longitud; distintos → "Los PIN no coinciden" y foco en la repetición; Cancelar → 0 peticiones; Enter válido → 1 `PUT` 200 y el PIN entra; campos vacíos al cerrar; PIN ausente de almacenamiento y consola. Enter no enviaba con dos campos: corregido (1e0ac53) |
+| Revocación | Reset de PIN por admin → conexión SSE cortada al momento y app del usuario oculta |
+| SSE y navegación rápida | 36 cambios de vista: 2 conexiones antes y después; 72 peticiones API |
+| Peticiones | Login → panel: 79 peticiones (41 API, 53 estáticas en la carga del login); recarga 71 |
+| 429 | Reproducido en uso real (G2): módulos de vistas con 429 durante navegación rápida con dos pestañas |
+| Limpieza | Navegador cerrado; servidor temporal detenido; carpetas temporales borradas |
+| **No completado** | Tarjeta de plan por el chat (el navegador dejó de responder al enviar desde el Núcleo; causa no determinada), invitado y logout por la interfaz. Cubiertos solo por pruebas HTTP |
+
 ## No ejecutado
 
-Pruebas autenticadas en navegador (incluida la nueva interfaz de alta de cuentas y PIN en Administración), SSE prolongado,
-apertura real de DOCX/XLSX/PPTX en Office, simulación de caída con el supervisor.
+Pruebas visuales de las 54 rutas (12.3/12.4), apertura real de DOCX/XLSX/PPTX en Office, dispositivos reales (micrófono, cámara).

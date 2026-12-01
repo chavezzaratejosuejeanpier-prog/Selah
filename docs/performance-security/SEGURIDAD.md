@@ -31,7 +31,7 @@ en estado incierto. Con `iniciar-supervisado.cmd` se reinicia solo.
 
 | ID | Prioridad | Hallazgo | Corrección |
 |---|---|---|---|
-| A1 | **P1** | Registro abierto y toma de cuentas sin PIN (ver arriba). | El login ya no crea cuentas: nombre desconocido → 403 `PIN_INCORRECTO` (misma respuesta que un PIN malo, no revela nombres). Cuenta sin PIN → 403 `PIN_NO_CONFIGURADO`; el visitante no puede fijarle PIN. Alta y recuperación solo por admin (`POST /api/admin/users`, `PUT /api/admin/users/:id/pin`, que revoca las sesiones de esa cuenta). PIN nuevo o cambiado: 6–8 dígitos; los PIN antiguos de 4–5 siguen entrando. `/api/dev/login` exige el PIN de cuentas existentes. Creación del primer admin síncrona (sin `await` entre `COUNT` e `INSERT`): sin carrera en un proceso. La base real tiene 2 cuentas, ambas con PIN: nadie queda bloqueado (consulta de solo lectura). |
+| A1 | **P1** | Registro abierto y toma de cuentas sin PIN (ver arriba). | El login ya no crea cuentas: nombre desconocido → 403 `PIN_INCORRECTO` (misma respuesta que un PIN malo, no revela nombres). Cuenta sin PIN → 403 (desde 12.2 H, la misma respuesta genérica; ver H1); el visitante no puede fijarle PIN. Alta y recuperación solo por admin (`POST /api/admin/users`, `PUT /api/admin/users/:id/pin`, que revoca las sesiones de esa cuenta). PIN nuevo o cambiado: 6–8 dígitos; los PIN antiguos de 4–5 siguen entrando. `/api/dev/login` exige el PIN de cuentas existentes. Creación del primer admin síncrona (sin `await` entre `COUNT` e `INSERT`): sin carrera en un proceso. La base real tiene 2 cuentas, ambas con PIN: nadie queda bloqueado (consulta de solo lectura). |
 | A2 | P2 | El contenido de un recuerdo eliminado seguía en `selah.db`. | `cambiarEstado(DELETED)` vacía `valor`, `content`, `normalized_content`, `clave` (contenía el texto normalizado), título, etiquetas, referencia y vigencia. Ver límites en MIGRACIONES_Y_BACKUP.md. |
 | S4 | **P1** | **SOLO_LOCAL/SIN_IA_EXTERNA no se aplicaba**: el chat (`responderIA`) y el orquestador enviaban mensaje, historial y memoria a Anthropic/OpenAI/Gemini/GitHub si había clave; solo el endpoint informativo del router respetaba el modo. | `responderIA({soloLocal})`, orquestador condicionado a `prefs.aiMode`, `/api/tts` → 501 (voz del navegador), `/api/vision` → 403 en modo local. |
 | S5 | **P1** | `use_in_chat = 0` solo impedía *guardar*; los recuerdos seguían yendo al prompt mientras SELAH respondía "No usaré recuerdos". | `memoriaParaPrompt()` en `memoriasDe`. |
@@ -61,8 +61,37 @@ inválidos, `userId`/`rol` inyectados).
 
 | ID | Prioridad | Riesgo | Recomendación |
 |---|---|---|---|
-| A3 | P3 | Restaurar un archivo que no trae `created_at`/`updated_at` → error 500 (transacción revertida, sin pérdida de datos). | Responder 400 con mensaje claro. |
 | A4 | P3 | `atributosCookie` confía en `X-Forwarded-Proto` para añadir `Secure`; solo puede romper la sesión del propio cliente. | Aceptable. |
 | A5 | P3 | Túnel (`iniciar-remoto.cmd`): todos los clientes comparten la IP 127.0.0.1 en los limitadores, así que un atacante agota el límite de PIN de los demás. | No exponer. Si se expone, limitar también por cuenta con bloqueo progresivo. |
 
-No revisado: prompt injection con casos adversarios y cancelación real en cada herramienta (ver PENDIENTES.md).
+## Fase 12.2 — corregidos (cada uno con prueba que falla con el código anterior)
+
+| ID | Prioridad | Hallazgo | Corrección |
+|---|---|---|---|
+| I1 | **P1** | Flujo de aprobación roto: el paso en espera no llegaba a los resultados (la tarjeta nunca mostraba Autorizar) y una aprobación servía para cualquier paso y varias veces. | Solo aprobaciones pedidas por el servidor, por su dueño, con la firma de los parámetros, vencimiento de 10 min y consumidas al usarse (`inyeccion.test.mjs` 12–13). |
+| I2 | **P1** | Escrituras propuestas por Gemini se ejecutaban sin autorización si la herramienta no la exigía por sí misma (texto inyectado → `create_task`, `save_memory`…). | Toda herramienta no READ_ONLY que propone el modelo espera autorización (casos 11, 16, 18). |
+| I3 | P2 | Parámetros `{{step-n}}` no se revalidaban tras sustituir: el resultado de una herramienta podía llevar a otra argumentos fuera de esquema. | Revalidación contra el esquema tras sustituir. |
+| I4 | P2 | Dependencias ignoradas: un paso se ejecutaba aunque su dependencia hubiera fallado. | `BLOCKED`. |
+| I5 | P2 | Lecturas por encima de `maxParalelas` nunca se ejecutaban. | Corregido. |
+| B1 | P2 | Cancelar o agotar el tiempo solo dejaba de esperar (`Promise.race`): la petición HTTP o el proceso hijo seguían. Sin tiempo global de plan. | Señal del paso por `AsyncLocalStorage` hasta `pedir()` y `execFile`; tiempo global; estados `TIMEOUT`, `UNKNOWN_OUTCOME` (con `posiblesEfectos`) y `PARTIAL`; sin reintentos de escrituras. Ver CANCELACION_HERRAMIENTAS.md. |
+| B2 | P3 | `engine.mjs` ignoraba la opción `execImpl`. | Corregido. |
+| C1 | P2 | Respaldo con filas inválidas (sin fechas, tipos erróneos, `tablas` como array) → 500. Antes A3. | Validación previa a la transacción: 400 `RESPALDO_INVALIDO`; restricción SQLite → 422 `RESPALDO_INCOMPATIBLE`; sin cambios parciales ni trazas. |
+| D1 | P2 | Supervisor: dos instancias simultáneas, hijo huérfano al morir el supervisor y bucle de reinicios con `EADDRINUSE`. | Bloqueo por *named pipe*/socket con saludo (no se confía en un PID guardado), canal IPC, salida 3 en puerto ocupado (reintento cada 30 s sin matar al otro proceso), apagado ordenado. |
+| E1 | P2 | SSE sin límite de conexiones; logout o cambio de PIN no cortaban conexiones abiertas; cambiar el PIN propio no cerraba las otras sesiones. | Ver SSE_RELIABILITY.md. |
+| F1 | P2 | Cámara/pantalla quedaban encendidas si se salía de la vista con el permiso pendiente. | Turno por solicitud; el stream tardío se detiene. |
+| F2 | P3 | Fugas menores: URL `blob:` de audio, listeners de audio, temporizador de PiP, listener `selah:vision-fin`, carrera del VAD. | Liberados. |
+| G1 | P3 | El panel se montaba dos veces al entrar (28 peticiones). | `history.replaceState`; GET simultáneos idénticos deduplicados; 429 con `Retry-After` y un único reintento de lecturas (≤10 s). Panel inactivo: 0 peticiones en 45 s. |
+| H1 | P2 | `PIN_NO_CONFIGURADO` revelaba qué nombres existían. | Nombre desconocido, cuenta sin PIN y PIN incorrecto: misma respuesta, mismo limitador y mismo coste scrypt (PIN señuelo). El estado "sin PIN" solo lo ve el admin. |
+| H2 | P2 | Asignar PIN desde Administración usaba `prompt()` (PIN visible). | Diálogo con dos campos `password`, validación 6–8 dígitos, confirmación, cancelar, `role="alert"`; el PIN no se guarda ni se registra (verificado en Playwright: nada en `localStorage`/`sessionStorage`/consola). |
+| H3 | P2 | SOLO_LOCAL no cubría el navegador: el dictado (Web Speech) puede enviar audio a servidores del fabricante del navegador; voces remotas; teselas del mapa vía el servidor. | En SOLO_LOCAL/SIN_IA_EXTERNA: sin dictado, solo voces `localService` (si no hay una en español, no habla y lo dice), sin voz del servidor, teselas → 403. **No se afirma privacidad local completa**: depende de qué voces declare locales el navegador. Sin fuentes externas. |
+| H4 | P3 | Ruta de Ollama con el usuario de Windows escrita en el código. | `LOCALAPPDATA`. |
+
+SSRF (H): revisados todos los `fetch`/`pedir` salientes; hosts constantes, la entrada solo viaja codificada en query/path;
+el proxy de teselas solo acepta enteros. `automation.mjs` y `telegram-bot.mjs` usan destinos fijos.
+
+## Fase 12.2 — abiertos
+
+| ID | Prioridad | Riesgo | Recomendación |
+|---|---|---|---|
+| G2 | P2 | El límite general (240/min por IP) cuenta los ~55 archivos estáticos de cada carga: recargas o navegación rápida → 429 en módulos JS y vista en blanco (observado en Playwright). | Decisión del usuario: limitar solo `/api/*` (cambio preparado, no aplicado) o reducir peticiones estáticas en 12.3. |
+| G3 | P3 | Observado una vez y no reproducido: 2 `DELETE /api/chat/history` sin acción aparente (navegador visible, posible interacción externa). | Ambas rutas exigen confirmación en un modal; vigilar. |
