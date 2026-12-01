@@ -28,6 +28,16 @@ export function esc(valor) {
   return String(valor ?? "").replace(/[&<>"']/g, (c) => ENTIDADES[c]);
 }
 
+/** URL de datos externos o del usuario: solo http(s); lo demás (javascript:, data:…) se descarta. */
+export function urlExterna(valor) {
+  try {
+    const url = new URL(String(valor || ""));
+    return url.protocol === "https:" || url.protocol === "http:" ? url.href : "";
+  } catch {
+    return "";
+  }
+}
+
 // ---------- API ----------
 export async function api(ruta, opciones = {}) {
   const respuesta = await fetch(ruta, {

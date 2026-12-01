@@ -3,7 +3,7 @@
 //   · Noticias: Google News RSS (sin clave), se leen en voz.
 //   · Búsqueda: Wikipedia / Google News, respuesta corta hablada.
 // ==========================================================
-import { $, $$, esc, api, estado, icono, toast, copiar, hace } from "../core.js";
+import { $, $$, esc, api, estado, icono, toast, copiar, hace, urlExterna } from "../core.js";
 
 export async function actualidad(root, ctx) {
   ctx.acciones(`<span class="chip chip--cel">${icono("globo", 12)} DATOS REALES</span>`);
@@ -56,7 +56,7 @@ async function noticias(root, ctx) {
         estado.vozApi?.hablar(items[Number(b.dataset.leer)].titulo);
       }));
       $$("[data-abrir]", root).forEach((b) => b.addEventListener("click", () => {
-        const enlace = items[Number(b.dataset.abrir)]?.enlace;
+        const enlace = urlExterna(items[Number(b.dataset.abrir)]?.enlace);
         if (enlace) window.open(enlace, "_blank", "noopener,noreferrer");
       }));
       $("#notLeer", root).dataset.items = JSON.stringify(items.map((n) => n.titulo));

@@ -5,7 +5,7 @@
 import { MODULOS, GRUPOS, COMANDOS_RAPIDOS } from "./data.js";
 import {
   $, $$, esc, api, estado, icono, toast, modal, confirmar, ir, abrirChat,
-  aplicarTema, aplicarEstilo, guardarPref, iniciales, saludoHora, hora, hace, corto, cargando, vacio
+  aplicarTema, aplicarEstilo, guardarPref, iniciales, saludoHora, hora, hace, corto, cargando, vacio, urlExterna
 } from "./core.js";
 import { Voz } from "./voice.js";
 import { cargarFuentes } from "./fuentes.js";
@@ -1179,7 +1179,7 @@ function filtrarPaleta(consulta) {
         ejecutar: () => {
           if (r.destino) ir(r.destino.modulo, r.destino.tab);
           else if (r.consulta) abrirChat(r.consulta);
-          else if (r.enlace) window.open(r.enlace, "_blank", "noopener");
+          else if (urlExterna(r.enlace)) window.open(urlExterna(r.enlace), "_blank", "noopener");
         }
       }));
       itemsPaleta = [...locales, ...extra].slice(0, 18);

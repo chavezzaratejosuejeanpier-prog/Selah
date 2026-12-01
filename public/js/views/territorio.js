@@ -6,7 +6,7 @@
 // ==========================================================
 import {
   $, $$, esc, api, estado, icono, ir, hora, hace, fecha, toast, guardarPref,
-  graficoBarras, vacio, cargando
+  graficoBarras, vacio, cargando, urlExterna
 } from "../core.js";
 import { Mapa } from "../map.js";
 import { badgeFuente } from "../fuentes.js";
@@ -299,7 +299,7 @@ async function sismos(root, ctx) {
                   <td>${esc(s.lugar || "—")}</td>
                   <td>${Math.round(s.profundidad || 0)} km</td>
                   <td>${s.tsunami ? "SÍ" : "—"}</td>
-                  <td><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">Detalle</a></td>
+                  <td><a href="${esc(urlExterna(s.url) || "#")}" target="_blank" rel="noopener noreferrer">Detalle</a></td>
                 </tr>`).join("")}
             </tbody>
           </table>
