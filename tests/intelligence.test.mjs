@@ -363,3 +363,19 @@ test("Fase 12.4: un paso FAILED se narra con el nombre de la herramienta, sin «
   assert.doesNotMatch(r.respuesta, /get_weather: get_weather/);
   assert.match(r.respuesta, /get_weather: Sin conexión/);
 });
+
+test("Fase 12.4: la idempotencia de escrituras caduca (no crece sin límite ni bloquea repetir la tarea más tarde)", async () => {
+  let reloj = 1_000_000;
+  const orq = crearOrquestador({ registro: registroSimulado(), deps: hacerDeps(), bus: crearBusEventos(), ahoraMs: () => reloj });
+  const crear = async () => {
+    const entrada = { mensaje: "crea una tarea para Repetible", usuario: { id: 7 }, permitirIA: false, apiKey: "" };
+    let r = await orq.procesar(entrada);
+    for (const [id, x] of Object.entries(r.resultados)) if (x.estado === "AWAITING_APPROVAL") orq.aprobar(r.plan.id, id, x.firma, 7);
+    r = await orq.procesar(entrada);
+    return Object.values(r.resultados).find((x) => x.herramienta === "create_task" || x.estado === "SKIPPED")?.estado;
+  };
+  assert.equal(await crear(), "COMPLETED");
+  assert.equal(await crear(), "SKIPPED", "dentro de la vigencia sigue protegiendo del doble envío");
+  reloj += 11 * 60_000;
+  assert.equal(await crear(), "COMPLETED", "pasada la vigencia, repetir la tarea autorizada vuelve a ejecutarse");
+});
