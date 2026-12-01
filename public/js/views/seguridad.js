@@ -290,7 +290,7 @@ async function amenazas(root, ctx) {
     <div class="kpis">
       <div class="kpi"><b>${datos.total ?? datos.vulnerabilidades.length}</b><small>Vulnerabilidades</small></div>
       <div class="kpi"><b>${datos.vulnerabilidades.filter((v) => v.ransomware === "Known").length}</b><small>Con ransomware (muestra)</small></div>
-      <div class="kpi"><b>${datos.version || "—"}</b><small>Versión del catálogo</small></div>
+      <div class="kpi"><b>${esc(datos.version || "—")}</b><small>Versión del catálogo</small></div>
     </div>
 
     <article class="tarjeta mt-16">

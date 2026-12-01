@@ -220,3 +220,12 @@ test("Fase 12.1: el CSV exportado neutraliza fórmulas y el tipo no se inyecta e
   assert.match(csv, /"'@SUMA\(A1\)"/, "limpiarTexto recorta los espacios al guardar");
   assert.ok(!/(^|,)"[=+\-@]/m.test(csv), "ninguna celda empieza por un carácter de fórmula");
 });
+
+test("Fase 12.1: preferencias toman el tipo del valor por defecto (sin HTML en campos numéricos)", async () => {
+  const r = await pedir("PUT", "/api/prefs", { lat: '"><img src=x onerror=alert(1)>', lon: "-80.5", manosLibres: "false", ciudad: "<b>Piura</b>" });
+  const { prefs } = await r.json();
+  assert.equal(typeof prefs.lat, "number", "lat inválida se ignora");
+  assert.equal(prefs.lon, -80.5);
+  assert.equal(prefs.manosLibres, false);
+  assert.equal(typeof prefs.ciudad, "string");
+});

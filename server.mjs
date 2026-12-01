@@ -465,8 +465,12 @@ function prefsDe(userId) {
 
 function guardarPrefs(userId, cambios) {
   const permitidas = Object.keys(PREFS_DEFECTO);
-  for (const [clave, valor] of Object.entries(cambios || {})) {
+  for (const [clave, crudo] of Object.entries(cambios || {})) {
     if (!permitidas.includes(clave)) continue;
+    // El valor toma el tipo del valor por defecto: una preferencia no puede guardar HTML ni objetos donde va un número.
+    const tipo = typeof PREFS_DEFECTO[clave];
+    const valor = tipo === "number" ? Number(crudo) : tipo === "boolean" ? [true, "true", 1, "1"].includes(crudo) : tipo === "string" ? limpiarTexto(crudo, 200) : crudo;
+    if (tipo === "number" && !Number.isFinite(valor)) continue;
     run(
       `INSERT INTO prefs (user_id, key, value, updated_at) VALUES (?, ?, ?, ?)
        ON CONFLICT(user_id, key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`,
