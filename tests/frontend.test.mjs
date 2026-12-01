@@ -52,3 +52,15 @@ test("esfera: con movimiento reducido se crea sin error y pinta un cuadro quieto
   esfera.destruir();
   movimientoReducido = false;
 });
+
+test("PWA: el service worker precarga todos los módulos y archivos que existen, y nunca guarda /api/", async () => {
+  const fs = await import("node:fs");
+  const sw = fs.readFileSync(new URL("../public/sw.js", import.meta.url), "utf8");
+  const lista = JSON.parse(sw.match(/const ESTATICOS = (\[[\s\S]*?\]);/)[1]);
+  const modulos = fs.readdirSync(new URL("../public/js", import.meta.url), { recursive: true })
+    .filter((f) => f.endsWith(".js")).map((f) => `/js/${f.replaceAll("\\", "/")}`);
+  for (const m of modulos) assert.ok(lista.includes(m), `${m} en la precarga (si falta, offline carga una versión vieja o nada)`);
+  for (const r of lista) if (r !== "/") assert.ok(fs.existsSync(new URL(`../public${r}`, import.meta.url)), `${r} existe (addAll falla entero si uno no existe)`);
+  assert.ok(lista.every((r) => !r.startsWith("/api/")));
+  assert.match(sw, /if \(url\.pathname\.startsWith\("\/api\/"\)\) return;/);
+});
