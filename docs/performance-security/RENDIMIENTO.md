@@ -72,7 +72,7 @@ Medición con un monitor de 144 Hz, la pestaña al frente y 6 s por estado.
 
 **Decisión: `FPS_MAX = 60`.**
 - Con el límite de 60 la CPU del renderer baja alrededor de un tercio y el movimiento se ve fluido.
-- Con el límite de 30 se ahorra un poco más, pero el giro se nota escalonado. No se eligió.
+- Con el límite de 30 se ahorra un poco más, pero no se eligió. La calidad visual no se evaluó con ningún instrumento, así que se optó por la opción conservadora para no degradar la animación sin justificarlo.
 - A 144 Hz el límite de 60 deja 72 cuadros/s, porque la pantalla dibuja 1 de cada 2 cuadros.
 
 **Corrección asociada:**
