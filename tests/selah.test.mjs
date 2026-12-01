@@ -69,6 +69,19 @@ test("generarDocumento crea ZIPs OOXML válidos", () => {
   }
 });
 
+test("Fase 13: PPTX con patrón, diseño y tema; los informes con «diapos» ya no salen vacíos", async () => {
+  const { generarPowerPointPro } = await import("../lib/productivity/documents.mjs");
+  for (const datos of [generarDocumento({ tipo: "pptx", titulo: "P", lineas: ["uno"] }).datos,
+    generarPowerPointPro({ titulo: "I", diapos: [{ titulo: "A", lineas: ["x"] }, { titulo: "B", lineas: [] }] }).datos]) {
+    const zip = datos.toString("latin1"); // zip sin compresión: el XML va en claro
+    for (const parte of ["ppt/slideMasters/slideMaster1.xml", "ppt/slideLayouts/slideLayout1.xml", "ppt/theme/theme1.xml"]) assert.ok(zip.includes(parte), parte);
+    assert.match(zip, /<p:sldMasterId id="2147483648"/);
+    assert.doesNotMatch(zip, /<p:sldMasterIdLst\/>/);
+  }
+  const pro = generarPowerPointPro({ titulo: "I", diapos: [{ titulo: "A" }, { titulo: "B" }] }).datos.toString("latin1");
+  assert.ok(pro.includes("ppt/slides/slide2.xml"), "las dos diapositivas existen");
+});
+
 test("extraerRecuerdo reconoce recuerdos explícitos", () => {
   assert.equal(extraerRecuerdo("Recuerda que mi cumpleaños es el 5 de mayo."), "mi cumpleaños es el 5 de mayo");
   assert.equal(extraerRecuerdo("Hola, ¿cómo estás?"), null);

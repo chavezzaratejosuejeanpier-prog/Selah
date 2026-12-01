@@ -14,6 +14,7 @@ import { aplicarCapacidades } from "./capacidades-ui.js";
 import { crearMaquina } from "./estados.js";
 import { agregarPlan, conectarEventos } from "./intel-plan.js";
 import { VISTAS } from "./views/index.js";
+import { abrirProtocolo, PATRON_PROTOCOLO } from "./protocolo.js";
 
 let voz = null;
 let limpiadores = [];
@@ -767,6 +768,12 @@ function interpretarOrden(texto) {
     }, 450);
     return true;
   }
+  // Antes que «demo»: «Selah, inicia el protocolo de presentación».
+  if (PATRON_PROTOCOLO.test(t)) {
+    ir("feria", "crisis");
+    abrirProtocolo();
+    return true;
+  }
   if (/modo feria|sala de crisis|demo/.test(t)) {
     ir("feria", "crisis");
     return true;
@@ -919,6 +926,12 @@ async function cargarHistorial(reintento = true) {
 async function enviarMensaje(texto, { tipo = "text" } = {}) {
   const limpio = String(texto || "").trim();
   if (!limpio || estado.enviando) return;
+  // Por texto, la misma orden que por voz; no pasa por el chat ni queda en el historial.
+  if (PATRON_PROTOCOLO.test(limpio.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""))) {
+    ir("feria", "crisis");
+    abrirProtocolo();
+    return;
+  }
 
   estado.enviando = true;
   estado.maquina?.cambiar("PROCESSING");

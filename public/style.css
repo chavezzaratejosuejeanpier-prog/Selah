@@ -2009,3 +2009,33 @@ html, body { max-width: 100%; overflow-x: clip; }
   background: var(--tarjeta-solida); color: var(--titulo); border: 1px solid var(--cel); transform: translateY(-160%);
 }
 .saltar:focus-visible { transform: none; outline: 2px solid var(--cel); outline-offset: 2px; }
+
+/* ---------- Fase 13 · Protocolo de presentación (capa a pantalla completa sobre la app) ---------- */
+.protocolo { position: fixed; inset: 0; z-index: 75; display: grid; grid-template-rows: auto auto 1fr auto auto; gap: 18px; padding: clamp(18px, 3vw, 44px) clamp(18px, 5vw, 96px); overflow: auto;
+  background: radial-gradient(ellipse at 50% 40%, rgba(var(--oro-rgb), .10), transparent 55%), radial-gradient(ellipse at 85% 90%, rgba(139, 92, 246, .14), transparent 50%), var(--fondo, #070b14); color: var(--texto); }
+.protocolo__esfera { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .55; pointer-events: none; }
+.protocolo > :not(canvas) { position: relative; }
+.protocolo__cab { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.protocolo__pasos { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; list-style: none; margin: 0; padding: 0; }
+.protocolo__pasos li { display: flex; gap: 8px; align-items: center; padding: 8px 10px; border: 1px solid var(--borde); border-radius: 10px; font-size: .78rem; color: var(--suave); background: rgba(0, 0, 0, .18); transition: border-color .3s, color .3s, background .3s; }
+.protocolo__pasos li i { font-style: normal; font-weight: 700; color: var(--oro); }
+.protocolo__pasos li.hecha { color: var(--texto); }
+.protocolo__pasos li.on { border-color: var(--oro); color: var(--texto); background: rgba(var(--oro-rgb), .12); }
+.protocolo__etapa { align-self: center; justify-self: center; width: min(980px, 100%); padding: clamp(18px, 3vw, 36px); border: 1px solid var(--borde-oro); border-radius: 18px; background: rgba(7, 11, 20, .72); backdrop-filter: blur(6px); }
+:root[data-tema="amanecer"] .protocolo__etapa { background: rgba(255, 255, 255, .82); }
+.protocolo__etapa h2 { font-family: Cinzel, serif; letter-spacing: .08em; font-size: clamp(1.5rem, 3vw, 2.6rem); margin: 6px 0 14px; }
+.protocolo__etapa.entra { animation: protEntra .45s cubic-bezier(.2, .8, .2, 1); }
+@keyframes protEntra { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.protocolo__lema { font-size: clamp(1.05rem, 1.6vw, 1.35rem); }
+.prot-datos { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 8px; }
+.prot-dato { display: flex; gap: 10px; align-items: baseline; font-size: clamp(.9rem, 1.2vw, 1.05rem); }
+.prot-dato .chip { flex: none; min-width: 9.5em; justify-content: center; }
+.prot-dato--real .chip { color: #34d399; border-color: rgba(52, 211, 153, .5); }
+.prot-dato--local .chip { color: var(--cian, #00D9FF); border-color: rgba(0, 217, 255, .45); }
+.prot-dato--no .chip { color: var(--suave); }
+.prot-dato--error .chip { color: #f87171; border-color: rgba(248, 113, 113, .5); }
+.protocolo__barra { height: 3px; border-radius: 2px; background: var(--borde); overflow: hidden; }
+.protocolo__barra i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--oro), var(--cian, #00D9FF)); transition: width 1s linear; }
+.protocolo__controles { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+@media (max-width: 900px) { .protocolo__pasos { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { .protocolo__etapa.entra { animation: none; } .protocolo__barra i { transition: none; } }

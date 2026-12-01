@@ -8,6 +8,7 @@ import {
   $, $$, esc, api, estado, icono, ir, hora, hace, toast, cargando
 } from "../core.js";
 import { badgeFuente } from "../fuentes.js";
+import { abrirProtocolo } from "../protocolo.js";
 
 const PASOS = [
   { desde: 0, hasta: 12, titulo: "Contexto", texto: "SELAH corre en esta computadora. Sin nube obligatoria: tus datos viven en selah.db." },
@@ -43,7 +44,8 @@ export async function feria(root, ctx) {
         </div>
         <div class="fila">
           <span class="chip chip--cel" id="feriaEstado">LISTO</span>
-          <button class="btn btn--oro" id="feriaIniciar">${icono("play", 15)} Iniciar demo</button>
+          <button class="btn btn--oro" id="feriaProtocolo">${icono("spark", 15)} Protocolo de presentación</button>
+          <button class="btn" id="feriaIniciar">${icono("play", 15)} Iniciar demo</button>
           <button class="btn btn--fantasma" id="feriaDetener" disabled>${icono("pause", 15)} Detener</button>
           <button class="btn btn--fantasma" id="feriaPantalla">${icono("grid", 15)} Pantalla completa</button>
         </div>
@@ -353,6 +355,7 @@ export async function feria(root, ctx) {
     if (!narracion) estado.vozApi?.detener();
   });
 
+  $("#feriaProtocolo", root).addEventListener("click", () => { detener(); abrirProtocolo(); });
   $("#feriaPantalla", root).addEventListener("click", async () => {
     try {
       if (!document.fullscreenElement) await document.documentElement.requestFullscreen();

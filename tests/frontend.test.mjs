@@ -53,6 +53,21 @@ test("esfera: con movimiento reducido se crea sin error y pinta un cuadro quieto
   movimientoReducido = false;
 });
 
+test("Fase 13: protocolo de presentación — 7 etapas, activable por texto y voz, acciones solo por clic y la app con confirmación", async () => {
+  const fs = await import("node:fs");
+  const fuente = fs.readFileSync(new URL("../public/js/protocolo.js", import.meta.url), "utf8");
+  const etapas = fuente.match(/const ETAPAS = \[([\s\S]*?)\n\];/)[1].match(/\{ id: "/g);
+  assert.equal(etapas.length, 7);
+  const patron = new RegExp(fuente.match(/PATRON_PROTOCOLO = \/(.+)\/;/)[1]);
+  assert.ok(patron.test("selah, inicia el protocolo de presentacion"));
+  // Las acciones solo se invocan desde el manejador de clic de su botón.
+  assert.equal(fuente.match(/acciones\[/g).length, 1);
+  assert.match(fuente, /addEventListener\("click", \(\) => \{\s*pausar\(true\);[\s\S]{0,140}acciones\[b\.dataset\.accion\]/);
+  assert.match(fuente, /calculadora: async \(\) => \{\s*if \(!\(await confirmar\(/, "abrir una aplicación pide confirmación");
+  const app = fs.readFileSync(new URL("../public/js/app.js", import.meta.url), "utf8");
+  assert.equal(app.match(/PATRON_PROTOCOLO\.test/g).length, 2, "voz (interpretarOrden) y texto (enviarMensaje)");
+});
+
 test("PWA: el service worker precarga todos los módulos y archivos que existen, y nunca guarda /api/", async () => {
   const fs = await import("node:fs");
   const sw = fs.readFileSync(new URL("../public/sw.js", import.meta.url), "utf8");
