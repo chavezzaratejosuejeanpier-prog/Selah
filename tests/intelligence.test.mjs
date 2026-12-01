@@ -352,3 +352,14 @@ test("Fase 12.4: plan local — «mis tareas» consulta sin crear; «tarea para 
   assert.ok(!(sinTitulo.plan?.pasos || []).some((p) => p.herramienta === "create_task"));
   assert.ok((sinTitulo.aclaraciones || sinTitulo.plan?.aclaraciones || []).length > 0, "pide el título");
 });
+
+test("Fase 12.4: un paso FAILED se narra con el nombre de la herramienta, sin «undefined» ni prefijo doble", async () => {
+  const registro = registroSimulado({ obtenerClima: async () => { throw new Error("fetch failed"); } });
+  const orq = crearOrquestador({ registro, deps: hacerDeps(), bus: crearBusEventos() });
+  const r = await orq.procesar({ mensaje: "plan: clima", usuario: { id: 7 }, permitirIA: false, apiKey: "" });
+  const paso = Object.values(r.resultados).find((x) => x.estado === "FAILED");
+  assert.equal(paso?.herramienta, "get_weather");
+  assert.doesNotMatch(r.respuesta, /undefined/);
+  assert.doesNotMatch(r.respuesta, /get_weather: get_weather/);
+  assert.match(r.respuesta, /get_weather: Sin conexión/);
+});
