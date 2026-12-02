@@ -85,3 +85,15 @@ test("políticas: secretos nunca, sensibles/diario/bienestar/educación solo con
   assert.equal(router.seleccionar({ proveedorSolicitado: "openai" }).externo, false, "pedir un proveedor no salta SOLO_LOCAL");
   assert.equal(router.seleccionar({ modo: "AUTOMATICO", datos: "SECRETA" }).externo, false);
 });
+
+test("chat: con AI_PROVIDER explícito, si ese proveedor falla no se salta a otro (va al núcleo local)", async (t) => {
+  const envios = [];
+  const original = globalThis.fetch;
+  const antes = { AI_PROVIDER: process.env.AI_PROVIDER, GEMINI_API_KEY: process.env.GEMINI_API_KEY, OPENAI_API_KEY: process.env.OPENAI_API_KEY };
+  globalThis.fetch = async (url) => { envios.push(String(url)); return new Response(JSON.stringify({ error: { message: "quota" } }), { status: 429, headers: { "content-type": "application/json" } }); };
+  Object.assign(process.env, { AI_PROVIDER: "gemini", GEMINI_API_KEY: "clave-simulada-no-real", OPENAI_API_KEY: "clave-simulada-no-real" });
+  t.after(() => { globalThis.fetch = original; for (const [k, v] of Object.entries(antes)) if (v === undefined) delete process.env[k]; else process.env[k] = v; });
+  const r = await responderIA({ mensaje: "hola", nombre: "Ana", modulo: "Panel" });
+  assert.equal(r.proveedor, "local");
+  assert.ok(envios.length >= 1 && envios.every((u) => u.includes("generativelanguage.googleapis.com")), `solo Gemini: ${envios.join(", ")}`);
+});
