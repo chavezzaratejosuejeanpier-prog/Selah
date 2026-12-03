@@ -60,22 +60,22 @@
   --borde: rgba(31, 79, 86, .14);
   --borde-fuerte: rgba(31, 79, 86, .24);
   --borde-oro: rgba(142, 106, 46, .32);
-  --oro: #8E6A2E;
+  --oro: #74561F; /* texto ≥4.5:1 también sobre --fondo-3 */
   --oro-rgb: 142, 106, 46;
   --cel: #0F6F68;
   --cel-rgb: 15, 111, 104;
   --azul: #34658F;
   --azul-rgb: 52, 101, 143;
-  --rosa: #B4635C;
+  --rosa: #9A4B45;
   --rosa-rgb: 180, 99, 92;
-  --ok: #2C8560;
+  --ok: #226B4C;
   --ok-rgb: 44, 133, 96;
-  --alerta: #A66A2A;
+  --alerta: #875319;
   --peligro: #A9453F;
   --titulo: #122A32;
   --texto: #243C45;
-  --suave: #5C7379;
-  --tenue: #7C8F94;
+  --suave: #4A5F65;
+  --tenue: #56686D;
   --luz: rgba(142, 106, 46, .06);
   --sobre-oro: #2A2210;
   --oro-grad: linear-gradient(180deg, #EBD6A8 0%, #D3AC69 100%);
@@ -179,6 +179,7 @@ h4 { font-size: .9rem; color: var(--titulo); }
 }
 @media (hover: hover) and (pointer: fine) { .icono-btn:hover { background: rgba(var(--cel-rgb), .08); color: var(--titulo); border-color: var(--borde); } }
 .enlace { background: none; border: 0; color: var(--cel); font-size: .78rem; padding: 0; }
+@media (pointer: coarse) { .enlace { display: inline-flex; align-items: center; min-height: 44px; } }
 @media (hover: hover) and (pointer: fine) { .enlace:hover { text-decoration: underline; } }
 kbd {
   font-size: .62rem; border: 1px solid var(--borde); border-bottom-width: 2px;
@@ -1556,6 +1557,12 @@ html[data-estilo="jarvis"] .vista__cab::after {
   --elev-2: 0 10px 24px rgba(16, 40, 62, .1);
   --elev-3: 0 22px 44px rgba(16, 40, 62, .14);
 }
+
+/* Claro: texto pequeño sobre paneles tintados (contraste > 5:1 sin tocar --tenue global). */
+:root[data-tema="amanecer"] .kpi small,
+:root[data-tema="amanecer"] .scan-dato small,
+:root[data-tema="amanecer"] .modulo-tile small,
+:root[data-tema="amanecer"] .segmento button { color: #465666; }
 
 /* ---------- 17.2 APP SHELL ---------- */
 /* El fondo del documento ya usa los tokens nuevos: aquí solo se refuerza

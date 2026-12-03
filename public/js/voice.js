@@ -72,9 +72,13 @@ export class Voz {
       cola: this.cola,
       diagnostico: this.diagnostico,
       sonar,
+      interrumpir: () => this.detener(),
+      bombear: () => this._bombearCola(),
       enviarTexto: (texto) => this.alTexto(texto, true),
       cancelarPlan: (planId) => this.cancelarPlan(planId),
-      aprobar: () => this.alTexto("aprueba esta accion", true),
+      aprobar: (cmd) => document.dispatchEvent(new CustomEvent("selah:autorizacion-voz", {
+        detail: { aprobar: cmd?.tipo === "APROBAR" }
+      })),
       ajustar: (cmd) => this.ajustarPorComando(cmd),
       leerRespuestas: () => this.leerRespuestas !== false,
       modo: () => this.modoRespuestas || "equilibrado",
@@ -139,6 +143,8 @@ export class Voz {
     }
     this.abortarTts = new AbortController();
     let url = null;
+    // Si la voz premium no responde en 15 s, se aborta con motivo propio y habla la voz del navegador.
+    const limiteTts = setTimeout(() => this.abortarTts?.abort(new Error("La voz premium tardó demasiado.")), 15_000);
     try {
       const respuesta = await fetch("/api/tts", {
         method: "POST",
@@ -157,6 +163,7 @@ export class Voz {
         throw new Error(datos.error || "La voz no respondió.");
       }
       url = URL.createObjectURL(await respuesta.blob());
+      clearTimeout(limiteTts);
       this.audio.src = url;
       this.conectarAnalizador();
       await this.audio.play();
@@ -170,6 +177,7 @@ export class Voz {
       this.diagnostico.error(error.message);
       this.hablarConNavegador(limpio);
     } finally {
+      clearTimeout(limiteTts);
       if (url) URL.revokeObjectURL(url);
       if (!this.navegadorActivo) this._finHablar();
     }
@@ -198,7 +206,6 @@ export class Voz {
       // Sin voz instalada en el equipo: no se habla antes que enviar el texto a una voz remota.
       this.navegadorActivo = false;
       this.alError("Modo solo local: no hay una voz en español instalada en este equipo; la respuesta queda en texto.");
-      this._finHablar();
       return;
     }
     if (preferida) u.voice = preferida;
@@ -293,6 +300,7 @@ export class Voz {
     };
 
     rec.onresult = (evento) => {
+      this._fallosEscucha = 0;
       let parcial = "";
       let final = "";
       for (let i = evento.resultIndex; i < (evento.results?.length || 0); i++) {
@@ -318,6 +326,7 @@ export class Voz {
     rec.onerror = (evento) => {
       const codigo = String(evento?.error || "desconocido");
       if (codigo === "no-speech") return;
+      if (codigo !== "aborted") this._fallosEscucha = (this._fallosEscucha || 0) + 1;
       this.diagnostico.error(codigo);
       if (codigo === "not-allowed") this.alError("Permiso de micrófono denegado. Actívalo en el candado de la barra de direcciones.");
       else if (codigo === "audio-capture") this.alError("No encuentro un micrófono conectado.");
@@ -328,10 +337,16 @@ export class Voz {
     rec.onend = () => {
       this.escuchando = false;
       this.diagnostico.registrar({ reconocimientoActivo: false });
-      if (this.continuo) {
+      // Recuperación acotada: sin un límite, un error de red reiniciaba la escucha cada 320 ms para siempre.
+      const fallos = this._fallosEscucha || 0;
+      if (this.continuo && fallos >= 3) {
+        this._fallosEscucha = 0;
+        this.detenerEscucha();
+        this.alError("La escucha se detuvo tras varios fallos seguidos. Toca el micrófono para reintentar.");
+      } else if (this.continuo) {
         setTimeout(() => {
           if (this.continuo && !this.escuchando) { try { rec.start(); } catch {} }
-        }, 320);
+        }, 320 * (fallos + 1));
       } else if (!this.hablando) {
         this.alEstado({ estado: "reposo" });
       }

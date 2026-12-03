@@ -31,7 +31,7 @@ async function levantar(dev) {
     const datos = await r.json().catch(() => ({}));
     return { status: r.status, datos, cookie: (r.headers.get("set-cookie") || "").split(";")[0] };
   };
-  return { pedir, db: () => new DatabaseSync(path.join(dir, "selah.db")) };
+  return { pedir, base, db: () => new DatabaseSync(path.join(dir, "selah.db")) };
 }
 
 after(async () => {
@@ -122,7 +122,10 @@ test("autenticación: alta inicial, registro cerrado, apropiación, recuperació
 });
 
 test("SELAH_DEV=1: el acceso de desarrollo no abre cuentas existentes sin su PIN", async () => {
-  const { pedir } = await levantar(true);
+  const { pedir, base } = await levantar(true);
+  // A través de un túnel (llega por loopback con cabeceras de proxy) el acceso de desarrollo no existe.
+  const tunel = await fetch(base + "/api/dev/login", { method: "POST", headers: { "Content-Type": "application/json", Origin: base, "X-Forwarded-For": "198.51.100.7" }, body: "{}" });
+  assert.equal(tunel.status, 404);
   assert.equal((await pedir("POST", "/api/auth/login", { nombre: "Ana Admin", pin: "246813" })).status, 200);
   assert.equal((await pedir("POST", "/api/dev/login", { nombre: "Ana Admin" })).status, 403);
   assert.equal((await pedir("POST", "/api/dev/login", { nombre: "Ana Admin", pin: "000000" })).status, 403);

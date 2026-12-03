@@ -250,3 +250,15 @@ test("Fase 12.2: respaldo con filas inválidas → 400/422 controlado, sin traza
   const animos = await (await pedir("GET", "/api/moods")).json();
   assert.ok(JSON.stringify(animos).includes("antes de restaurar mal"), "un respaldo rechazado no modifica nada");
 });
+
+test("Núcleo: el chat consulta recuerdos y tareas con datos reales del servidor", async () => {
+  await pedir("POST", "/api/memory", { texto: "SINTÉTICO NÚCLEO: color favorito verde" });
+  const recuerdos = await (await pedir("POST", "/api/chat", { mensaje: "¿Qué recuerdas?" })).json();
+  assert.equal(recuerdos.ok, true);
+  assert.match(recuerdos.respuesta, /Recuerdo esto:/);
+
+  await pedir("POST", "/api/tasks", { title: "SINTÉTICO NÚCLEO: revisar prototipo" });
+  const tareas = await (await pedir("POST", "/api/chat", { mensaje: "Mis tareas" })).json();
+  assert.equal(tareas.ok, true);
+  assert.match(tareas.respuesta, /tareas pendientes|No tienes tareas pendientes/);
+});

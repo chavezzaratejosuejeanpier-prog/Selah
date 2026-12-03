@@ -13,6 +13,19 @@ function escapar(texto) {
   return texto.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+function quitarPalabra(original, palabra) {
+  const partes = original.split(/(\s+)/);
+  const conservadas = [];
+  for (const parte of partes) {
+    if (parte.trim() && normalizarTexto(parte) === palabra) {
+      if (conservadas.length && /^\s+$/.test(conservadas[conservadas.length - 1])) conservadas.pop();
+      continue;
+    }
+    conservadas.push(parte);
+  }
+  return conservadas.join("").replace(/\s+/g, " ").trim();
+}
+
 export function crearDetectorActivacion({ palabraClave = "selah", manosLibres = false, esperaMs = 1200 } = {}) {
   let ultimaActivacion = 0;
   let activado = false;
@@ -31,15 +44,15 @@ export function crearDetectorActivacion({ palabraClave = "selah", manosLibres = 
       if (!palabra) return { activacion: false, comando: original, tipo: "directo" };
       const coincide = new RegExp(`(^|\\s)${escapar(palabra)}(?=\\s|$)`).test(norm);
       if (!manosLibres) {
-        return { activacion: coincide, comando: original, tipo: coincide ? "activacion" : "directo" };
+        if (!coincide) return { activacion: false, comando: original, tipo: "directo" };
+        const comando = quitarPalabra(original, palabra);
+        return { activacion: true, comando, soloActivacion: !comando, tipo: "activacion" };
       }
       if (!coincide) return { activacion: false, comando: "", tipo: "ignorado" };
       if (ultimaActivacion && ahoraMs - ultimaActivacion < esperaMs) return { activacion: false, comando: "", tipo: "repetido" };
       ultimaActivacion = ahoraMs;
       activado = true;
-      const indice = norm.indexOf(palabra);
-      const resto = (original.slice(0, indice) + original.slice(indice + palabra.length))
-        .replace(/^[\s,.!?¿¡:;-]+/, "").trim();
+      const resto = quitarPalabra(original, palabra).replace(/^[\s,.!?¿¡:;-]+/, "").trim();
       return { activacion: true, comando: resto, soloActivacion: !resto, tipo: "activacion" };
     },
     desactivar() { activado = false; ultimaActivacion = 0; }

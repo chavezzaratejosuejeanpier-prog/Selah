@@ -313,7 +313,8 @@ async function sismos(root, ctx) {
     zoom: 1,
     minZoom: 1,
     maxZoom: 8,
-    alMarcador: (m) => toast(`${m.etiqueta} · M${m.magnitud}`, "info", 5000)
+    alMarcador: (m) => toast(`${m.etiqueta} · M${m.magnitud}`, "info", 5000),
+    avisoError: (m) => toast(m, "info", 6000)
   });
   mapa.setMarcadores(lista.map((s) => ({
     lat: s.lat, lon: s.lon,
@@ -399,7 +400,8 @@ async function mineria(root, ctx) {
     zoom: 5,
     minZoom: 3,
     maxZoom: 12,
-    alMarcador: (m) => seleccionar(m.id)
+    alMarcador: (m) => seleccionar(m.id),
+    avisoError: (m) => toast(m, "info", 6000)
   });
 
   function colorSitio(s) {

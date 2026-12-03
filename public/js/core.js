@@ -63,12 +63,29 @@ export function api(ruta, opciones = {}) {
 }
 
 async function pedirApi(ruta, opciones, reintento = false) {
-  const respuesta = await fetch(ruta, {
-    credentials: "same-origin",
-    headers: { "Content-Type": "application/json", ...(opciones.headers || {}) },
-    ...opciones,
-    body: opciones.body && typeof opciones.body !== "string" ? JSON.stringify(opciones.body) : opciones.body
-  });
+  const limite = AbortSignal.timeout?.(90_000);
+  const señal = opciones.signal && limite && AbortSignal.any
+    ? AbortSignal.any([opciones.signal, limite]) : opciones.signal || limite;
+  let respuesta;
+  try {
+    respuesta = await fetch(ruta, {
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json", ...(opciones.headers || {}) },
+      ...opciones,
+      signal: señal,
+      body: opciones.body && typeof opciones.body !== "string" ? JSON.stringify(opciones.body) : opciones.body
+    });
+  } catch (fallo) {
+    // Mensaje legible en vez de "signal timed out"/"Failed to fetch". Nunca se reintenta: una escritura podría duplicarse.
+    const agotado = limite?.aborted || fallo?.name === "TimeoutError";
+    if (fallo?.name === "AbortError" && !agotado) throw fallo;
+    const escritura = (opciones.method || "GET").toUpperCase() !== "GET";
+    const error = new Error(agotado
+      ? `SELAH tardó demasiado en responder.${escritura ? " Revisa si la acción se aplicó antes de repetirla." : ""}`
+      : "No hay conexión con el servidor de SELAH.");
+    error.codigo = agotado ? "TIEMPO_AGOTADO" : "SIN_SERVIDOR";
+    throw error;
+  }
 
   const tipo = respuesta.headers.get("content-type") || "";
   const datos = tipo.includes("json") ? await respuesta.json().catch(() => ({})) : await respuesta.text();

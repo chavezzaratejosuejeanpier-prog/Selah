@@ -8,7 +8,7 @@ import { crearDiagnosticoVoz } from "../public/js/voice/diagnostics.js";
 import { crearTurnManager } from "../public/js/voice/turn-manager.js";
 import { crearVoiceEngine } from "../public/js/voice/engine.js";
 import { crearSupresorEco } from "../public/js/voice/echo.js";
-import { interpretarComandoVoz } from "../public/js/voice/commands.js";
+import { interpretarComandoVoz, clasificarAutorizacion } from "../public/js/voice/commands.js";
 import { narrarRespuesta, narrarEvento } from "../public/js/voice/narrator.js";
 import { elegirProveedorTTS, crearAdaptadorNavegador, crearAdaptadorServidor } from "../public/js/voice/synthesis.js";
 import { estadoProveedoresVoz } from "../public/js/voice/providers.js";
@@ -51,19 +51,24 @@ function motor({ planId = "plan-1" } = {}) {
   const cancelados = [];
   const aprobados = [];
   const ajustes = [];
+  const interrumpidos = [];
+  let bombos = 0;
   const engine = crearVoiceEngine({
     maquina, turnos, cola, diagnostico,
     activacion: crearDetectorActivacion({ manosLibres: true, palabraClave: "selah" }),
     enviarTexto: (t) => enviados.push(t),
     cancelarPlan: (id) => cancelados.push(id),
     aprobar: (c) => aprobados.push(c),
+    interrumpir: () => interrumpidos.push(true),
+    bombear: () => { bombos += 1; },
     ajustar: (c) => ajustes.push(c),
     leerRespuestas: () => true,
     modo: () => "breve",
     ahora: () => reloj
   });
   return {
-    maquina, turnos, cola, diagnostico, engine, enviados, cancelados, aprobados, ajustes, planId,
+    maquina, turnos, cola, diagnostico, engine, enviados, cancelados, aprobados, ajustes, interrumpidos, planId,
+    get bombos() { return bombos; },
     avanzar: (ms) => { reloj += ms; }
   };
 }
@@ -231,9 +236,62 @@ test("narrador operativo: no lee JSON ni cadenas internas", () => {
   assert.match(narrarEvento({ tipo: "plan.failed" }), /no se completó/);
 });
 
+test("interrupción detiene la voz, repetir bombea la cola y rechazar no aprueba", async () => {
+  const m = motor();
+  m.avanzar(4000);
+  await m.engine.procesarTranscripcion("Selah, silencio");
+  assert.equal(m.interrumpidos.length, 1);
+  m.engine.narrar("Respuesta de prueba");
+  m.avanzar(1500);
+  await m.engine.procesarTranscripcion("Selah, repite");
+  assert.equal(m.bombos, 1);
+  m.avanzar(1500);
+  await m.engine.procesarTranscripcion("Selah, rechaza");
+  assert.equal(m.aprobados.at(-1).tipo, "RECHAZAR_AUTORIZACION");
+  m.avanzar(1500);
+  await m.engine.procesarTranscripcion("Selah, aprueba");
+  assert.equal(m.aprobados.at(-1).tipo, "APROBAR");
+});
+
+test("rechazar nunca aprueba, aunque se repita la transcripción", async () => {
+  for (const frase of ["rechaza", "cancela", "no autorizo", "no apruebes", "cancela la autorizacion"]) {
+    assert.equal(interpretarComandoVoz(frase).tipo, "RECHAZAR_AUTORIZACION", frase);
+  }
+  assert.equal(interpretarComandoVoz("aprueba").tipo, "APROBAR");
+  const m = motor();
+  m.avanzar(2000);
+  await m.engine.procesarTranscripcion("Selah, no autorizo");
+  assert.equal(m.aprobados.at(-1).tipo, "RECHAZAR_AUTORIZACION");
+  const antes = m.aprobados.length;
+  await m.engine.procesarTranscripcion("Selah, no autorizo");
+  assert.equal(m.aprobados.length, antes);
+  assert.notEqual(m.aprobados.at(-1).tipo, "APROBAR");
+});
+
+test("palabra de activación no rompe la orden y la narración no corta palabras", () => {
+  const detector = crearDetectorActivacion({ manosLibres: true });
+  assert.equal(detector.procesar("Hola, Selah, dime algo", Date.now() + 9000).comando, "Hola, dime algo");
+  assert.equal(crearDetectorActivacion().procesar("Selah, dime algo").comando, "dime algo");
+  const narrado = narrarRespuesta({ respuesta: "Informe territorial completo ".repeat(12), modo: "breve" });
+  assert.ok(narrado.endsWith("…"));
+  assert.doesNotMatch(narrado, /(comple|territo|informe)…$/i);
+});
+
 test("comandos de control no confunden volumen de SELAH con Windows", () => {
   assert.equal(interpretarComandoVoz("sube el volumen", { volumen: 0.5 }).tipo, "VOLUMEN_SELAH");
   assert.equal(interpretarComandoVoz("detente").tipo, "SILENCIO");
   assert.equal(interpretarComandoVoz("cancela la tarea", { planActivo: null }).tipo, "SIN_PLAN");
   assert.equal(interpretarComandoVoz("consulta el clima"), null);
+});
+
+test("rechaza, cancela y no autorizo nunca aprueban, aunque sean parciales o repetidas", () => {
+  for (const t of ["Rechaza.", "rechaza rechaza", "No autorizo, no autorizo", "cancela", "No.", "sí, no", "aprueba… no autorizo", "no aprueba", "Cancela la autorización"]) {
+    assert.equal(clasificarAutorizacion(t), "rechazar", t);
+    assert.notEqual(interpretarComandoVoz(t)?.tipo, "APROBAR", t);
+  }
+  assert.equal(clasificarAutorizacion("Sí."), "aprobar");
+  assert.equal(clasificarAutorizacion("aprueba aprueba"), "aprobar");
+  assert.equal(clasificarAutorizacion("aprueba la compra de mañana"), null, "texto ambiguo no aprueba");
+  assert.equal(interpretarComandoVoz("rechaza rechaza")?.tipo, "RECHAZAR_AUTORIZACION");
+  assert.equal(interpretarComandoVoz("cancela mi cita del lunes"), null, "sin pendiente no secuestra frases normales");
 });

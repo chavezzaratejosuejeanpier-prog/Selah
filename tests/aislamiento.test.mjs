@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import http from "node:http";
 import https from "node:https";
 import path from "node:path";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -31,7 +31,7 @@ function hijo(codigo) {
 
 test("aislamiento: ni el hijo ni el nieto reciben credenciales (conocidas, de SELAH_ ni desconocidas)", () => {
   const salida = JSON.parse(hijo(`${VER}
-    import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
     const nieto = execFileSync(process.execPath, ["-e", ${JSON.stringify(`${VER} process.stdout.write(JSON.stringify({ n, precarga: (process.env.NODE_OPTIONS||"").includes("sin-claves.mjs") }))`)}], { env: { ...process.env } }).toString();
     process.stdout.write(JSON.stringify({ n, nieto: JSON.parse(nieto) }));`));
   assert.deepEqual(salida.n, [], "el hijo ve credenciales");
@@ -46,6 +46,17 @@ test("aislamiento: el cargador de .env no lee el archivo real", () => {
   assert.deepEqual(r, { cargadas: 0, iguales: true });
   // Y este mismo proceso de prueba tampoco tiene claves.
   for (const k of Object.keys(FICTICIAS)) assert.equal(process.env[k] ?? "", "", `${k} presente en el proceso de prueba`);
+});
+
+test("SELAH_DEV no puede exponerse fuera de loopback", () => {
+  const r = spawnSync(process.execPath, ["--import", "./tests/sin-claves.mjs", "server.mjs"], {
+    cwd: raiz,
+    env: { ...process.env, HOST: "0.0.0.0", SELAH_DEV: "1", PORT: "0" },
+    encoding: "utf8",
+    timeout: 5000
+  });
+  assert.notEqual(r.status, 0);
+  assert.match(r.stderr || "", /loopback/);
 });
 
 test("aislamiento de red: fetch, http, https y redirecciones a destinos externos fallan; loopback funciona", async (t) => {

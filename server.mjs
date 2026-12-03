@@ -80,12 +80,15 @@ import {
 
 const RAIZ = path.dirname(fileURLToPath(import.meta.url));
 const PUBLICO = path.join(RAIZ, "public");
-const VERSION = "3.1.0";
+const VERSION = "4.0.0-prototype";
 const INICIO = Date.now();
 
 cargarEnv(RAIZ);
 const puerto = envNum("PORT", 4173);
 const host = env("HOST") || "127.0.0.1";
+if (envBool("SELAH_DEV", false) && !["127.0.0.1", "localhost", "::1"].includes(host)) {
+  throw new Error("SELAH_DEV solo puede escuchar en loopback.");
+}
 abrirDb(RAIZ);
 
 // Memory Engine: comparte la misma base y el mismo aislamiento por usuario.
@@ -1206,7 +1209,16 @@ ruta("POST", "/api/chat", async (ctx) => {
 
   const recuerdo = extraerRecuerdo(mensaje);
   if (recuerdo) {
-    guardarRecuerdo(u.id, recuerdo, { explicito: true, source_type: "chat" });
+    const guardado = guardarRecuerdo(u.id, recuerdo, { explicito: true, source_type: "chat" });
+    if (!guardado.ok) {
+      const texto = `No guardé ese recuerdo: ${guardado.motivo}. Sigo contigo en esta conversación.`;
+      run(
+        "INSERT INTO messages (user_id, role, content, type, module, provider, created_at) VALUES (?, 'assistant', ?, 'text', ?, 'local', ?)",
+        u.id, texto, modulo, ahora()
+      );
+      auditar(u.id, "memoria_no_guardada", ctx.req, guardado.motivo);
+      return json(ctx.res, 200, { ok: true, respuesta: texto, proveedor: "local", local: true, memoria: false });
+    }
     const texto = `Listo, lo recuerdo: ${recuerdo}.`;
     run(
       "INSERT INTO messages (user_id, role, content, type, module, provider, created_at) VALUES (?, 'assistant', ?, 'text', ?, 'local', ?)",
@@ -1231,6 +1243,31 @@ ruta("POST", "/api/chat", async (ctx) => {
     });
   }
 
+  const textoChat = mensaje.replace(/^[¿?¡!\s]+/, "");
+  if (/^(qué recuerdas|que recuerdas|mis recuerdos|recuerdas algo)/i.test(textoChat)) {
+    const recuerdos = memoriasDe(u.id, mensaje).slice(0, 5).map((x) => x.valor).filter(Boolean);
+    const texto = recuerdos.length
+      ? `Recuerdo esto: ${recuerdos.join("; ").replace(/[.\s]+$/, "")}.`
+      : "No tengo recuerdos guardados sobre eso todavía.";
+    run(
+      "INSERT INTO messages (user_id, role, content, type, module, provider, created_at) VALUES (?, 'assistant', ?, 'text', ?, 'local', ?)",
+      u.id, texto, modulo, ahora()
+    );
+    return json(ctx.res, 200, { ok: true, respuesta: texto, proveedor: "local", local: true, memoria: true });
+  }
+
+  if (/^(mis tareas|qué tengo pendiente|que tengo pendiente|tareas pendientes)/i.test(textoChat)) {
+    const pendientes = all("SELECT title FROM tasks WHERE user_id = ? AND done = 0 ORDER BY id DESC LIMIT 5", u.id);
+    const texto = pendientes.length
+      ? `Tienes ${pendientes.length} tareas pendientes: ${pendientes.map((x) => x.title).join("; ")}.`
+      : "No tienes tareas pendientes ahora mismo.";
+    run(
+      "INSERT INTO messages (user_id, role, content, type, module, provider, created_at) VALUES (?, 'assistant', ?, 'text', ?, 'local', ?)",
+      u.id, texto, modulo, ahora()
+    );
+    return json(ctx.res, 200, { ok: true, respuesta: texto, proveedor: "local", local: true, tareas: true });
+  }
+
   if (debeOrquestar(mensaje)) {
     const orchestrado = await intelligence.procesar({
       mensaje, usuario: u, rol: u.role, prefs: prefsDe(u.id), modulo,
@@ -1239,13 +1276,13 @@ ruta("POST", "/api/chat", async (ctx) => {
     if (orchestrado.plan) {
       run(
         "INSERT INTO messages (user_id, role, content, type, module, provider, created_at) VALUES (?, 'assistant', ?, 'text', ?, ?, ?)",
-        u.id, orchestrado.respuesta || "Plan procesado.", modulo, orchestrado.proveedor || "intelligence", ahora()
+        u.id, orchestrado.respuesta || "Ya está; revisa el detalle del plan en pantalla.", modulo, orchestrado.proveedor || "intelligence", ahora()
       );
       auditar(u.id, "intelligence_plan", `${orchestrado.plan.id}:${orchestrado.estado}`);
     }
     return json(ctx.res, 200, {
       ok: Boolean(orchestrado.ok),
-      respuesta: orchestrado.error || orchestrado.respuesta || "No pude completar el plan.",
+      respuesta: orchestrado.error || orchestrado.respuesta || "No pude completar la acción; revisa el detalle en pantalla.",
       proveedor: orchestrado.proveedor || "intelligence",
       local: orchestrado.modo !== "GEMINI",
       orchestrado: true,
@@ -2637,6 +2674,10 @@ ruta("GET", "/api/admin/schema", async (ctx) => {
 // ---------- MODO DESARROLLADOR ----------
 ruta("POST", "/api/dev/login", async (ctx) => {
   if (!envBool("SELAH_DEV", false)) throw new HttpError(404, "No disponible.");
+  // Un túnel (iniciar-remoto.cmd) llega desde loopback: se exige además Host local y ninguna cabecera de proxy.
+  const hostPedido = String(ctx.req.headers.host || "").replace(/:\d+$/, "").replace(/^\[|\]$/g, "");
+  const viaProxy = ["x-forwarded-for", "x-forwarded-host", "forwarded", "cf-connecting-ip"].some((h) => ctx.req.headers[h]);
+  if (!["127.0.0.1", "localhost", "::1"].includes(hostPedido) || viaProxy) throw new HttpError(404, "No disponible.");
   const validacion = validarNombre(ctx.body?.nombre || "Ana Torres");
   if (!validacion.ok) throw new HttpError(400, validacion.error);
   const clave = normalizarClave(validacion.valor);
@@ -2793,7 +2834,8 @@ const servidor = http.createServer(async (req, res) => {
       });
       return res.end(buffer);
     } catch (error) {
-      res.writeHead(502, { "Content-Type": "text/plain; charset=utf-8" });
+      // 403 = bloqueado por configuración de privacidad; 502 = sin conexión o fallo de OpenStreetMap.
+      res.writeHead(error.codigo === "TILES_OFF" ? 403 : 502, { "Content-Type": "text/plain; charset=utf-8" });
       return res.end(`Mapa no disponible: ${error.message}`);
     }
   }

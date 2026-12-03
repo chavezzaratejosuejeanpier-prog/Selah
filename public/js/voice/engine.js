@@ -4,7 +4,7 @@ import { narrarEvento, narrarRespuesta } from "./narrator.js";
 
 export function crearVoiceEngine({
   maquina = null, turnos = null, activacion = null, cola = null,
-  diagnostico = null, reproducir = () => Promise.resolve(),
+  diagnostico = null, reproducir = () => Promise.resolve(), interrumpir = () => {}, bombear = () => {},
   enviarTexto = () => {}, cancelarPlan = () => {}, sonar = () => {},
   ajustar = () => {}, aprobar = () => {}, leerRespuestas = () => true,
   modo = () => "equilibrado", ahora = Date.now
@@ -33,7 +33,10 @@ export function crearVoiceEngine({
         reproducirCancelar();
         return { tipo: "DETENER_HABLA" };
       case "REPETIR":
-        if (ultimoTexto) cola?.encolar({ texto: ultimoTexto, prioridad: 8, motivo: "repetir" });
+        if (ultimoTexto) {
+          cola?.encolar({ texto: ultimoTexto, prioridad: 8, motivo: "repetir" });
+          bombear();
+        }
         return { tipo: "REPETIR" };
       case "VELOCIDAD":
       case "VOLUMEN_SELAH":
@@ -142,6 +145,7 @@ export function crearVoiceEngine({
   function reproducirCancelar() {
     cola?.limpiar();
     enNarracion = false;
+    interrumpir();
     diagnostico?.interrumpir();
   }
 

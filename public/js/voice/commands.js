@@ -76,8 +76,26 @@ export function interpretarComandoVoz(texto, { volumen = 1, velocidad = 1, planA
   if (/^(desactiva la memoria|memoria off|no recuerdes esta conversacion)$/.test(t)) return { tipo: "MEMORIA", valor: false };
   if (/^(activa la memoria|memoria on)$/.test(t)) return { tipo: "MEMORIA", valor: true };
   if (/^(que recuerdas|que sabes sobre|recuerdas algo sobre)/.test(t)) return { tipo: "CONSULTAR_MEMORIA" };
-  if (/^(aprueba|aprueba esta accion|autoriza|autorizar)$/.test(t)) return { tipo: "APROBAR" };
-  if (/^(cancela la autorizacion|rechaza|rechazar)$/.test(t)) return { tipo: "RECHAZAR_AUTORIZACION" };
+  const decision = clasificarAutorizacion(t, { estricto: true });
+  if (decision === "rechazar") return { tipo: "RECHAZAR_AUTORIZACION" };
+  if (decision === "aprobar") return { tipo: "APROBAR" };
+  return null;
+}
+
+const normalizar = (texto) => String(texto || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[.,;:!?¿¡«»"]+/g, " ").replace(/\s+/g, " ").trim();
+const RECHAZO = /\b(cancelar? la autorizacion|no autoriz\w*|no aprueb\w*|rechaz\w*|cancel\w*|no)\b/g;
+const APROBACION = /\b(aprueba esta accion|aprueb\w*|autoriz\w*|confirmo|si)\b/g;
+
+// Decide una autorización pendiente. La negación siempre gana: una transcripción parcial,
+// repetida o mezclada («si no», «rechaza rechaza», «aprueba… no autorizo») nunca aprueba.
+// estricto: solo frases completas de autorización (para no secuestrar «cancela mi cita» sin pendiente).
+export function clasificarAutorizacion(texto, { estricto = false } = {}) {
+  const t = normalizar(texto);
+  if (!t) return null;
+  const negacion = /\b(rechaz\w*|cancel\w*|no)\b/.test(t);
+  if (!t.replace(RECHAZO, "").trim()) return "rechazar";
+  if (!negacion && !t.replace(APROBACION, "").trim()) return "aprobar";
+  if (!estricto && negacion) return "rechazar";
   return null;
 }
 

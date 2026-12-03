@@ -8,6 +8,7 @@ import {
   aplicarTema, aplicarEstilo, guardarPref, iniciales, saludoHora, hora, hace, corto, cargando, vacio, urlExterna
 } from "./core.js";
 import { Voz } from "./voice.js";
+import { clasificarAutorizacion } from "./voice/commands.js";
 import { cargarFuentes } from "./fuentes.js";
 import { configurarSonido, sonar, probarSonido } from "./sound.js";
 import { aplicarCapacidades } from "./capacidades-ui.js";
@@ -219,16 +220,23 @@ for (const id of ["#nombre", "#pin"]) {
 
 // Briefing del día: como Jarvis saludando, pero en tono SELAH.
 async function mostrarBriefing() {
-  const hoy = new Date().toISOString().slice(0, 10);
+  const ahora = new Date();
+  const hoy = `${ahora.getFullYear()}-${String(ahora.getMonth() + 1).padStart(2, "0")}-${String(ahora.getDate()).padStart(2, "0")}`;
   const clave = `selah-briefing-${hoy}`;
   let yaVisto = false;
   try { yaVisto = localStorage.getItem(clave) === "1"; } catch {}
   if (yaVisto) return;
-  try { localStorage.setItem(clave, "1"); } catch {}
 
-  const [t, w, q, m, p] = await Promise.allSettled([
+  const fuentes = [
     api("/api/tasks"), api("/api/weather"), api("/api/quakes?min=4.5"),
-    api("/api/moods"), api("/api/progress")
+    api("/api/moods"), api("/api/progress"),
+    api("/api/health"), api("/api/diagnostics"), api("/api/voice/status"),
+    api("/api/memory/diagnostics"), api("/api/vision/status"), api("/api/intelligence/status")
+  ];
+  const sinDatos = Array.from({ length: fuentes.length }, () => ({ status: "rejected" }));
+  const [t, w, q, m, p, srv, prov, vozEstado, mem, vis, tools] = await Promise.race([
+    Promise.allSettled(fuentes),
+    new Promise((resolver) => setTimeout(() => resolver(sinDatos), 3500))
   ]);
   const valor = (r) => r.status === "fulfilled" ? r.value : {};
   const tareas = valor(t).tareas || [];
@@ -236,23 +244,36 @@ async function mostrarBriefing() {
   const sismos = valor(q).sismos || [];
   const animos = valor(m).animos || [];
   const progreso = valor(p);
+  const proveedores = valor(prov).proveedores || [];
+  const ia = proveedores.find((x) => ["gemini", "anthropic", "openai", "github"].includes(x.id) && x.estado !== "SIN CONFIGURAR");
+  // Solo lo que respondió de verdad; una consulta fallida o lenta se muestra como «sin respuesta», nunca como disponible.
+  const real = (r, f) => r.status === "fulfilled" ? f(r.value) : "sin respuesta";
+  const diagnosticos = [
+    ["Servidor", real(srv, (v) => v.version ? `v${v.version}` : "sin respuesta")],
+    ["IA", real(prov, () => ia ? `${ia.nombre} (${String(ia.estado).toLowerCase()})` : "motor local")],
+    ["Voz", real(vozEstado, (v) => v.sintesis?.configurada ? "ElevenLabs" : "navegador")],
+    ["Memoria", real(mem, (v) => v.base ? "activa" : "vacía")],
+    ["Visión", real(vis, () => "requiere permiso")],
+    ["Herramientas", real(tools, (v) => v.total ? `${v.disponibles}/${v.total}` : "sin datos")]
+  ];
 
   const pendientes = tareas.filter((x) => !x.done).length;
   const temp = clima.actual?.temperature_2m;
   const lluvia = Math.max(0, ...(clima.porHora?.precipitation_probability_max || []));
   const ánimo = animos[0];
-  const energia = ánimo?.energy ?? 62;
+  const energia = ánimo?.energy ?? null; // sin registro de ánimo no se inventa un valor
   const mensaje = [];
 
   mensaje.push(`${saludoHora()}, ${estado.usuario?.nombre || ""}. Tu espacio está listo.`);
   if (pendientes) mensaje.push(`Tienes ${pendientes} ${pendientes === 1 ? "pendiente" : "pendientes"} en tus metas de hoy.`);
   if (temp !== undefined) mensaje.push(`En ${estado.prefs.ciudad || "tu zona"} hay ${Math.round(temp)} grados${lluvia >= 60 ? ` y ${lluvia}% de probabilidad de lluvia` : ""}.`);
   if (sismos.length) mensaje.push(`El feed sísmico reporta ${sismos.length} ${sismos.length === 1 ? "evento" : "eventos"} recientes.`);
-  if (energia < 45) mensaje.push("Tu energía estimada es baja: hoy conviene una pausa antes de seguir.");
+  if (energia !== null && energia < 45) mensaje.push("Tu energía estimada es baja: hoy conviene una pausa antes de seguir.");
   else if (energia > 75) mensaje.push("Tu energía estimada es alta: buen día para avanzar.");
   mensaje.push("Respira. Un paso a la vez.");
 
   const texto = mensaje.join(" ");
+  try { localStorage.setItem(clave, "1"); } catch {}
   modal({
     titulo: "Briefing de SELAH",
     ancho: "540px",
@@ -264,7 +285,10 @@ async function mostrarBriefing() {
           <span><b>${pendientes}</b><small>pendientes</small></span>
           <span><b>${temp !== undefined ? Math.round(temp) + "°" : "—"}</b><small>temperatura</small></span>
           <span><b>${sismos.length}</b><small>sismos</small></span>
-          <span><b>${energia}%</b><small>energía</small></span>
+          <span><b>${energia === null ? "—" : energia + "%"}</b><small>energía</small></span>
+        </div>
+        <div class="briefing__datos mt-8">
+          ${diagnosticos.map(([k, v]) => `<span><b>${esc(v)}</b><small>${esc(k)}</small></span>`).join("")}
         </div>
       </div>`,
     acciones: [{ texto: "Empezar el día", clase: "btn btn--oro", onClick: () => {} }]
@@ -621,10 +645,9 @@ function crearVoz() {
       enviarMensaje(limpio, { tipo: "voice" });
     },
     alError: (mensaje) => toast(mensaje, "error", 6000),
-    alInterrumpir: (texto) => {
-      // El usuario habló mientras SELAH respondía: se calló y seguimos con lo que dijo.
+    alInterrumpir: () => {
+      // El usuario habló mientras SELAH respondía: se calló y espera la transcripción final.
       toast("Te escucho…", "info", 1600);
-      if (texto) setTimeout(() => enviarMensaje(texto, { tipo: "voice" }), 180);
     },
     alFinHablar: () => {
       // Conversación continua: vuelve a abrir el micrófono para el siguiente turno.
@@ -733,6 +756,14 @@ function actualizarEstadoVoz() {
 function interpretarOrden(texto) {
   const t = texto.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
 
+  if (estado.intentoPendiente) {
+    const decision = clasificarAutorizacion(t);
+    if (decision) {
+      resolverIntento(estado.intentoPendiente.id, decision === "aprobar");
+      return true;
+    }
+  }
+
   // Silencio inteligente: tono descendente, sin despedida hablada.
   if (/^(silencio|detente|para|stop|callate)$/.test(t)) {
     voz.detener();
@@ -792,20 +823,22 @@ function interpretarOrden(texto) {
     sonar("aviso");
     return true;
   }
-  const abre = t.match(/^(abre|abrir|ir a|ve a|muestrame|muestra)\s+(.+)$/);
-  if (abre) {
-    const buscado = abre[2].replace(/\s+/g, " ").trim();
-    const modulo = MODULOS.find((m) => {
-      const nombre = m.nombre.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-      return nombre.includes(buscado) || buscado.includes(nombre.split(" ")[0]);
-    });
-    if (modulo) {
-      ir(modulo.id, modulo.tabs[0]?.id);
-      toast(`Abriendo ${modulo.nombre}`, "ok", 2200);
-      return true;
-    }
-  }
-  return false;
+  return navegarModulo(t);
+}
+
+// \u00ababre bienestar\u00bb, \u00abve a memoria\u00bb: navegaci\u00f3n local, por voz o por texto. t ya normalizado.
+function navegarModulo(t) {
+  const abre = t.replace(/[.!?\u00a1\u00bf]+/g, "").match(/^(abre|abrir|ir a|ve a|muestrame|muestra)\s+(?:el |la |los |las )?(?:modulo (?:de )?)?(.+)$/);
+  if (!abre) return false;
+  const buscado = abre[2].replace(/\s+/g, " ").trim();
+  const modulo = MODULOS.find((m) => {
+    const nombre = m.nombre.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    return nombre.includes(buscado) || buscado.includes(nombre.split(" ")[0]);
+  });
+  if (!modulo) return false;
+  ir(modulo.id, modulo.tabs[0]?.id);
+  toast(`Abriendo ${modulo.nombre}`, "ok", 2200);
+  return true;
 }
 
 function alternarVoz() {
@@ -870,14 +903,9 @@ function agregarAccion(intencion) {
   }
 }
 
-document.addEventListener("click", async (evento) => {
-  const boton = evento.target?.closest?.("[data-aprobacion]");
-  if (!boton || estado.resolviendoIntento) return;
-  const id = boton.dataset.intentId;
-  const aprobar = boton.dataset.aprobacion === "si";
+async function resolverIntento(id, aprobar) {
+  if (!id || estado.resolviendoIntento) return;
   estado.resolviendoIntento = true;
-  boton.disabled = true;
-
   try {
     const datos = await api("/api/intents/aprobar", { method: "POST", body: { id, aprobar } });
     document.querySelectorAll(`[data-intent-id="${id}"]`).forEach((nodo) => nodo.remove());
@@ -887,8 +915,24 @@ document.addEventListener("click", async (evento) => {
   } catch (error) {
     toast(error.message, "error");
   } finally {
+    estado.intentoPendiente = null;
     estado.resolviendoIntento = false;
   }
+}
+
+document.addEventListener("click", async (evento) => {
+  const boton = evento.target?.closest?.("[data-aprobacion]");
+  if (!boton || estado.resolviendoIntento) return;
+  await resolverIntento(boton.dataset.intentId, boton.dataset.aprobacion === "si");
+});
+
+document.addEventListener("selah:autorizacion-voz", (evento) => {
+  const pendiente = estado.intentoPendiente;
+  if (!pendiente) {
+    voz?.hablar("No hay una autorización pendiente.");
+    return;
+  }
+  resolverIntento(pendiente.id, Boolean(evento.detail?.aprobar));
 });
 
 function burbujaEscribiendo() {
@@ -932,6 +976,12 @@ async function enviarMensaje(texto, { tipo = "text" } = {}) {
     abrirProtocolo();
     return;
   }
+  // Texto escrito: decide la autorización pendiente (la negación gana) y navega a módulos sin pasar por el servidor.
+  if (tipo === "text") {
+    const decision = estado.intentoPendiente ? clasificarAutorizacion(limpio) : null;
+    if (decision) return resolverIntento(estado.intentoPendiente.id, decision === "aprobar");
+    if (navegarModulo(limpio.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""))) return;
+  }
 
   estado.enviando = true;
   estado.maquina?.cambiar("PROCESSING");
@@ -942,15 +992,18 @@ async function enviarMensaje(texto, { tipo = "text" } = {}) {
   try {
     const datos = await api("/api/chat", {
       method: "POST",
+      signal: AbortSignal.timeout?.(90_000),
       body: { mensaje: limpio, tipo, modulo: estado.moduloDef?.nombre || "Panel Principal" }
     });
     quitarEscribiendo();
     if (datos.requiereAprobacion && datos.intencion) {
       estado.maquina?.cambiar("AWAITING_APPROVAL");
+      estado.intentoPendiente = datos.intencion;
       agregarAccion(datos.intencion);
       // El servidor guarda esta pregunta en el historial; sin esto desaparecía de la conversación al cambiar de vista.
       if (datos.respuesta) estado.historial.push({ role: "assistant", content: datos.respuesta, created_at: new Date().toISOString() });
     } else {
+      estado.intentoPendiente = null;
       estado.maquina?.cambiar("SUCCESS");
       agregarMensaje("assistant", datos.respuesta);
     }
@@ -968,12 +1021,17 @@ async function enviarMensaje(texto, { tipo = "text" } = {}) {
     quitarEscribiendo();
     estado.maquina?.cambiar("ERROR");
     // Con status hubo respuesta del servidor (403, 429…): pedir que revise si está encendido confunde.
-    const motivo = String(error.message).replace(/\.+$/, "");
-    agregarMensaje("assistant", error.status ? `No pude responder: ${motivo}.` : `No pude responder: ${motivo}. Revisa que el servidor siga encendido.`);
-    toast("Error al conversar: " + error.message, "error", 5000);
+    if (["TimeoutError", "AbortError"].includes(error.name)) {
+      agregarMensaje("assistant", "La respuesta tardó demasiado; no repetí la acción. Puedes intentarlo de nuevo.");
+      toast("Tiempo de espera agotado; no se repitió ninguna escritura.", "info", 6000);
+    } else {
+      const motivo = String(error.message).replace(/\.+$/, "");
+      agregarMensaje("assistant", error.status ? `No pude responder: ${motivo}.` : `No pude responder: ${motivo}. Revisa que el servidor siga encendido.`);
+      toast("Error al conversar: " + error.message, "error", 5000);
+    }
   } finally {
     estado.enviando = false;
-    if (estado.maquina?.estado === "PROCESSING" || estado.maquina?.estado === "SUCCESS" || estado.maquina?.estado === "ERROR") {
+    if (["PROCESSING", "SUCCESS", "ERROR", "SPEAKING"].includes(estado.maquina?.estado)) {
       estado.maquina.cambiar("IDLE");
     }
   }

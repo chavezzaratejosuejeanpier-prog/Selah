@@ -4,7 +4,9 @@ function primerasFrases(texto, maximo = 2, longitud = 220) {
   if (!limpio) return "";
   if (limpio.startsWith("{") || limpio.startsWith("[")) return "Tengo el resultado disponible en pantalla.";
   const frases = limpio.split(/(?<=[.!?])\s+/).slice(0, maximo).join(" ");
-  return frases.slice(0, longitud);
+  if (frases.length <= longitud) return frases;
+  const corte = frases.lastIndexOf(" ", longitud);
+  return frases.slice(0, corte > longitud * 0.6 ? corte : longitud).trimEnd() + "…";
 }
 
 export function narrarRespuesta({ respuesta = "", documento = false, modo = "equilibrado", estado = "SUCCESS", error = "" } = {}) {

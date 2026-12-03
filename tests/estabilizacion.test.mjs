@@ -129,6 +129,14 @@ test("la máquina de estados rechaza transiciones contradictorias", () => {
   assert.equal(maquina.estado, "SPEAKING");
 });
 
+test("hablar no congela la máquina de estados", () => {
+  const maquina = crearMaquina();
+  assert.equal(maquina.cambiar("SPEAKING"), true);
+  assert.equal(maquina.cambiar("PROCESSING"), true);
+  assert.equal(maquina.cambiar("AWAITING_APPROVAL"), true);
+  assert.equal(maquina.cambiar("IDLE"), true);
+});
+
 test("el catálogo de herramientas es completo y no ejecuta nada", () => {
   const validacion = validarHerramientas();
   assert.deepEqual(validacion.errores, []);

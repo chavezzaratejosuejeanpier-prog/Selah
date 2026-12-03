@@ -40,6 +40,9 @@ export class Mapa {
     this.activo = true;
     this.alMarcador = opciones.alMarcador || (() => {});
     this.alMover = opciones.alMover || (() => {});
+    this.avisoError = opciones.avisoError || null;
+    this.fallosTesela = 0;
+    this.exitosTesela = 0;
     this.escala = 1;
 
     this.resizeObserver = new ResizeObserver(() => this.redimensionar());
@@ -125,14 +128,30 @@ export class Mapa {
   acercar() { this.zoom = Math.min(this.maxZoom, this.zoom + 1); this.dibujar(); }
   alejar() { this.zoom = Math.max(this.minZoom, this.zoom - 1); this.dibujar(); }
 
+  // Una sola consulta y un solo aviso: <img> no expone el código HTTP, fetch sí.
+  async diagnosticarTeselas(src) {
+    let estado = 0;
+    try { estado = (await fetch(src, { credentials: "same-origin" })).status; } catch {}
+    this.causaTesela = estado === 403 ? "privacidad" : "conexion";
+    this.avisoError?.(this.causaTesela === "privacidad"
+      ? "Mapa base desactivado por privacidad (modo solo local o ALLOW_TILES=false). Marcadores y datos locales siguen visibles."
+      : `Mapa base sin conexión${navigator.onLine === false ? " (el equipo está fuera de línea)" : " con OpenStreetMap"}. Marcadores y datos locales siguen visibles.`);
+    this.dibujar();
+  }
+
   cargarTesela(z, x, y) {
     const clave = `${z}/${x}/${y}`;
     const existente = this.teselas.get(clave);
     if (existente) return existente;
     const imagen = new Image();
     imagen.crossOrigin = "anonymous";
-    imagen.onload = () => this.dibujar();
-    imagen.onerror = () => { imagen.error = true; };
+    imagen.onload = () => { this.exitosTesela++; this.dibujar(); };
+    imagen.onerror = () => {
+      imagen.error = true;
+      this.fallosTesela++;
+      if (this.fallosTesela === 1) this.diagnosticarTeselas(imagen.src);
+      this.dibujar();
+    };
     imagen.src = `/api/tiles/${z}/${x}/${y}.png`;
     this.teselas.set(clave, imagen);
     if (this.teselas.size > 260) this.teselas.delete(this.teselas.keys().next().value);
@@ -180,6 +199,21 @@ export class Mapa {
     // Velo para integrar el mapa con el tema.
     ctx.fillStyle = "rgba(4, 14, 24, 0.34)";
     ctx.fillRect(0, 0, w, h);
+
+    if (this.fallosTesela > 0 && this.exitosTesela === 0) {
+      ctx.fillStyle = "rgba(3,10,18,.86)";
+      ctx.fillRect(w * .05, h / 2 - 34, w * .9, 68);
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#E7C98F";
+      ctx.font = "12px Inter, sans-serif";
+      ctx.fillText("Mapa base sin teselas", w / 2, h / 2 - 8);
+      ctx.fillStyle = "#D5E2EE";
+      ctx.font = "11px Inter, sans-serif";
+      ctx.fillText(this.causaTesela === "privacidad" ? "Desactivado por privacidad · datos locales visibles"
+        : this.causaTesela === "conexion" ? "Sin conexión con OpenStreetMap · datos locales visibles"
+        : "Comprobando conexión del mapa…", w / 2, h / 2 + 14);
+      ctx.textAlign = "left";
+    }
 
     // Retícula de coordenadas
     ctx.strokeStyle = "rgba(95,211,196,.16)";
