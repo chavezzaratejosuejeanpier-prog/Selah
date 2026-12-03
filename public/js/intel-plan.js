@@ -17,9 +17,19 @@ function tonoPaso(estado) {
   return estado || "PENDING";
 }
 
-export function agregarPlan(datos = {}) {
+// Memoria de la pestaña para el Centro de actividad: últimos planes y eventos reales recibidos (no se inventa nada).
+const planes = new Map();
+const eventos = [];
+export const actividad = { planes, eventos };
+
+export function agregarPlan(datos = {}, destinos = null) {
   const plan = datos.plan;
   if (!plan) return null;
+  if (!destinos) {
+    planes.delete(plan.id);
+    planes.set(plan.id, datos);
+    if (planes.size > 12) planes.delete(planes.keys().next().value);
+  }
   const resultados = datos.resultados || {};
   const pasos = plan.pasos || [];
   const completados = pasos.filter((p) => p.estado === "COMPLETED").length;
@@ -77,7 +87,7 @@ export function agregarPlan(datos = {}) {
       </div>
     </div>`;
 
-  for (const log of $$(".js-chat-log")) {
+  for (const log of destinos || $$(".js-chat-log, .js-actividad")) {
         let nodo = log.querySelector(`.msg[data-plan-id="${plan.id}"]`);
     if (nodo) {
       nodo.innerHTML = html;
@@ -155,6 +165,14 @@ export function conectarEventos() {
     fuente.addEventListener("plan.cancelled", recibir((dato) => marcarCancelado(dato.datos?.planId)));
     for (const tipo of ["plan.started", "approval.required", "step.failed", "plan.completed", "plan.failed", "plan.cancelled"]) {
       fuente.addEventListener(tipo, recibir((dato) => window.SELAH?.voz?.narrarEvento({ ...dato, tipo })));
+    }
+    // Mismo SSE: cada evento queda en el Centro de actividad.
+    for (const tipo of ["plan.created", "plan.started", "step.started", "step.completed", "step.failed", "step.cancelled", "approval.required", "plan.completed", "plan.failed", "plan.cancelled"]) {
+      fuente.addEventListener(tipo, recibir((dato) => {
+        eventos.push({ tipo, mensaje: dato.mensaje || "", planId: dato.datos?.planId || "", ts: Date.now() });
+        if (eventos.length > 60) eventos.shift();
+        document.dispatchEvent(new CustomEvent("selah:actividad"));
+      }));
     }
     fuente.onerror = () => {
       fuente.close();

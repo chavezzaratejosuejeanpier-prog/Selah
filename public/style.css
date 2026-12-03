@@ -2046,3 +2046,68 @@ html, body { max-width: 100%; overflow-x: clip; }
 .protocolo__controles { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 @media (max-width: 900px) { .protocolo__pasos { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (prefers-reduced-motion: reduce) { .protocolo__etapa.entra { animation: none; } .protocolo__barra i { transition: none; } }
+
+/* ---------- 4.1 CONSOLA SELAH: inmersivo, compacto y flotante ---------- */
+.asistente {
+  position: fixed; inset: 0; z-index: calc(var(--z-modal) - 5);
+  display: grid; grid-template-rows: auto minmax(180px, 1fr) auto auto auto auto auto auto;
+  justify-items: center; gap: 10px; padding: 18px max(18px, calc((100vw - 760px) / 2)) 22px;
+  background: radial-gradient(ellipse at 50% 38%, rgba(var(--violeta-rgb, 139, 92, 246), .16), transparent 60%), var(--fondo);
+  color: var(--texto); overflow-y: auto; overscroll-behavior: contain;
+  animation: asistente-entra .22s var(--curva-salida, ease-out);
+}
+.asistente[hidden] { display: none; }
+.asistente__cab { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.asistente__botones { display: flex; gap: 4px; }
+.asistente__estado { display: inline-flex; align-items: center; gap: 8px; font: 600 .68rem/1 "Chakra Petch", Inter, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--cel); }
+.asistente[data-estado="awaiting_approval"] .asistente__estado { color: var(--oro); }
+.asistente[data-estado="error"] .asistente__estado { color: var(--peligro); }
+.asistente__esfera { width: min(100%, 52vh, 420px); aspect-ratio: 1; align-self: center; }
+.asistente__esfera canvas { width: 100%; height: 100%; display: block; }
+.asistente__transcripcion { min-height: 1.4em; margin: 0; color: var(--suave); font-size: .9rem; text-align: center; }
+.asistente__respuesta { margin: 0; max-width: 62ch; max-height: 24vh; overflow-y: auto; text-align: center; font-size: 1.05rem; line-height: 1.55; color: var(--titulo); }
+.asistente__historial { width: 100%; }
+.asistente__historial summary { cursor: pointer; color: var(--suave); font-size: .78rem; }
+.asistente__log { max-height: 34vh; overflow-y: auto; margin-top: 8px; }
+.asistente__rapidas { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.asistente__form { width: 100%; display: flex; gap: 8px; }
+.asistente__form .entrada { flex: 1; min-width: 0; }
+.asistente__controles { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; }
+.asistente__controles [aria-pressed="true"] { box-shadow: 0 0 0 2px rgba(var(--cel-rgb), .55); }
+.asistente__continua { display: inline-flex; align-items: center; gap: 6px; font-size: .8rem; color: var(--suave); }
+body.asistente-inmersiva { overflow: hidden; }
+
+/* Compacto: tarjeta fija sobre el dock; sin historial ni acciones rápidas. */
+.asistente--compacta {
+  inset: auto 16px calc(var(--dock-alto) + 16px) auto; width: min(340px, calc(100vw - 32px)); max-height: min(560px, 75vh);
+  grid-template-rows: auto auto auto auto auto auto; padding: 12px; gap: 8px; border-radius: var(--radio);
+  border: 1px solid var(--borde-fuerte); background: var(--tarjeta-solida); box-shadow: var(--sombra);
+}
+.asistente--compacta .asistente__esfera { width: 96px; }
+.asistente--compacta .asistente__respuesta { font-size: .86rem; max-height: 9em; text-align: left; }
+.asistente--compacta .asistente__historial, .asistente--compacta .asistente__rapidas,
+.asistente--compacta .asistente__continua, .asistente--compacta [data-c="pantalla"] { display: none; }
+/* Ventana flotante real (Document Picture-in-Picture): la consola ocupa toda la ventana. */
+body.asistente-pip { margin: 0; background: var(--fondo); }
+body.asistente-pip .asistente { position: static; width: 100%; min-height: 100vh; max-height: none; border: 0; border-radius: 0; box-shadow: none; }
+body.asistente-pip [data-c="flotante"] { display: none; }
+
+/* Centro de actividad */
+.actividad__titulo { margin: 14px 0 6px; font: 600 .66rem/1 "Chakra Petch", Inter, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--suave); }
+.actividad__titulo:first-child { margin-top: 0; }
+.actividad__planes { max-height: 40vh; overflow-y: auto; }
+.actividad__eventos { list-style: none; margin: 0; padding: 0; max-height: 26vh; overflow-y: auto; font-size: .8rem; }
+.actividad__eventos li { padding: 5px 0; border-bottom: 1px solid var(--borde); }
+.actividad__eventos li[data-tipo$="failed"] b { color: var(--peligro); }
+.actividad__eventos li[data-tipo$="completed"] b { color: var(--ok); }
+.actividad__eventos li[data-tipo="approval.required"] b { color: var(--oro); }
+.paleta__item[aria-disabled="true"] { opacity: .55; }
+
+@keyframes asistente-entra { from { opacity: 0; transform: scale(.985); } to { opacity: 1; transform: none; } }
+@media (max-width: 720px) {
+  .asistente { padding: 12px; }
+  .asistente__esfera { width: min(100%, 38vh); }
+}
+@media (prefers-reduced-motion: reduce) { .asistente { animation: none; } }
+/* Protocolo de inicio: los diagnósticos son texto, no cifras; tamaño menor para que no desborden. */
+.briefing__datos + .briefing__datos b { font-size: .86rem; line-height: 1.25; }

@@ -16,6 +16,7 @@ import { crearMaquina } from "./estados.js";
 import { agregarPlan, conectarEventos } from "./intel-plan.js";
 import { VISTAS } from "./views/index.js";
 import { abrirProtocolo, PATRON_PROTOCOLO } from "./protocolo.js";
+import { abrirConsola, cerrarConsola, consolaAbierta, abrirActividad, flotanteDisponible } from "./consola.js";
 
 let voz = null;
 let limpiadores = [];
@@ -225,16 +226,18 @@ async function mostrarBriefing() {
   const clave = `selah-briefing-${hoy}`;
   let yaVisto = false;
   try { yaVisto = localStorage.getItem(clave) === "1"; } catch {}
-  if (yaVisto) return;
+  if (yaVisto || estado.prefs.briefing === false) return;
+  const finDelDia = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate(), 23, 59, 59);
 
   const fuentes = [
     api("/api/tasks"), api("/api/weather"), api("/api/quakes?min=4.5"),
     api("/api/moods"), api("/api/progress"),
     api("/api/health"), api("/api/diagnostics"), api("/api/voice/status"),
-    api("/api/memory/diagnostics"), api("/api/vision/status"), api("/api/intelligence/status")
+    api("/api/memory/diagnostics"), api("/api/vision/status"), api("/api/intelligence/status"),
+    api("/api/system/info"), api(`/api/productivity/agenda?hasta=${encodeURIComponent(finDelDia.toISOString())}`), api("/api/notifications")
   ];
   const sinDatos = Array.from({ length: fuentes.length }, () => ({ status: "rejected" }));
-  const [t, w, q, m, p, srv, prov, vozEstado, mem, vis, tools] = await Promise.race([
+  const [t, w, q, m, p, srv, prov, vozEstado, mem, vis, tools, equipo, agenda, avisos] = await Promise.race([
     Promise.allSettled(fuentes),
     new Promise((resolver) => setTimeout(() => resolver(sinDatos), 3500))
   ]);
@@ -264,7 +267,17 @@ async function mostrarBriefing() {
   const energia = ánimo?.energy ?? null; // sin registro de ánimo no se inventa un valor
   const mensaje = [];
 
-  mensaje.push(`${saludoHora()}, ${estado.usuario?.nombre || ""}. Tu espacio está listo.`);
+  const fecha = ahora.toLocaleDateString("es-PE", { weekday: "long", day: "numeric", month: "long" });
+  const horaTexto = ahora.toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit" });
+  const pc = valor(equipo);
+  const ramUso = pc.ramTotalBytes > 0 && pc.ramLibreBytes >= 0 ? Math.round((1 - pc.ramLibreBytes / pc.ramTotalBytes) * 100) : null;
+  const eventosHoy = (valor(agenda).eventos || []).filter((e) => Date.parse(e.inicio) >= Date.now() - 3600_000);
+  const sinLeer = valor(avisos).sinLeer || 0;
+  diagnosticos.unshift(["Equipo", real(equipo, () => ramUso === null ? "sin datos" : `RAM ${ramUso}% · ${pc.nucleosLogicos} núcleos`)]);
+
+  mensaje.push(`${saludoHora()}, ${estado.usuario?.nombre || ""}. Hoy es ${fecha}, ${horaTexto}`.replace(/\.?$/, "."));
+  if (eventosHoy.length) mensaje.push(`En tu agenda: ${eventosHoy.slice(0, 2).map((e) => `${e.titulo} a las ${new Date(e.inicio).toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit" })}`).join(" y ")}${eventosHoy.length > 2 ? ` y ${eventosHoy.length - 2} más` : ""}.`);
+  if (sinLeer) mensaje.push(`Tienes ${sinLeer} ${sinLeer === 1 ? "aviso sin leer" : "avisos sin leer"}.`);
   if (pendientes) mensaje.push(`Tienes ${pendientes} ${pendientes === 1 ? "pendiente" : "pendientes"} en tus metas de hoy.`);
   if (temp !== undefined) mensaje.push(`En ${estado.prefs.ciudad || "tu zona"} hay ${Math.round(temp)} grados${lluvia >= 60 ? ` y ${lluvia}% de probabilidad de lluvia` : ""}.`);
   if (sismos.length) mensaje.push(`El feed sísmico reporta ${sismos.length} ${sismos.length === 1 ? "evento" : "eventos"} recientes.`);
@@ -273,9 +286,10 @@ async function mostrarBriefing() {
   mensaje.push("Respira. Un paso a la vez.");
 
   const texto = mensaje.join(" ");
+  const gestoPrevio = navigator.userActivation ? navigator.userActivation.hasBeenActive : true;
   try { localStorage.setItem(clave, "1"); } catch {}
   modal({
-    titulo: "Briefing de SELAH",
+    titulo: "Protocolo de inicio",
     ancho: "540px",
     cuerpo: `
       <div class="briefing">
@@ -284,16 +298,20 @@ async function mostrarBriefing() {
         <div class="briefing__datos">
           <span><b>${pendientes}</b><small>pendientes</small></span>
           <span><b>${temp !== undefined ? Math.round(temp) + "°" : "—"}</b><small>temperatura</small></span>
-          <span><b>${sismos.length}</b><small>sismos</small></span>
+          <span><b>${eventosHoy.length}</b><small>agenda hoy</small></span>
           <span><b>${energia === null ? "—" : energia + "%"}</b><small>energía</small></span>
         </div>
         <div class="briefing__datos mt-8">
           ${diagnosticos.map(([k, v]) => `<span><b>${esc(v)}</b><small>${esc(k)}</small></span>`).join("")}
         </div>
       </div>`,
-    acciones: [{ texto: "Empezar el día", clase: "btn btn--oro", onClick: () => {} }]
+    acciones: [
+      ...(estado.prefs.saludoVoz !== false && !gestoPrevio ? [{ texto: "Escuchar saludo", icono: "onda", clase: "btn", onClick: () => { voz?.hablar(texto); return false; } }] : []),
+      { texto: "Empezar el día", clase: "btn btn--oro", onClick: () => {} }
+    ]
   });
-  if (estado.prefs.saludoVoz !== false) setTimeout(() => voz?.hablar(texto), 700);
+  // Los navegadores bloquean el audio sin un gesto previo: si no lo hubo, el saludo se ofrece con un botón.
+  if (estado.prefs.saludoVoz !== false && gestoPrevio) setTimeout(() => voz?.hablar(texto), 700);
 }
 
 // Transición de conexión con el núcleo: estilo Jarvis, alma espiritual.
@@ -632,6 +650,7 @@ function crearVoz() {
       if (!final) {
         const nodo = $("#txtVoz");
         if (nodo && texto) nodo.textContent = `«${texto.slice(-42)}»`;
+        document.dispatchEvent(new CustomEvent("selah:transcripcion", { detail: { texto } }));
         return;
       }
       const limpio = texto.trim();
@@ -876,6 +895,7 @@ function nodoMensaje(role, contenido, fechaIso = new Date().toISOString()) {
 function agregarMensaje(role, contenido, fechaIso = new Date().toISOString()) {
   estado.historial = estado.historial || [];
   estado.historial.push({ role, content: contenido, created_at: fechaIso });
+  document.dispatchEvent(new CustomEvent("selah:mensaje", { detail: { role, texto: contenido } }));
   for (const log of $$(".js-chat-log")) {
     log.append(nodoMensaje(role, contenido, fechaIso));
     log.scrollTop = log.scrollHeight;
@@ -1209,9 +1229,49 @@ function itemsBusqueda() {
     { tipo: "sistema", titulo: "Abrir terminal de chat", desc: "Conversación completa", icono: "doc", ejecutar: abrirTerminal },
     { tipo: "sistema", titulo: "Cambiar tema Noche / Amanecer", desc: "Apariencia", icono: "sol", ejecutar: () => aplicarTema(estado.prefs.tema === "noche" ? "amanecer" : "noche") },
     { tipo: "sistema", titulo: "Pantalla completa", desc: "Modo presentación", icono: "grid", ejecutar: alternarPantalla },
+    { tipo: "asistente", titulo: "Modo inmersivo", desc: "Esfera, voz y conversación a pantalla completa", icono: "spark", ejecutar: () => abrirConsola("inmersivo") },
+    { tipo: "asistente", titulo: "Modo compacto", desc: flotanteDisponible() ? "Ventana flotante disponible en este navegador" : "Tarjeta compacta dentro de SELAH", icono: "grid", ejecutar: () => abrirConsola("compacto") },
+    { tipo: "asistente", titulo: "Centro de actividad", desc: "Planes, pasos, aprobaciones y errores reales", icono: "onda", ejecutar: abrirActividad },
+    { tipo: "asistente", titulo: "Protocolo de presentación", desc: "Recorrido guiado de la demo", icono: "spark", ejecutar: () => { ir("feria", "crisis"); abrirProtocolo(); } },
+    { tipo: "ajuste", titulo: "Ajustes de voz", desc: "Voz, idioma y palabra de activación", icono: "micro", ejecutar: () => ir("nucleo", "voz") },
+    { tipo: "ajuste", titulo: `Conversación continua: ${estado.prefs.conversacionContinua ? "activada" : "desactivada"}`, desc: "Volver a escuchar tras cada respuesta", icono: "onda", ejecutar: () => alternarPref("conversacionContinua", false) },
+    { tipo: "ajuste", titulo: `Saludo hablado al iniciar: ${estado.prefs.saludoVoz !== false ? "activado" : "desactivado"}`, desc: "Protocolo de inicio", icono: "micro", ejecutar: () => alternarPref("saludoVoz", true) },
+    { tipo: "ajuste", titulo: `Protocolo de inicio diario: ${estado.prefs.briefing !== false ? "activado" : "desactivado"}`, desc: "Resumen al entrar", icono: "sol", ejecutar: () => alternarPref("briefing", true) },
     { tipo: "sistema", titulo: "Cerrar sesión", desc: "Salir de SELAH", icono: "close", ejecutar: cerrarSesion }
   );
+  const rol = estado.usuario?.rol || "usuario";
+  for (const item of lista) if (/^Administración/.test(item.titulo) && rol !== "admin") item.nota = "solo administrador";
+  // Herramientas y aplicaciones: datos reales del servidor; se ejecutan por el chat, con aprobación cuando corresponde.
+  for (const h of catalogoPaleta?.herramientas || []) {
+    const permitida = !h.roles?.length || h.roles.includes(rol);
+    lista.push({
+      tipo: "herramienta", titulo: h.nombre, desc: h.categoria, icono: "spark",
+      nota: !h.disponible ? "no disponible" : !permitida ? "no permitida para tu rol" : h.aprobacion ? "requiere aprobación" : h.dependencia === "local" ? "local" : "externa",
+      bloqueado: !h.disponible || !permitida,
+      ejecutar: () => { abrirTerminal(); const campo = $("#terminalTexto"); if (campo) { campo.value = `Usa ${h.nombre} para `; campo.focus(); } }
+    });
+  }
+  for (const app of catalogoPaleta?.apps || []) {
+    lista.push({ tipo: "aplicación", titulo: `Abrir ${app.nombre}`, desc: "Pide tu autorización antes de abrir", icono: "code", nota: "con aprobación", ejecutar: () => enviarMensaje(`abre ${app.nombre.toLowerCase()}`) });
+  }
   return lista;
+}
+
+let catalogoPaleta = null;
+async function cargarCatalogoPaleta() {
+  if (catalogoPaleta || !estado.usuario) return;
+  const [tools, apps] = await Promise.allSettled([api("/api/intelligence/status"), api("/api/apps")]);
+  catalogoPaleta = {
+    herramientas: tools.status === "fulfilled" ? tools.value.herramientas || [] : [],
+    apps: apps.status === "fulfilled" ? apps.value.apps || [] : []
+  };
+  if (!$("#paleta").hidden) filtrarPaleta($("#paletaInput").value);
+}
+
+function alternarPref(clave, porDefecto) {
+  const actual = estado.prefs[clave] ?? porDefecto;
+  guardarPref(clave, !actual);
+  toast(`${!actual ? "Activado" : "Desactivado"}.`, "ok", 1800);
 }
 
 function abrirPaleta() {
@@ -1223,6 +1283,7 @@ function abrirPaleta() {
   indicePaleta = 0;
   filtrarPaleta("");
   setTimeout(() => input.focus(), 40);
+  cargarCatalogoPaleta().catch(() => {});
 }
 
 function cerrarPaleta() {
@@ -1283,10 +1344,10 @@ function pintarPaleta() {
     return;
   }
   lista.innerHTML = itemsPaleta.map((item, i) => `
-    <button class="paleta__item ${i === indicePaleta ? "on" : ""}" data-indice="${i}">
+    <button class="paleta__item ${i === indicePaleta ? "on" : ""}" data-indice="${i}" ${item.bloqueado ? 'aria-disabled="true"' : ""}>
       ${icono(item.icono, 16)}
       <span>${esc(item.titulo)}</span>
-      <small>${esc(item.tipo)}</small>
+      <small>${esc(item.tipo)}${item.nota ? ` · ${esc(item.nota)}` : ""}</small>
     </button>
   `).join("");
 
@@ -1298,6 +1359,7 @@ function pintarPaleta() {
 function ejecutarItemPaleta(indice) {
   const item = itemsPaleta[indice];
   if (!item) return;
+  if (item.bloqueado) return toast(`${item.titulo}: ${item.nota}.`, "info", 3000);
   cerrarPaleta();
   setTimeout(() => item.ejecutar(), 200);
 }
@@ -1327,6 +1389,7 @@ document.addEventListener("keydown", (e) => {
     if (!$("#paleta").hidden) return cerrarPaleta();
     if (!$("#modal").hidden) return import("./core.js").then((m) => m.cerrarModal()).catch(() => {});
     if (!$("#terminal").hidden) return cerrarTerminal();
+    if (consolaAbierta()) return cerrarConsola();
     voz?.detener();
     voz?.detenerEscucha();
     return;
@@ -1368,67 +1431,6 @@ $("#btnTema")?.addEventListener("click", () => {
 $("#btnAvatar")?.addEventListener("click", () => ir("administracion", "sistema"));
 $("#btnPerfil")?.addEventListener("click", () => ir("administracion", "sistema"));
 
-// Widget flotante: dibuja un sello en un canvas y lo muestra en Picture-in-Picture.
-let pipVideo = null, pipCanvas = null, pipTimer = null;
-function dibujarSelloPip() {
-  const ctx = pipCanvas.getContext("2d");
-  const w = pipCanvas.width, h = pipCanvas.height, cx = w / 2, cy = h / 2, r = w * 0.34;
-  const t = performance.now() / 1000;
-  ctx.clearRect(0, 0, w, h);
-  const fondo = ctx.createRadialGradient(cx, cy, 0, cx, cy, w * 0.6);
-  fondo.addColorStop(0, "rgba(12,28,52,.92)");
-  fondo.addColorStop(1, "rgba(4,12,26,.98)");
-  ctx.fillStyle = fondo; ctx.fillRect(0, 0, w, h);
-  ctx.strokeStyle = "rgba(227,198,142,.45)"; ctx.lineWidth = 1;
-  for (const k of [1, 0.78, 0.5]) {
-    ctx.beginPath(); ctx.arc(cx, cy, r * k, 0, Math.PI * 2); ctx.stroke();
-  }
-  ctx.strokeStyle = "rgba(126,214,205,.5)";
-  for (let i = 0; i < 12; i++) {
-    const a = i * Math.PI / 6 + t * 0.15;
-    ctx.beginPath();
-    ctx.moveTo(cx + Math.cos(a) * r * 0.86, cy + Math.sin(a) * r * 0.86);
-    ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
-    ctx.stroke();
-  }
-  ctx.strokeStyle = "rgba(243,201,105,.95)"; ctx.lineWidth = 5; ctx.lineCap = "round";
-  ctx.beginPath(); ctx.moveTo(cx, cy - r * 0.42); ctx.lineTo(cx, cy + r * 0.46); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(cx - r * 0.26, cy - r * 0.1); ctx.lineTo(cx + r * 0.26, cy - r * 0.1); ctx.stroke();
-}
-// Al cerrar el widget (o si no llega a abrirse) se detienen el dibujo a 15 fps y la pista del canvas.
-function cerrarPip() {
-  clearInterval(pipTimer);
-  pipVideo?.srcObject?.getTracks().forEach((t) => t.stop());
-  pipVideo = pipCanvas = pipTimer = null;
-}
-async function alternarWidget() {
-  try {
-    if (document.pictureInPictureElement) { await document.exitPictureInPicture(); return; }
-    if (!document.pictureInPictureEnabled || !HTMLVideoElement.prototype.requestPictureInPicture) {
-      toast("Este navegador no permite el widget flotante.", "error"); return;
-    }
-    if (!pipCanvas) {
-      pipCanvas = document.createElement("canvas");
-      pipCanvas.width = 320; pipCanvas.height = 320;
-      dibujarSelloPip();
-      pipTimer = setInterval(dibujarSelloPip, 66);
-    }
-    if (!pipVideo) {
-      pipVideo = document.createElement("video");
-      pipVideo.muted = true; pipVideo.playsInline = true;
-      pipVideo.srcObject = pipCanvas.captureStream(15);
-      pipVideo.addEventListener("leavepictureinpicture", cerrarPip, { once: true });
-    }
-    await pipVideo.play();
-    await pipVideo.requestPictureInPicture();
-    sonar("aviso");
-    toast("Widget flotante activo. Ciérralo con el botón de Picture-in-Picture.", "ok", 4000);
-  } catch (error) {
-    if (!document.pictureInPictureElement) cerrarPip();
-    toast("No pude abrir el widget: " + error.message, "error");
-  }
-}
-
 async function alternarPantalla() {
   try {
     if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
@@ -1438,7 +1440,7 @@ async function alternarPantalla() {
   }
 }
 $("#btnPantalla")?.addEventListener("click", alternarPantalla);
-$("#btnWidget")?.addEventListener("click", alternarWidget);
+$("#btnWidget")?.addEventListener("click", () => (consolaAbierta() ? cerrarConsola() : abrirConsola("compacto")));
 
 async function cerrarSesion() {
   if (!(await confirmar("Cerrar sesión", "Tu información queda guardada en esta computadora. Puedes volver a entrar con tu nombre.", "Cerrar sesión"))) return;

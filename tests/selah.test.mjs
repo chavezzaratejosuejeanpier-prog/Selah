@@ -222,3 +222,13 @@ test("repaso SM-2 aumenta intervalos y reinicia al olvidar", () => {
   assert.equal(tarjetasPendientes(filas, ahora).length, 1);
   assert.equal(esDominada({ fase: 3 }), true);
 });
+
+test("núcleo local: saludo con «¿cómo estás?» y fecha/hora reales, sin «no puedo responder»", async () => {
+  const { responderLocal } = await import("../lib/local-ai.mjs");
+  for (const m of ["Hola cela, ¿cómo estás?", "hola selah", "Buenas noches"]) assert.equal(responderLocal({ mensaje: m }).intencion, "saludo", m);
+  for (const m of ["¿Qué fecha estamos?", "¿Qué hora es?", "que dia es hoy"]) {
+    const r = responderLocal({ mensaje: m, nombre: "Ana" });
+    assert.equal(r.intencion, "fecha", m);
+    assert.match(r.texto, new RegExp(String(new Date().getFullYear())));
+  }
+});

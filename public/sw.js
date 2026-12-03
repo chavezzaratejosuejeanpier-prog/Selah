@@ -2,11 +2,11 @@
 // Estrategia: network-first con fallback a caché. Así nunca se sirve JS viejo
 // mientras hay conexión, y la PWA sigue funcionando sin red.
 // Cambiar en cada entrega con JS/CSS nuevos: reinstala y precarga todo junto (offline no mezcla versiones de módulos).
-const CACHE = "selah-v4.0.0-prototype";
+const CACHE = "selah-v4.1.0-prototype";
 const ESTATICOS = [
   "/", "/index.html", "/style.css", "/favicon.svg", "/icono.svg",
   "/js/app.js", "/js/core.js", "/js/data.js", "/js/voice.js", "/js/sound.js",
-  "/js/sphere.js", "/js/map.js", "/js/fuentes.js",   "/js/capacidades-ui.js", "/js/estados.js", "/js/intel-plan.js", "/js/protocolo.js",
+  "/js/sphere.js", "/js/map.js", "/js/fuentes.js",   "/js/capacidades-ui.js", "/js/estados.js", "/js/intel-plan.js", "/js/protocolo.js", "/js/consola.js",
   "/js/voice/wake-word.js", "/js/voice/activity.js", "/js/voice/commands.js",
   "/js/voice/audio-queue.js", "/js/voice/narrator.js", "/js/voice/providers.js",
   "/js/voice/diagnostics.js", "/js/voice/turn-manager.js", "/js/voice/recognition.js",

@@ -115,3 +115,17 @@ test("frontend: ningún módulo itera $() (un solo elemento) donde hace falta $$
   const malos = archivos.filter((f) => /for \(const \w+ of \$\(/.test(fs.readFileSync(new URL(f.replaceAll("\\", "/"), dir), "utf8")));
   assert.deepEqual(malos, []);
 });
+
+test("4.1 consola: etiqueta todos los estados reales, sin segundo SSE ni micrófono automático", async () => {
+  const fs = await import("node:fs");
+  const { ESTADOS } = await import("../public/js/estados.js");
+  const { ETIQUETAS, flotanteDisponible } = await import("../public/js/consola.js");
+  for (const e of ESTADOS) assert.ok(ETIQUETAS[e.toLowerCase()], `etiqueta para ${e}`);
+  assert.equal(flotanteDisponible(), false, "sin Document PiP no se ofrece ventana flotante");
+  const js = fs.readdirSync(new URL("../public/js", import.meta.url), { recursive: true }).filter((f) => f.endsWith(".js"))
+    .map((f) => fs.readFileSync(new URL(`../public/js/${f.replaceAll("\\", "/")}`, import.meta.url), "utf8")).join("\n");
+  assert.equal(js.match(/new EventSource\(/g).length, 1, "una sola conexión SSE por pestaña");
+  const consola = fs.readFileSync(new URL("../public/js/consola.js", import.meta.url), "utf8");
+  assert.equal(consola.match(/alternarVoz/g).length, 1, "el micrófono solo se abre desde el botón");
+  assert.ok(!/iniciarEscucha|getUserMedia/.test(consola));
+});

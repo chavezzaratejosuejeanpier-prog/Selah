@@ -9,6 +9,7 @@ import {
   cargando, vacio
 } from "../core.js";
 import { crearEsfera } from "../sphere.js";
+import { abrirConsola } from "../consola.js";
 
 function etiquetaEstadoSelah(valor) {
   return ({ idle: "En espera", listening: "Escuchando", processing: "Procesando", speaking: "Hablando",
@@ -35,6 +36,7 @@ export async function nucleo(root, ctx) {
 // ==========================================================
 async function conversacion(root, ctx) {
   ctx.acciones(`
+    <button class="btn btn--chico" id="nucleoInmersivo">${icono("spark", 14)} Modo inmersivo</button>
     <button class="btn btn--chico" id="nucleoLimpiar">${icono("trash", 14)} Limpiar</button>
     <button class="btn btn--oro btn--chico" id="nucleoHablar">${icono("micro", 14)} Hablar</button>
   `);
@@ -185,6 +187,7 @@ async function conversacion(root, ctx) {
   });
 
   $("#nucleoLimpiar")?.addEventListener("click", () => $("#btnLimpiarChat")?.click());
+  $("#nucleoInmersivo")?.addEventListener("click", () => abrirConsola("inmersivo"));
 }
 
 // ==========================================================

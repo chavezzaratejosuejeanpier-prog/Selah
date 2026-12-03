@@ -80,7 +80,7 @@ import {
 
 const RAIZ = path.dirname(fileURLToPath(import.meta.url));
 const PUBLICO = path.join(RAIZ, "public");
-const VERSION = "4.0.0-prototype";
+const VERSION = "4.1.0-prototype";
 const INICIO = Date.now();
 
 cargarEnv(RAIZ);
@@ -307,6 +307,7 @@ const PREFS_DEFECTO = {
   wakeWord: "selah",
   manosLibres: false,
   saludoVoz: true,
+  briefing: true,
   leerRespuestas: true,
   notificaciones: true,
   ciudad: env("DEFAULT_CITY") || "Piura",
