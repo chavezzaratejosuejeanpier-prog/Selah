@@ -1248,13 +1248,64 @@ function itemsBusqueda() {
       tipo: "herramienta", titulo: h.nombre, desc: h.categoria, icono: "spark",
       nota: !h.disponible ? "no disponible" : !permitida ? "no permitida para tu rol" : h.aprobacion ? "requiere aprobación" : h.dependencia === "local" ? "local" : "externa",
       bloqueado: !h.disponible || !permitida,
-      ejecutar: () => { abrirTerminal(); const campo = $("#terminalTexto"); if (campo) { campo.value = `Usa ${h.nombre} para `; campo.focus(); } }
+      ejecutar: () => pedirParametros(h)
     });
   }
   for (const app of catalogoPaleta?.apps || []) {
     lista.push({ tipo: "aplicación", titulo: `Abrir ${app.nombre}`, desc: "Pide tu autorización antes de abrir", icono: "code", nota: "con aprobación", ejecutar: () => enviarMensaje(`abre ${app.nombre.toLowerCase()}`) });
   }
   return lista;
+}
+
+/**
+ * Herramienta elegida en la paleta: pide sus parámetros con controles según su esquema y deja la orden escrita en
+ * la terminal. Nunca la envía: la persona la revisa y pulsa Enter, y el chat aplica permisos, validación y aprobación.
+ */
+function pedirParametros(h) {
+  const dejarOrden = (texto) => {
+    abrirTerminal();
+    const campo = $("#terminalTexto");
+    if (campo) { campo.value = texto; campo.focus(); }
+  };
+  const props = Object.entries(h.parametros?.properties || {});
+  if (!props.length) return dejarOrden(`Usa ${h.nombre} para `);
+  const requeridos = new Set(h.parametros.required || []);
+  const control = ([clave, p]) => {
+    const id = `param-${clave}`;
+    const req = requeridos.has(clave) ? " required" : "";
+    const entrada = Array.isArray(p.enum)
+      ? `<select id="${id}" name="${esc(clave)}"${req}>${req ? "" : `<option value="">—</option>`}${p.enum.map((v) => `<option>${esc(v)}</option>`).join("")}</select>`
+      : p.type === "boolean"
+        ? `<select id="${id}" name="${esc(clave)}"><option value="">—</option><option value="true">sí</option><option value="false">no</option></select>`
+        : ["number", "integer"].includes(p.type)
+          ? `<input id="${id}" name="${esc(clave)}" type="number"${p.minimum !== undefined ? ` min="${p.minimum}"` : ""}${p.maximum !== undefined ? ` max="${p.maximum}"` : ""} step="${p.type === "integer" ? "1" : "any"}"${req}>`
+          : `<input id="${id}" name="${esc(clave)}" type="text" maxlength="${Number(p.maxLength) || 200}"${req}>`;
+    return `<label class="campo" for="${id}">${esc(clave)}${req ? " *" : ""}${p.description ? ` <small class="texto-tenue">${esc(p.description)}</small>` : ""}${entrada}</label>`;
+  };
+  modal({
+    titulo: h.nombre,
+    ancho: "460px",
+    cuerpo: `<p class="texto-tenue">${esc(h.descripcion || h.categoria || "")}${h.aprobacion ? " · pedirá tu autorización antes de ejecutarse" : ""}</p>
+      <form id="paramForm" novalidate>${props.map(control).join("")}</form>
+      <p id="paramError" class="error-campo" role="alert" aria-live="assertive"></p>`,
+    acciones: [
+      { texto: "Cancelar" },
+      {
+        texto: "Preparar orden", clase: "btn--oro",
+        onClick: (caja) => {
+          const form = caja.querySelector("#paramForm");
+          const invalido = [...form.elements].find((el) => !el.checkValidity());
+          if (invalido) {
+            caja.querySelector("#paramError").textContent = `Revisa «${invalido.name}»: ${invalido.validationMessage}`;
+            invalido.focus();
+            return false;
+          }
+          const valores = [...form.elements].filter((el) => el.value.trim()).map((el) => `${el.name}=${JSON.stringify(el.value.trim())}`);
+          dejarOrden(`Usa ${h.nombre}${valores.length ? ` con ${valores.join(", ")}` : ""}`);
+        }
+      }
+    ]
+  });
 }
 
 let catalogoPaleta = null;

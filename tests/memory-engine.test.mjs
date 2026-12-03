@@ -196,3 +196,30 @@ test("29-32. eliminados no se recuperan, categorías, settings y diagnóstico", 
   assert.equal(diag.vectorialActivo ?? diag.embeddings.vectorialActivo, false);
   assert.ok(a.id);
 });
+
+test("4.2 recuperación para el chat: pertinentes, raíz, contexto reciente, sin duplicados, sensibles ni otros usuarios", async () => {
+  const { seleccionarParaChat } = await import("../lib/memory/context.mjs");
+  const cfg = { mode: "EXPLICITA", use_in_chat: 1 };
+  guardar(77, "Mi canción favorita es Bohemian Rhapsody", { category: "interes" });
+  guardar(77, "Vivo en Piura con mi abuela");
+  guardar(77, "Llámame Josu", { category: "instruccion" });
+  guardar(77, "Estoy preparando el examen de cálculo", { category: "academica" });
+  store.crear(77, { contenido: "Mi diagnóstico médico es reservado", clave: "diag", category: "personal", sensitivity: "sensible" });
+  guardar(99, "Mis canciones de rock preferidas son de otro usuario");
+  const elegir = (consulta, relacionados = "") =>
+    seleccionarParaChat(retrieval.buscarSync({ userId: 77, consulta, limite: 20, relacionados }), cfg).map((r) => r.recuerdo.contenido);
+
+  const canciones = elegir("¿qué canciones me gustan?");
+  assert.ok(canciones.includes("Mi canción favorita es Bohemian Rhapsody"), "raíz: canciones → canción");
+  assert.ok(!canciones.includes("Vivo en Piura con mi abuela"), "lo no relacionado no viaja al proveedor");
+  assert.ok(canciones.includes("Llámame Josu"), "instrucciones personales siempre disponibles");
+  assert.ok(!canciones.some((c) => /otro usuario/.test(c)), "aislamiento por usuario");
+  assert.ok(!elegir("diagnóstico médico").some((c) => /diagnóstico/.test(c)), "sensible nunca en el contexto");
+  assert.ok(elegir("¿y cuándo es?", "estoy nervioso por el examen").includes("Estoy preparando el examen de cálculo"), "relación con turnos previos");
+  assert.deepEqual(seleccionarParaChat(retrieval.buscarSync({ userId: 77, consulta: "piura" }), { mode: "EXPLICITA", use_in_chat: 0 }), [], "use_in_chat desactivado");
+  const doble = retrieval.buscarSync({ userId: 77, consulta: "piura" });
+  assert.equal(seleccionarParaChat([...doble, ...doble], cfg).length, seleccionarParaChat(doble, cfg).length, "sin duplicados");
+  assert.equal(clasificarRecuerdo("Me apasiona la astronomía").categoria, "interes");
+  assert.equal(clasificarRecuerdo("Llámame Josu").categoria, "instruccion");
+  assert.equal(diagnostico.instantanea().busqueda, "TEXTUAL_PONDERADA", "no se presenta como FTS5 ni semántica");
+});

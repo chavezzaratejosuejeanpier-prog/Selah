@@ -34,8 +34,14 @@ const INTERVALO_MIN = FPS_MAX ? (1000 / FPS_MAX) * 0.8 : 0; // tolerancia: a 144
 export function crearEsfera(canvas) {
   if (!canvas) return { pulso() {}, setNivel() {}, setHablando() {}, setEstado() {}, destruir() {} };
   const ctx = canvas.getContext("2d");
-  const reducir = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const compacto = window.matchMedia("(max-width: 720px)");
+  // La ventana y el documento que MUESTRAN el lienzo (en la ventana flotante no son los de la app): su bucle de
+  // animación sigue activo aunque se minimice la pestaña principal. El estado se sigue leyendo de la app.
+  const doc = canvas.ownerDocument || document;
+  const vista = doc.defaultView || window;
+  const reducir = vista.matchMedia("(prefers-reduced-motion: reduce)");
+  const compacto = vista.matchMedia("(max-width: 720px)");
+  const pedirCuadro = vista.requestAnimationFrame ? vista.requestAnimationFrame.bind(vista) : requestAnimationFrame;
+  const cancelarCuadro = vista.cancelAnimationFrame ? vista.cancelAnimationFrame.bind(vista) : cancelAnimationFrame;
   const N = compacto.matches ? 74 : 110;
   const nodos = [];
   const enlaces = [];
@@ -105,7 +111,7 @@ export function crearEsfera(canvas) {
   observadorEstado.observe(document.body, { attributes: true, attributeFilter: ["data-estado"] });
 
   function medir() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(vista.devicePixelRatio || 1, 2);
     const caja = canvas.getBoundingClientRect();
     const ancho = Math.max(180, caja.width || 320);
     const alto = Math.max(180, caja.height || 320);
@@ -116,13 +122,13 @@ export function crearEsfera(canvas) {
   }
 
   let { ancho, alto } = medir();
-  const observadorTamano = new ResizeObserver(() => {
+  const observadorTamano = new (vista.ResizeObserver || ResizeObserver)(() => {
     ({ ancho, alto } = medir());
     if (reducir.matches) pintarQuieto();
   });
   observadorTamano.observe(canvas);
 
-  const observadorVista = new IntersectionObserver((entradas) => {
+  const observadorVista = new (vista.IntersectionObserver || IntersectionObserver)((entradas) => {
     visible = entradas[0]?.isIntersecting ?? true;
     if (visible) programar();
   }, { threshold: 0.05 });
@@ -256,7 +262,7 @@ export function crearEsfera(canvas) {
 
   function programar() {
     if (!activo || idRaf || reducir.matches) return;
-    idRaf = requestAnimationFrame(pintar);
+    idRaf = pedirCuadro(pintar);
   }
 
   // Movimiento por tiempo (k = cuadros de 60 Hz transcurridos): misma velocidad a 60, 144 o 30 Hz. Las constantes
@@ -264,7 +270,7 @@ export function crearEsfera(canvas) {
   function pintar(ahora) {
     idRaf = 0;
     if (!activo) return;
-    if (!visible || document.hidden) { ultimoCuadro = 0; return; } // se reanuda al volver a verse
+    if (!visible || doc.hidden) { ultimoCuadro = 0; return; } // se reanuda al volver a verse
     if (ultimoCuadro && ahora - ultimoCuadro < INTERVALO_MIN) { programar(); return; }
     const k = ultimoCuadro ? Math.min((ahora - ultimoCuadro) / (1000 / 60), 4) : 1;
     ultimoCuadro = ahora;
@@ -287,8 +293,8 @@ export function crearEsfera(canvas) {
   }
 
   function alVisibilidad() {
-    if (document.hidden) {
-      cancelAnimationFrame(idRaf);
+    if (doc.hidden) {
+      cancelarCuadro(idRaf);
       idRaf = 0;
     } else {
       programar();
@@ -296,14 +302,14 @@ export function crearEsfera(canvas) {
   }
   const alReducir = () => {
     if (reducir.matches) {
-      cancelAnimationFrame(idRaf);
+      cancelarCuadro(idRaf);
       idRaf = 0;
       pintarQuieto();
     } else {
       programar();
     }
   };
-  document.addEventListener("visibilitychange", alVisibilidad);
+  doc.addEventListener("visibilitychange", alVisibilidad);
   reducir.addEventListener?.("change", alReducir);
 
   if (reducir.matches) pintarQuieto();
@@ -332,12 +338,12 @@ export function crearEsfera(canvas) {
     get estado() { return estado; },
     destruir() {
       activo = false;
-      cancelAnimationFrame(idRaf);
+      cancelarCuadro(idRaf);
       idRaf = 0;
       observadorTamano.disconnect();
       observadorVista.disconnect();
       observadorEstado.disconnect();
-      document.removeEventListener("visibilitychange", alVisibilidad);
+      doc.removeEventListener("visibilitychange", alVisibilidad);
       reducir.removeEventListener?.("change", alReducir);
     }
   };

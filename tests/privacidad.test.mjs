@@ -97,3 +97,16 @@ test("chat: con AI_PROVIDER explícito, si ese proveedor falla no se salta a otr
   assert.equal(r.proveedor, "local");
   assert.ok(envios.length >= 1 && envios.every((u) => u.includes("generativelanguage.googleapis.com")), `solo Gemini: ${envios.join(", ")}`);
 });
+
+test("4.2 tokens: se informan solo cuando Gemini los devuelve (simulado), nunca estimados", async (t) => {
+  const original = globalThis.fetch;
+  const antes = { AI_PROVIDER: process.env.AI_PROVIDER, GEMINI_API_KEY: process.env.GEMINI_API_KEY };
+  let usage = { promptTokenCount: 321, candidatesTokenCount: 45, totalTokenCount: 366 };
+  globalThis.fetch = async () => new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: "Respuesta simulada" }] } }], ...(usage ? { usageMetadata: usage } : {}) }), { status: 200, headers: { "content-type": "application/json" } });
+  Object.assign(process.env, { AI_PROVIDER: "gemini", GEMINI_API_KEY: "clave-simulada-no-real" });
+  t.after(() => { globalThis.fetch = original; for (const [k, v] of Object.entries(antes)) if (v === undefined) delete process.env[k]; else process.env[k] = v; });
+  const r = await responderIA({ mensaje: "hola", nombre: "Ana", modulo: "Panel" });
+  assert.deepEqual(r.uso, { prompt: 321, salida: 45, total: 366 });
+  usage = null;
+  assert.equal((await responderIA({ mensaje: "hola", nombre: "Ana", modulo: "Panel" })).uso, null);
+});

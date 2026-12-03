@@ -295,3 +295,44 @@ test("rechaza, cancela y no autorizo nunca aprueban, aunque sean parciales o rep
   assert.equal(interpretarComandoVoz("rechaza rechaza")?.tipo, "RECHAZAR_AUTORIZACION");
   assert.equal(interpretarComandoVoz("cancela mi cita del lunes"), null, "sin pendiente no secuestra frases normales");
 });
+
+test("4.2 eco: la ventana dura toda la síntesis, tolera variaciones y conserva interrupciones reales", () => {
+  const s = crearSupresorEco();
+  s.registrar("Hola Ana, Selah está lista para ayudarte con tus tareas recuerdos y documentos", 0, 1000);
+  assert.equal(s.esEco("cela está lista para ayudarte con tus tareas", 20_000), true, "respuesta larga: sigue siendo eco a los 20 s");
+  assert.equal(s.enVentana(20_000), true);
+  assert.equal(s.esEco("detente por favor ahora mismo", 20_000), false, "interrupción real del usuario");
+  s.finalizar(30_000, 1000);
+  assert.equal(s.esEco("lista para ayudarte con tus tareas", 30_500), true, "cola del audio tras terminar");
+  assert.equal(s.enVentana(31_500), false, "fuera de la ventana se escucha todo");
+  assert.equal(s.esEco("lista para ayudarte con tus tareas", 31_500), false);
+});
+
+test("4.2 eco: un «sí» oído mientras SELAH habla nunca autoriza; después sí llega a la aprobación", async (t) => {
+  // Mocks de navegador: reconocimiento falso y documento mínimo. No hay micrófono ni audio reales.
+  const antes = { window: globalThis.window, document: globalThis.document, SR: globalThis.SpeechRecognition };
+  let rec = null;
+  const aprobaciones = [];
+  globalThis.window = globalThis;
+  globalThis.SpeechRecognition = class { constructor() { rec = this; } start() { this.onstart?.(); } stop() {} abort() {} };
+  globalThis.document = { getElementById: () => null, addEventListener() {}, hidden: false,
+    dispatchEvent: (e) => { if (e.type === "selah:autorizacion-voz") aprobaciones.push(e.detail); return true; } };
+  t.after(() => { for (const [k, v] of Object.entries({ window: antes.window, document: antes.document, SpeechRecognition: antes.SR })) if (v === undefined) delete globalThis[k]; else globalThis[k] = v; });
+
+  const { Voz } = await import(`../public/js/voice.js?eco=${Date.now()}`);
+  const errores = [];
+  const voz = new Voz({ alError: (e) => errores.push(e) });
+  voz._soloLocal = () => false;
+  voz.iniciarEscucha();
+  const oir = (texto) => rec.onresult({ resultIndex: 0, results: [Object.assign([{ transcript: texto }], { isFinal: true })] });
+
+  voz.supresorEco.registrar("¿Autorizas abrir la calculadora? Di sí o no.");
+  oir("sí");
+  assert.equal(aprobaciones.length, 0, "eco de la síntesis: no autoriza");
+  assert.match(errores.at(-1), /Aprobar/);
+  voz.supresorEco.finalizar(Date.now() - 5000, 0);
+  oir("sí");
+  assert.equal(aprobaciones.length, 1, "fuera de la ventana el usuario sí puede autorizar por voz");
+  oir("sí");
+  assert.equal(aprobaciones.length, 1, "el mismo final repetido de inmediato no se procesa dos veces");
+});

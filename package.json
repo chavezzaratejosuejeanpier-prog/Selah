@@ -1,6 +1,6 @@
 {
   "name": "selah-core",
-  "version": "4.1.0-prototype",
+  "version": "4.2.0-prototype",
   "private": true,
   "description": "SELAH · Centro de mando local con voz (ElevenLabs), módulos de bienestar, riesgo, aprendizaje y administración. Sin dependencias externas.",
   "type": "module",

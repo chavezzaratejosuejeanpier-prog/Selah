@@ -13,6 +13,7 @@ import { crearTurnManager } from "./voice/turn-manager.js";
 import { crearVoiceEngine } from "./voice/engine.js";
 import { estadoProveedoresVoz } from "./voice/providers.js";
 import { crearSupresorEco } from "./voice/echo.js";
+import { clasificarAutorizacion } from "./voice/commands.js";
 import { narrarRespuesta } from "./voice/narrator.js";
 
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -216,6 +217,7 @@ export class Voz {
   }
 
   _finHablar() {
+    this.supresorEco.finalizar();
     this.hablando = false;
     this.reproduciendo = false;
     this.detenerNivel();
@@ -318,6 +320,17 @@ export class Voz {
         if (this.vad) this.diagnostico.registrar({ actividad: this.vad.actualizar(0.05).activo });
       }
       if (final) {
+        // Chrome repite a veces el mismo final al reiniciar el reconocimiento: se procesa una sola vez.
+        const clave = normalizarTexto(final);
+        if (clave === this._ultimoFinal && Date.now() - this._ultimoFinalMs < 2500) return;
+        // Un «sí» oído mientras SELAH habla (o justo después) pudo salir de su propia voz: nunca autoriza.
+        if (this.supresorEco.enVentana() && clasificarAutorizacion(final) === "aprobar") {
+          this.diagnostico.error("aprobación por voz ignorada: posible eco de la síntesis");
+          this.alError("No tomé ese «sí» como autorización porque SELAH estaba hablando. Repítelo o usa el botón Aprobar.");
+          return;
+        }
+        this._ultimoFinal = clave;
+        this._ultimoFinalMs = Date.now();
         const salida = this.engine.procesarTranscripcion(final.trim());
         if (salida.tipo === "ACTIVACION") this.alTexto("", true);
       }

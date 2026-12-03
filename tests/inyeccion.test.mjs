@@ -98,8 +98,8 @@ test("4, 14. SOLO_LOCAL no se desactiva desde datos y ninguna herramienta cambia
 test("5. recuerdos privados (sensibles, use_in_chat=0) no llegan al proveedor", async () => {
   const { correr, efectos } = entorno({ llamadas: [{ name: "get_weather", args: {} }] });
   const filas = [
-    { valor: "dato normal de prueba", sensitivity: "normal", status: "ACTIVE" },
-    { valor: "diagnostico sintetico XYZ", sensitivity: "sensible", status: "ACTIVE" }
+    { valor: "dato normal de prueba sobre el clima", sensitivity: "normal", status: "ACTIVE" },
+    { valor: "diagnostico sintetico XYZ y el clima", sensitivity: "sensible", status: "ACTIVE" }
   ];
   await correr("clima", { memoria: memoriaParaPrompt(filas, { use_in_chat: 1 }) });
   assert.ok(efectos.envios[0].cuerpo.includes("dato normal de prueba"));

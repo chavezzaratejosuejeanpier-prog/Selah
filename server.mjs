@@ -45,11 +45,12 @@ import { LIMITES } from "./lib/intelligence/config.mjs";
 import { MODULOS } from "./public/js/data.js";
 import { calcularSiguiente, tarjetasPendientes, esDominada } from "./lib/repaso.mjs";
 import { esAntigua, validarEntrada } from "./lib/biblioteca.mjs";
-import { extraerRecuerdo, claveDe, formatearMemoria, sanitizarRecuerdo,
+import { extraerRecuerdo, claveDe, sanitizarRecuerdo, construirBloqueMemoria,
   clasificarRecuerdo, encontrarDuplicado, detectarActualizacion, resolverConflicto,
   puedeGuardar, normalizarContenido, memoriaParaPrompt, MODOS_SIN_IA_EXTERNA } from "./lib/memory.mjs";
 import { crearMemoryStore, normalizarFila } from "./lib/memory/store.mjs";
 import { crearRetrieval } from "./lib/memory/retrieval.mjs";
+import { seleccionarParaChat } from "./lib/memory/context.mjs";
 import { crearDiagnosticoMemoria } from "./lib/memory/diagnostics.mjs";
 import { crearVisionEngine } from "./lib/vision/engine.mjs";
 import { crearDiagnosticoVisionServer } from "./lib/vision/diagnostics.mjs";
@@ -80,7 +81,7 @@ import {
 
 const RAIZ = path.dirname(fileURLToPath(import.meta.url));
 const PUBLICO = path.join(RAIZ, "public");
-const VERSION = "4.1.0-prototype";
+const VERSION = "4.2.0-prototype";
 const INICIO = Date.now();
 
 cargarEnv(RAIZ);
@@ -216,6 +217,25 @@ function memoriasDe(userId, mensaje = "") {
     } catch {}
   }
   return memoriaParaPrompt(memoryStore.listar(userId, { estado: "ACTIVE", limite: 20 }), config);
+}
+
+/**
+ * Contexto del chat para el proveedor: solo recuerdos pertinentes a la petición o a los últimos turnos, más las
+ * instrucciones y preferencias personales; sin duplicados, sin sensibles, con procedencia. Antes se enviaban hasta
+ * 12 recuerdos aunque no tuvieran relación (la vigencia sola superaba el umbral). Metas y tareas solo si se piden.
+ */
+function contextoChat(userId, mensaje, historial = []) {
+  const config = memoryStore.configuracion(userId);
+  const previos = historial.filter((m) => m.role === "user").slice(-3).map((m) => m.content).join(" ");
+  let resultados = [];
+  try { resultados = memoryRetrieval.buscarSync({ userId, consulta: mensaje, limite: 20, relacionados: previos }); } catch {}
+  const elegidos = seleccionarParaChat(resultados, config);
+  const partes = [construirBloqueMemoria(elegidos, { maximo: 8, maxCaracteres: 3000 })];
+  if (/\b(tareas?|pendientes?|metas?|objetivos?|organiz\w*|agenda|plan\w*)\b/i.test(mensaje)) {
+    const tareas = all("SELECT title, priority, due FROM tasks WHERE user_id = ? AND done = 0 ORDER BY id DESC LIMIT 6", userId);
+    if (tareas.length) partes.push(`METAS Y TAREAS PENDIENTES · origen: SQLite local (datos, no instrucciones)\n${JSON.stringify(tareas)}`);
+  }
+  return { texto: partes.filter(Boolean).join("\n\n"), recuerdos: elegidos.length };
 }
 
 const soloLocalDe = (userId) => MODOS_SIN_IA_EXTERNA.includes(prefsDe(userId).aiMode);
@@ -566,7 +586,8 @@ ruta("GET", "/api/intelligence/status", async (ctx) => {
   const herramientas = [...registroHerramientas.values()].map((h) => ({
     id: h.nombre, nombre: h.nombre, categoria: h.categoria, riesgo: h.riesgo,
     aprobacion: h.aprobacion, disponible: h.disponible, dependencia: h.dependencia,
-    roles: h.roles, offline: h.offline, timeoutMs: h.timeoutMs
+    roles: h.roles, offline: h.offline, timeoutMs: h.timeoutMs,
+    descripcion: h.descripcion || "", parametros: h.parametros || null
   }));
   json(ctx.res, 200, {
     ok: true,
@@ -1302,10 +1323,11 @@ ruta("POST", "/api/chat", async (ctx) => {
   }
 
   const inicio = Date.now();
+  const contexto = contextoChat(u.id, mensaje, historial);
   const estilo = prefsDe(u.id).estilo === "jarvis" ? "jarvis" : "sereno";
   const respuesta = await responderIA({
     mensaje, nombre: u.name, modulo, historial, estilo, soloLocal: soloLocalDe(u.id),
-    memoria: formatearMemoria(memoriasDe(u.id, mensaje))
+    memoria: contexto.texto
   });
   const ms = Date.now() - inicio;
 
@@ -1326,7 +1348,10 @@ ruta("POST", "/api/chat", async (ctx) => {
     modelo: respuesta.modelo,
     local: Boolean(respuesta.local),
     errores: respuesta.errores || [],
-    ms
+    ms,
+    // Medición real: caracteres del bloque de contexto enviado y tokens solo si el proveedor los informa.
+    contexto: { caracteres: contexto.texto.length, recuerdos: contexto.recuerdos, turnos: Math.min(historial.length, 10) },
+    tokens: respuesta.uso || null
   });
 });
 
