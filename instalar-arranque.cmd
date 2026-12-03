@@ -8,25 +8,17 @@ echo   ==============================================
 echo        S E L A H   ·   ARRANQUE AUTOMÁTICO
 echo   ==============================================
 echo.
-echo   Crea una tarea de Windows que inicia SELAH
-echo   supervisado cada vez que inicias sesión.
+echo   Agrega SELAH supervisado a la carpeta Inicio de tu
+echo   usuario: arranca minimizado cada vez que entras a Windows.
 echo   No pide permisos de administrador.
 echo.
 
-where schtasks >nul 2>nul
+rem schtasks /SC ONLOGON exige administrador ("Acceso denegado"); la carpeta Inicio no.
+set "INICIO=%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup"
+> "%INICIO%\SELAH Local.cmd" echo @start "SELAH" /min "%~dp0iniciar-supervisado.cmd"
 if errorlevel 1 (
-  echo   [ERROR] No encontré schtasks.exe en este Windows.
-  pause
-  exit /b 1
-)
-
-schtasks /Create /TN "SELAH Local" /TR "\"%~dp0iniciar-supervisado.cmd\"" /SC ONLOGON /RL LIMITED /F
-if errorlevel 1 (
-  echo.
-  echo   [ERROR] No se pudo crear la tarea. Revisa permisos o
-  echo   ejecuta este archivo desde tu usuario habitual.
+  echo   [ERROR] No se pudo escribir en la carpeta Inicio.
 ) else (
-  echo.
   echo   Listo: SELAH se iniciará al entrar a Windows.
   echo   Para quitarlo: ejecuta desinstalar-arranque.cmd
 )
