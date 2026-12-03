@@ -111,7 +111,7 @@ AI_PROVIDER=auto</div>
     </div>
 
     <article class="tarjeta mt-16">
-      <header class="tarjeta__cab"><h3><span class="led"></span> IMPORTAR CONVERSACIONES</h3><span class="etiqueta-mini">LOCAL</span></header>
+      <header class="tarjeta__cab"><h3><span class="led"></span> IMPORTAR CONVERSACIONES</h3></header>
       <div class="tarjeta__cuerpo">
         <p class="texto-suave" style="font-size:.78rem">Puedes traer un historial exportado de Claude, ChatGPT o Copilot. Se guarda como una nota en <b>Mis conocimientos</b> (no se envía a ningún servidor).</p>
         <div class="fila mt-12">
@@ -193,7 +193,7 @@ async function musica(root, ctx) {
   root.innerHTML = `
     <div class="grid-2">
       <article class="tarjeta tarjeta--hud">
-        <header class="tarjeta__cab"><h3><span class="led"></span> YOUTUBE MUSIC</h3><span class="etiqueta-mini">ENLACE</span></header>
+        <header class="tarjeta__cab"><h3><span class="led"></span> YOUTUBE MUSIC</h3></header>
         <div class="tarjeta__cuerpo">
           <div class="campo"><label for="musicaBuscar">Buscar música o ambiente</label><input id="musicaBuscar" placeholder="Ej. piano para estudiar, lluvia suave, lo-fi"></div>
           <button class="btn btn--oro btn--bloque" id="musicaAbrir">${icono("music", 15)} Abrir búsqueda en YouTube Music</button>
@@ -375,7 +375,7 @@ async function desarrollo(root, ctx) {
   root.innerHTML = `
     <div class="grid-2">
       <article class="tarjeta tarjeta--hud">
-        <header class="tarjeta__cab"><h3><span class="led"></span> HERRAMIENTAS DE DESARROLLO</h3><span class="etiqueta-mini">DEV</span></header>
+        <header class="tarjeta__cab"><h3><span class="led"></span> HERRAMIENTAS DE DESARROLLO</h3></header>
         <div class="tarjeta__cuerpo">
           <div class="columna">
             ${ENLACES_DEV.map((e) => `<a class="comando" href="${e.url}" target="_blank" rel="noopener noreferrer">${icono("code", 14)} <span><b>${esc(e.nombre)}</b><small style="display:block;color:var(--tenue);font-size:.58rem">${esc(e.desc)}</small></span></a>`).join("")}
@@ -402,7 +402,7 @@ node server.mjs</div>
     </div>
 
     <article class="tarjeta mt-16">
-      <header class="tarjeta__cab"><h3><span class="led"></span> IMPORTAR HISTORIAL DE CLAUDE CODE / COPILOT</h3><span class="etiqueta-mini">LOCAL</span></header>
+      <header class="tarjeta__cab"><h3><span class="led"></span> IMPORTAR HISTORIAL DE CLAUDE CODE / COPILOT</h3></header>
       <div class="tarjeta__cuerpo">
         <p class="texto-suave" style="font-size:.78rem">Exporta la conversación desde tu herramienta (JSON o texto) y tráela aquí. Se guarda como nota buscable y SELAH puede usarla como memoria en tus prompts. No se ejecuta código ni se envían archivos.</p>
         <div class="fila mt-12">

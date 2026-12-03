@@ -10,6 +10,7 @@ import {
   toast, dona, colorAnimo, vacio, saludoHora, corto
 } from "../core.js";
 import { crearEsfera } from "../sphere.js";
+import { ETIQUETAS } from "../consola.js";
 
 const NOMBRES_PROVEEDOR = {
   anthropic: "Claude", openai: "ChatGPT", gemini: "Gemini", github: "Copilot", local: "Núcleo local"
@@ -19,7 +20,6 @@ export async function panel(root, ctx) {
   const nombre = (estado.usuario?.nombre || "").split(" ")[0];
   const indiceFrase = Math.floor(Date.now() / 86400000) % FRASES.length;
   const frase = FRASES[indiceFrase];
-  const fechaTexto = new Date().toLocaleDateString("es-PE", { weekday: "long", day: "numeric", month: "long" });
   const esAdmin = estado.usuario?.rol === "admin";
 
   ctx.acciones("");
@@ -32,18 +32,10 @@ export async function panel(root, ctx) {
           <h1>${esc(saludoHora())}, <em>${esc(nombre)}.</em></h1>
           <p class="mando-hero__guia" id="panelGuia">${esc(guiaDelMomento())}</p>
           <div class="mando-hero__acciones">
-            <span class="chip chip--cel">${icono("reloj", 12)} ${esc(fechaTexto)}</span>
             <button class="btn btn--chico" id="panelRefrescar">${icono("refresh", 14)} Actualizar</button>
             <button class="btn btn--oro" data-ir="nucleo/conversacion">${icono("micro", 15)} Hablar con SELAH</button>
             <button class="btn" data-ir="feria/crisis">${icono("spark", 15)} Abrir modo feria</button>
             ${esAdmin ? `<button class="btn btn--fantasma" data-ir="administracion/datos">${icono("database", 15)} Base de datos</button>` : ""}
-          </div>
-          <div class="mando-hero__datos">
-            <span><small>Proveedor IA</small><b class="cyan" id="tProviders">Núcleo local</b></span>
-            <span><small>Base de datos</small><b id="tDb">SQLite</b></span>
-            <span><small>Latencia de voz</small><b class="cyan" id="tLatencia">—</b></span>
-            <span><small>Sesión local</small><b id="tSesion">—</b></span>
-            <span><small>Canal de entrada</small><b id="tVoz">Voz & texto</b></span>
           </div>
         </div>
         <div class="mando-esfera">
@@ -63,7 +55,6 @@ export async function panel(root, ctx) {
         <article class="mando-bloque mando-bloque--prioridad">
           <div class="mando-bloque__cab">
             <h3>${icono("check", 13)} Prioridades del día</h3>
-            <span class="etiqueta-mini">METAS</span>
           </div>
           <div class="mando-bloque__cuerpo">
             <div class="meta-barra">
@@ -82,7 +73,6 @@ export async function panel(root, ctx) {
         <article class="mando-bloque">
           <div class="mando-bloque__cab">
             <h3>${icono("spark", 13)} Actividad reciente</h3>
-            <span class="etiqueta-mini live">LIVE</span>
           </div>
           <div class="mando-bloque__cuerpo">
             <div class="feed" id="panelFeed">
@@ -104,7 +94,6 @@ export async function panel(root, ctx) {
         <article class="mando-bloque">
           <div class="mando-bloque__cab">
             <h3>${icono("reloj", 13)} Próximos eventos</h3>
-            <span class="etiqueta-mini">AGENDA</span>
           </div>
           <div class="mando-bloque__cuerpo">
             <div class="lista-eventos" id="panelEventos">
@@ -123,21 +112,14 @@ export async function panel(root, ctx) {
         <article class="mando-bloque">
           <div class="mando-bloque__cab">
             <h3>${icono("cerebro", 13)} Telemetría del núcleo</h3>
-            <span class="etiqueta-mini">SEC // 01</span>
           </div>
           <div class="mando-bloque__cuerpo">
             <ul class="telemetria">
               <li><span class="t-izq"><span class="t-ico">${icono("cerebro", 13)}</span>Núcleo IA</span><b class="t-val cyan" id="tProviders2">Núcleo local</b></li>
               <li><span class="t-izq"><span class="t-ico">${icono("database", 13)}</span>Base de datos</span><b class="t-val" id="tDb2">SQLite</b></li>
-              <li><span class="t-izq"><span class="t-ico">${icono("onda", 13)}</span>Latencia de voz</span><b class="t-val cyan" id="tLatencia2">—</b></li>
-              <li><span class="t-izq"><span class="t-ico">${icono("escudo", 13)}</span>Protocolo activo</span><b class="t-val oro">Modo serenidad</b></li>
               <li><span class="t-izq"><span class="t-ico">${icono("musica", 13)}</span>Sesión local</span><b class="t-val cyan" id="tSesion2">—</b></li>
               <li><span class="t-izq"><span class="t-ico">${icono("micro", 13)}</span>Canal de entrada</span><b class="t-val" id="tVoz2">Voz & texto</b></li>
             </ul>
-            <div class="fila mt-12">
-              <span class="chip chip--ok">${icono("candado", 11)} Local-first</span>
-              <span class="chip">Sin nube obligatoria</span>
-            </div>
           </div>
         </article>
 
@@ -145,7 +127,6 @@ export async function panel(root, ctx) {
         <article class="mando-bloque">
           <div class="mando-bloque__cab">
             <h3>${icono("link", 13)} Proveedores</h3>
-            <span class="etiqueta-mini">SECURE</span>
           </div>
           <div class="mando-bloque__cuerpo">
             <div class="proveedores" id="panelProveedores">
@@ -199,7 +180,6 @@ export async function panel(root, ctx) {
         <article class="mando-bloque">
           <div class="mando-bloque__cab">
             <h3>${icono("grid", 13)} Módulos activos</h3>
-            <span class="etiqueta-mini">ATAJOS</span>
           </div>
           <div class="mando-bloque__cuerpo">
             <div class="mando-modulos">
@@ -223,7 +203,6 @@ export async function panel(root, ctx) {
         <article class="mando-bloque">
           <div class="mando-bloque__cab">
             <h3>${icono("spark", 13)} Comandos rápidos</h3>
-            <span class="etiqueta-mini">INSTANT</span>
           </div>
           <div class="mando-bloque__cuerpo">
             <div class="comandos">
@@ -348,24 +327,13 @@ export async function panel(root, ctx) {
   if (salud) {
     const activas = Object.entries(salud.ia?.claves || {}).filter(([, v]) => v).map(([k]) => NOMBRES_PROVEEDOR[k] || k);
     const texto = activas.length ? activas.join(", ") : "Núcleo local";
-    $("#tProviders", root).textContent = texto;
     $("#tProviders2", root).textContent = texto;
-    $("#tDb", root).textContent = salud.baseDatos?.motor?.includes("SQLite") ? "SQLite conectada" : "Conectada";
-    $("#tDb2", root).textContent = "SQLite local";
-  }
-  const latencia = Number(estado.latenciaVoz) || null;
-  if (latencia) {
-    $("#tLatencia", root).textContent = `${latencia} ms`;
-    $("#tLatencia2", root).textContent = `${latencia} ms`;
+    $("#tDb2", root).textContent = salud.baseDatos?.motor?.includes("SQLite") ? "SQLite local" : "Conectada";
   }
   if (estadoSistema?.ok) {
     const sesion = `${estadoSistema.mensajes} mensajes · ${estadoSistema.uptimeSeg}s activo`;
-    $("#tSesion", root).textContent = sesion;
     $("#tSesion2", root).textContent = sesion;
-    $("#tVoz", root).textContent = estadoSistema.voz === "ElevenLabs" ? "Voz ElevenLabs" : "Voz del navegador";
     $("#tVoz2", root).textContent = estadoSistema.voz === "ElevenLabs" ? "Voz ElevenLabs" : "Voz del navegador";
-    $("#tDb", root).textContent = "SQLite local";
-    $("#tDb2", root).textContent = "SQLite local";
   }
 
   // Medidores
@@ -611,7 +579,7 @@ export async function panel(root, ctx) {
   if (progreso?.totales) {
     $("#panelRol", root).textContent = progreso.racha > 0 ? `Racha de ${progreso.racha} día${progreso.racha === 1 ? "" : "s"}` : "Ayuda y guía";
   }
-  $("#panelEstado", root).textContent = (document.body.dataset.estado || "idle").toUpperCase().replace("_", " ");
+  $("#panelEstado", root).textContent = (ETIQUETAS[document.body.dataset.estado] || ETIQUETAS.idle).toUpperCase();
 }
 
 function guiaDelMomento() {

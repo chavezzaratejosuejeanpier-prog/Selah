@@ -109,7 +109,7 @@ function pintarIconosBase() {
   $("#icoAvisos").innerHTML = icono("bell", 18);
   $("#icoTerminal").innerHTML = icono("doc", 15);
   $("#icoWidget").innerHTML = icono("grid", 15);
-  $("#icoPantalla").innerHTML = icono("grid", 15);
+  $("#icoPantalla").innerHTML = icono("expandir", 15);
   $("#icoPaleta").innerHTML = icono("search", 18);
   $("#btnMenu").innerHTML = icono("menu", 20);
   $("#btnCerrarMenu").innerHTML = icono("close", 18);
@@ -376,7 +376,6 @@ async function iniciarApp(datos) {
   $("#avatarMini").textContent = iniciales(nombre) || "S";
   $("#nombreMini").textContent = nombre;
   $("#rolMini").textContent = estado.usuario.rol;
-  $("#dockSistema").textContent = `SISTEMA ${estado.usuario.rol === "admin" ? "ADMIN" : "LOCAL"}`;
 
   aplicarTema(estado.prefs.tema || localStorage.getItem("selah-tema") || "noche");
   aplicarEstilo(estado.prefs.estilo);
@@ -416,7 +415,7 @@ async function iniciarApp(datos) {
     const frase = primerIngreso
       ? `${saludoHora()}, ${nombre}. Soy SELAH. Este espacio es tuyo y vive en tu computadora. ¿Por dónde empezamos?`
       : `${saludoHora()}, ${nombre}. Todo listo. ¿Revisamos tu día?`;
-    toast(frase, "ok", 6000);
+    if (primerIngreso) toast(frase, "ok", 6000);
     if (estado.capacidades.chat !== false) api("/api/chat/saludo", { method: "POST", body: { texto: frase } }).catch(() => {});
     if (estado.prefs.saludoVoz !== false) setTimeout(() => voz?.hablar(frase), 700);
   }
@@ -528,7 +527,7 @@ async function navegar() {
     ${esPanel ? "" : `
       <header class="vista__cab">
         <div class="vista__titulos">
-          <span class="eyebrow">${esc(modulo.codigo)} · ${esc(modulo.nombre)}</span>
+          <span class="eyebrow">${esc(modulo.nombre)}</span>
           <h2>${esc(tab.nombre)}</h2>
           <p>${esc(tab.desc)}</p>
         </div>
@@ -706,12 +705,6 @@ function actualizarEstadoSistema() {
   api("/api/status")
     .then((datos) => {
       if (!datos?.ok) return;
-      const dockSistema = $("#dockSistema");
-      const dockFrec = $("#dockFrec");
-      const latEstado = $("#latEstado");
-      if (dockSistema) dockSistema.textContent = `SELAH v${datos.version} · LOCAL`;
-      if (dockFrec) dockFrec.textContent = `IA: ${String(datos.proveedor || "local").toUpperCase()}`;
-      if (latEstado) latEstado.textContent = `SISTEMA LOCAL · ${datos.mensajes} msgs`;
       const srv = $("#estadoServidor");
       if (srv) { const b = srv.querySelector("b"); if (b) b.textContent = "Servidor local"; srv.dataset.tono = "ok"; }
       const prov = $("#estadoProveedor");
@@ -772,8 +765,6 @@ function actualizarEstadoVoz() {
       estado.voz = { ...(estado.voz || {}), ...datos };
       // Si no hay clave, no volvemos a preguntarle al servidor: voz del navegador directo.
       if (voz && datos.configurada === false) voz.sinEleven = true;
-      $("#latVoz").textContent = datos.configurada ? "VOZ: ELEVENLABS" : "VOZ: NAVEGADOR";
-      $("#dockLatencia").textContent = datos.configurada ? "VOZ PREMIUM" : "IA LOCAL";
     })
     .catch(() => {});
 }
@@ -1013,7 +1004,6 @@ async function enviarMensaje(texto, { tipo = "text" } = {}) {
   estado.maquina?.cambiar("PROCESSING");
   agregarMensaje("user", limpio);
   const quitarEscribiendo = burbujaEscribiendo();
-  const inicio = performance.now();
 
   try {
     const datos = await api("/api/chat", {
@@ -1035,9 +1025,6 @@ async function enviarMensaje(texto, { tipo = "text" } = {}) {
     }
     if (datos.orchestrado) agregarPlan(datos);
     actualizarProveedor(datos);
-    const ms = Math.round(performance.now() - inicio);
-    const latencia = $("#dockLatencia");
-    if (latencia) latencia.textContent = `${ms} ms`;
     if (estado.prefs.leerRespuestas !== false) voz?.hablar(datos.respuesta);
     if (datos.local && !sessionStorage.getItem("selah-aviso-local")) {
       sessionStorage.setItem("selah-aviso-local", "1");
@@ -1071,8 +1058,6 @@ function actualizarProveedor(datos) {
   const nodo = $("#terminalProveedor");
   if (nodo) nodo.textContent = `${nombres[datos.proveedor] || datos.proveedor} · ${datos.modelo || ""}`;
   estado.proveedor = datos.proveedor;
-  const dock = $("#dockLatencia");
-  if (dock && datos.proveedor !== "local") dock.textContent = (nombres[datos.proveedor] || datos.proveedor).toUpperCase();
 }
 
 function abrirTerminal() {
@@ -1514,8 +1499,10 @@ function recordarPausa() {
   toast("Llevas un buen rato. Pausa de 2 minutos: mira lejos, suelta los hombros y respira.", "info", 8000);
 }
 
+let recargaPendiente = false;
 document.addEventListener("selah:sin-sesion", (evento) => {
-  if (!$("#app").hidden) {
+  if (!$("#app").hidden && !recargaPendiente) {
+    recargaPendiente = true;
     const inactivo = evento.detail?.codigo === "INACTIVO";
     toast(inactivo
       ? "Sesión bloqueada por inactividad. Vuelve a entrar con tu PIN."

@@ -17,7 +17,7 @@ function pendientes(tarjetas) {
 }
 
 export async function repaso(root, ctx) {
-  ctx.acciones(`<span class="chip chip--cel">${icono("libro", 12)} SM-2 LOCAL</span>`);
+  ctx.acciones("");
   root.innerHTML = cargando("Preparando tus tarjetas…");
   try {
     const datos = await api("/api/flashcards");
@@ -42,7 +42,7 @@ function pintar(root, datos) {
 
     <div class="grid-2 mt-16">
       <article class="tarjeta tarjeta--hud">
-        <header class="tarjeta__cab"><h3><span class="led"></span> NUEVA TARJETA</h3><span class="etiqueta-mini">LOCAL</span></header>
+        <header class="tarjeta__cab"><h3><span class="led"></span> NUEVA TARJETA</h3></header>
         <div class="tarjeta__cuerpo">
           <div class="campo"><label for="flashFrente">Pregunta o concepto</label>
             <input id="flashFrente" maxlength="300" placeholder="Ej. ¿Qué es la mitosis?"></div>

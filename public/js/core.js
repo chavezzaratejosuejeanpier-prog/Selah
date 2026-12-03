@@ -191,7 +191,10 @@ export function iniciales(nombre = "") {
 export function toast(mensaje, tipo = "info", ms = 4200) {
   const caja = $("#toasts");
   if (!caja) return;
+  // Varias peticiones que fallan a la vez daban el mismo aviso apilado: se muestra una sola vez mientras está visible.
+  if ([...caja.children].some((t) => t.dataset.mensaje === String(mensaje))) return;
   const el = document.createElement("div");
+  el.dataset.mensaje = String(mensaje);
   el.className = `toast toast--${tipo}`;
   el.setAttribute("role", "status");
   el.innerHTML = `${icono(tipo === "error" ? "alerta" : tipo === "ok" ? "check" : "spark", 16)}
@@ -416,7 +419,7 @@ export function cabecera(modulo, tab, acciones = "") {
   return `
     <header class="vista__cab">
       <div class="vista__titulos">
-        <span class="eyebrow">${esc(modulo.codigo)} · ${esc(modulo.nombre)}</span>
+        <span class="eyebrow">${esc(modulo.nombre)}</span>
         <h2>${esc(tab?.nombre || modulo.nombre)}</h2>
         <p>${esc(tab?.desc || modulo.desc)}</p>
       </div>

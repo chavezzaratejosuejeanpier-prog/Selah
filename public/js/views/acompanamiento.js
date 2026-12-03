@@ -477,7 +477,7 @@ async function rutinas(root, ctx) {
     root.innerHTML = `
       <div class="grid-2">
         <article class="tarjeta">
-          <header class="tarjeta__cab"><h3><span class="led"></span> PLANTILLA POR NIVEL</h3><span class="etiqueta-mini">RUTINA SANA</span></header>
+          <header class="tarjeta__cab"><h3><span class="led"></span> PLANTILLA POR NIVEL</h3></header>
           <div class="tarjeta__cuerpo">
             <div class="segmento" id="nivelSegmento" role="group" aria-label="Nivel académico">
               ${Object.entries(PLANTILLAS_RUTINA).map(([id, p]) => `<button data-nivel="${id}" class="${id === nivel ? "on" : ""}">${esc(p.titulo.split("·")[1].trim())}</button>`).join("")}

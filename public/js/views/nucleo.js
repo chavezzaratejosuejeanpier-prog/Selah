@@ -39,7 +39,6 @@ async function conversacion(root, ctx) {
   ctx.acciones(`
     <button class="btn btn--chico" id="nucleoInmersivo">${icono("spark", 14)} Modo inmersivo</button>
     <button class="btn btn--chico" id="nucleoLimpiar">${icono("trash", 14)} Limpiar</button>
-    <button class="btn btn--oro btn--chico" id="nucleoHablar">${icono("micro", 14)} Hablar</button>
   `);
 
   const proveedor = estado.voz?.configurada ? "ElevenLabs" : "Voz del navegador";
@@ -48,9 +47,6 @@ async function conversacion(root, ctx) {
       <article class="tarjeta chat-grande nucleo-chat">
         <header class="tarjeta__cab">
           <h3><span class="led"></span> CONVERSACIÓN ABIERTA</h3>
-          <div class="tarjeta__acciones">
-            <span class="chip chip--cel" id="nucleoCanal">TEXTO & VOZ</span>
-          </div>
         </header>
         <div class="tarjeta__cuerpo">
           <div class="chat-log js-chat-log chat-log--alto" id="chatNucleo" aria-live="polite"></div>
@@ -67,14 +63,12 @@ async function conversacion(root, ctx) {
 
       <aside class="nucleo-columna">
         <article class="tarjeta tarjeta--hud">
-          <header class="tarjeta__cab"><h3><span class="led"></span> ESTADO DEL NÚCLEO</h3><span class="etiqueta-mini">HUD</span></header>
+          <header class="tarjeta__cab"><h3><span class="led"></span> ESTADO DEL NÚCLEO</h3></header>
           <div class="tarjeta__cuerpo">
             <div class="hud-panel__esfera"><canvas id="esferaNucleo" aria-label="Esfera de estado del núcleo"></canvas></div>
             <div class="hud-linea"><span>Estado</span><b id="hudEstadoNucleo" class="ok">En espera</b></div>
-            <div class="hud-linea"><span>Proveedor</span><b>${esc(proveedor)}</b></div>
-            <div class="hud-linea"><span>Canal</span><b>Texto & voz</b></div>
+            <div class="hud-linea"><span>Voz</span><b>${esc(proveedor)}</b></div>
             <div class="hud-linea"><span>Memoria</span><b>${(estado.historial || []).length} mensajes</b></div>
-            <div class="hud-linea"><span>Privacidad</span><b>Local + API</b></div>
             <p class="hud-aviso mt-8">La esfera reacciona al estado real de SELAH: escucha, procesa, habla o espera.</p>
           </div>
         </article>
@@ -98,12 +92,10 @@ async function conversacion(root, ctx) {
         </article>
 
         <article class="tarjeta tarjeta--contexto">
-          <header class="tarjeta__cab"><h3><span class="led"></span> PARÁMETROS ACTIVOS</h3><span class="etiqueta-mini">CONTEXTO</span></header>
+          <header class="tarjeta__cab"><h3><span class="led"></span> PARÁMETROS ACTIVOS</h3></header>
           <div class="tarjeta__cuerpo">
             <div class="dato-linea"><span>Módulo</span><b>${esc(estado.moduloDef?.nombre || "Panel")}</b></div>
-            <div class="dato-linea"><span>Proveedor</span><b>${esc(proveedor)}</b></div>
             <div class="dato-linea"><span>Idioma</span><b>Español (PE)</b></div>
-            <div class="dato-linea"><span>Memoria</span><b>${(estado.historial || []).length} mensajes</b></div>
             <div class="dato-linea"><span>Máx. respuesta</span><b>140 palabras</b></div>
             <div class="dato-linea"><span>Privacidad</span><b>Local + API si hay clave</b></div>
             <div class="alerta alerta--oro mt-12">
@@ -150,7 +142,6 @@ async function conversacion(root, ctx) {
   });
 
   $("#nucleoMicro", root).addEventListener("click", () => window.SELAH?.alternarVoz());
-  $("#nucleoHablar")?.addEventListener("click", () => window.SELAH?.alternarVoz());
   $("#nucleoProbarVoz", root).addEventListener("click", () => {
     estado.vozApi?.hablar(`Hola, ${estado.usuario?.nombre || ""}. Soy SELAH. Así suena mi voz cuando te acompaño.`);
   });
@@ -538,7 +529,7 @@ ELEVENLABS_MODEL=eleven_multilingual_v2</div>
 // 3. PAUSA 4-4-4
 // ==========================================================
 async function pausa(root, ctx) {
-  ctx.acciones(`<span class="chip chip--cel">${icono("onda", 12)} RESPIRACIÓN GUIADA</span>`);
+  ctx.acciones("");
 
   root.innerHTML = `
     <div class="pausa-layout">

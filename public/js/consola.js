@@ -100,6 +100,9 @@ function crear() {
     nodo.dataset.estado = valor;
     nodo.querySelector("[data-c-estado]").textContent = ETIQUETAS[valor] || ETIQUETAS.idle;
     nodo.querySelector('[data-c="micro"]').setAttribute("aria-pressed", String(valor === "listening"));
+    const parar = nodo.querySelector('[data-c="interrumpir"]');
+    parar.disabled = !["listening", "speaking"].includes(valor);
+    parar.title = parar.disabled ? "Disponible mientras SELAH escucha o habla" : "Detener la escucha o la voz";
     esfera?.setEstado(valor);
     if (valor === "awaiting_approval") nodo.querySelector(".asistente__historial").open = true; // la tarjeta de aprobación está en el historial
   };

@@ -27,7 +27,7 @@ const VERSOS = [
 const TEMAS = ["calma", "temor", "esperanza", "decisiones", "trabajo", "estudio", "cansancio", "cuidado", "fortaleza", "tiempo"];
 
 export async function espiritual(root, ctx) {
-  ctx.acciones(`<span class="chip chip--cel">${icono("escudo", 12)} RESPETO & PRIVACIDAD</span>`);
+  ctx.acciones("");
   if (ctx.tab.id === "devocional") return devocional(root, ctx);
   if (ctx.tab.id === "lectura") return lectura(root, ctx);
   if (ctx.tab.id === "oracion") return oracion(root, ctx);
@@ -98,7 +98,7 @@ async function devocional(root, ctx) {
         </div>
       </article>
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3><span class="led"></span> REFLEXIÓN PARA TU DÍA</h3><span class="etiqueta-mini">IA / LOCAL</span></header>
+        <header class="tarjeta__cab"><h3><span class="led"></span> REFLEXIÓN PARA TU DÍA</h3></header>
         <div class="tarjeta__cuerpo">
           <div class="campo">
             <label for="devSituacion">¿Qué trayecto traes hoy? (opcional)</label>
@@ -149,7 +149,7 @@ async function lectura(root, ctx) {
         </div>
       </article>
       <article class="tarjeta tarjeta--hud">
-        <header class="tarjeta__cab"><h3><span class="led"></span> MÉTODO DE LECTURA</h3><span class="etiqueta-mini">SENCILLO</span></header>
+        <header class="tarjeta__cab"><h3><span class="led"></span> MÉTODO DE LECTURA</h3></header>
         <div class="tarjeta__cuerpo">
           <p class="texto-suave">Lee → subraya → parafrasea → aplica. Cuatro minutos bastan.</p>
           <div class="alerta mt-12"><span>${icono("escudo", 15)}</span><div>Si el pasaje no aparece en la memoria de SELAH, te lo dice y te sugiere buscarlo en tu Biblia. No inventa citas.</div></div>
@@ -188,7 +188,7 @@ async function oracion(root, ctx) {
   root.innerHTML = `
     <div class="grid-2">
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3><span class="led"></span> ORACIÓN BREVE</h3><span class="etiqueta-mini">TU TONO</span></header>
+        <header class="tarjeta__cab"><h3><span class="led"></span> ORACIÓN BREVE</h3></header>
         <div class="tarjeta__cuerpo">
           <div class="campo"><label for="oraIntencion">Intención</label><input id="oraIntencion" maxlength="180" placeholder="Ej. tranquilidad para mi examen"></div>
           <div class="campo mt-8">

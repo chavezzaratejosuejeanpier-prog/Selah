@@ -403,7 +403,7 @@ async function sistema(root, ctx) {
       </article>
 
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3><span class="led"></span> AYUDA Y DOCUMENTACIÓN</h3><span class="etiqueta-mini">SELAH LOCAL</span></header>
+        <header class="tarjeta__cab"><h3><span class="led"></span> AYUDA Y DOCUMENTACIÓN</h3></header>
         <div class="tarjeta__cuerpo">
           <details>
             <summary class="enlace">¿Cómo enciendo SELAH?</summary>

@@ -6,7 +6,7 @@
 import { $, $$, esc, api, estado, icono, toast, confirmar, hace, fecha, cargando } from "../core.js";
 
 export async function biblioteca(root, ctx) {
-  ctx.acciones(`<span class="chip chip--cel">${icono("libro", 12)} LEE SIN INTERNET</span>`);
+  ctx.acciones("");
   root.innerHTML = cargando("Abriendo tu biblioteca local…");
   try {
     const datos = await api("/api/biblioteca");
@@ -30,7 +30,7 @@ function pintar(root, entradas) {
       </article>
 
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3><span class="led"></span> CÓMO FUNCIONA</h3><span class="etiqueta-mini">LOCAL</span></header>
+        <header class="tarjeta__cab"><h3><span class="led"></span> CÓMO FUNCIONA</h3></header>
         <div class="tarjeta__cuerpo">
           <ol class="pasos">
             <li>El resumen se guarda en <b>selah.db</b>, no en la nube.</li>

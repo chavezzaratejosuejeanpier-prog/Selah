@@ -100,7 +100,7 @@ function postura(salud) {
 // 2. CONTRASEÑAS
 // ==========================================================
 async function contrasenas(root, ctx) {
-  ctx.acciones(`<span class="chip chip--cel">${icono("candado", 12)} 100% LOCAL</span>`);
+  ctx.acciones("");
   root.innerHTML = `
     <div class="grid-2">
       <article class="tarjeta tarjeta--hud">
@@ -125,7 +125,7 @@ async function contrasenas(root, ctx) {
 
       <aside class="columna">
         <article class="tarjeta">
-          <header class="tarjeta__cab"><h3><span class="led"></span> GENERADOR</h3><span class="etiqueta-mini">CRYPTO</span></header>
+          <header class="tarjeta__cab"><h3><span class="led"></span> GENERADOR</h3></header>
           <div class="tarjeta__cuerpo">
             <div class="fila">
               <button class="btn btn--oro" id="pwGenerar">${icono("spark", 15)} Generar contraseña</button>

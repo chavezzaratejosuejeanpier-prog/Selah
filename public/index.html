@@ -181,7 +181,7 @@
         </div>
         <div class="marca__texto">
           <strong>SELAH</strong>
-          <small>AI ASSISTANT · v4.3 PROTOTYPE</small>
+          <small>Asistente personal</small>
         </div>
         <button class="icono-btn marca__compactar" id="btnCompactar" aria-label="Compactar o expandir el menú" aria-pressed="false" title="Compactar menú">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/><path d="M9 6v12"/></svg>
@@ -194,8 +194,6 @@
       </div>
 
       <div class="lateral__pie">
-        <div class="lat-chip"><i class="punto"></i><span id="latEstado">SISTEMA LOCAL</span></div>
-        <div class="lat-chip lat-chip--cyan"><i class="punto"></i><span id="latVoz">VOZ: NAVEGADOR</span></div>
         <button class="usuario-mini" id="btnPerfil">
           <span class="avatar" id="avatarMini">S</span>
           <span class="usuario-mini__txt">
@@ -250,12 +248,6 @@
       <main id="vista" class="vista" tabindex="-1" aria-live="polite"></main>
 
       <div class="dock" id="dock">
-        <div class="dock__estado">
-          <span class="dock-dato"><i class="punto"></i><b id="dockSistema">SISTEMA LOCAL</b></span>
-          <span class="dock-dato"><i class="punto punto--oro"></i><b id="dockFrec">NÚCLEO LISTO</b></span>
-          <span class="dock-dato"><i class="punto punto--cyan"></i><b id="dockLatencia">VOZ NAVEGADOR</b></span>
-        </div>
-
         <div class="dock__centro">
           <div class="dock-onda" id="dockOnda" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
           <button id="btnVoz" class="btn-voz" aria-label="Hablar con SELAH" title="Hablar (Ctrl + Espacio)">
@@ -273,7 +265,7 @@
           <button class="btn-fantasma" id="btnTerminal" title="Abrir terminal de chat">
             <span id="icoTerminal"></span><span>Terminal</span>
           </button>
-          <button class="btn-fantasma" id="btnPantalla" title="Pantalla completa">
+          <button class="btn-fantasma" id="btnPantalla" title="Pantalla completa" aria-label="Pantalla completa">
             <span id="icoPantalla"></span>
           </button>
         </div>

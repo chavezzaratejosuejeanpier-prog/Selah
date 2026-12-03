@@ -40,7 +40,7 @@ async function apps(root, ctx) {
         </div>
       </article>
       <article class="tarjeta tarjeta--hud">
-        <header class="tarjeta__cab"><h3><span class="led"></span> SEGURIDAD</h3><span class="etiqueta-mini">SIEMPRE ACTIVA</span></header>
+        <header class="tarjeta__cab"><h3><span class="led"></span> SEGURIDAD</h3></header>
         <div class="tarjeta__cuerpo">
           <ol class="pasos">
             <li>La lista sale de rutas fijas del sistema.</li>

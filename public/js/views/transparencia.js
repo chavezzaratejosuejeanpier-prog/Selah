@@ -11,7 +11,7 @@ const GRUPOS = [
 ];
 
 export async function transparencia(root, ctx) {
-  ctx.acciones(`<span class="chip chip--cel">${icono("escudo", 12)} SIN DATOS INVENTADOS</span>`);
+  ctx.acciones("");
   root.innerHTML = cargando("Leyendo la procedencia de los datos…");
   try {
     const datos = await api("/api/fuentes");

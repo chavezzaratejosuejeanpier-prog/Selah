@@ -37,7 +37,7 @@ async function academico(root, ctx) {
       </article>
 
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3><span class="led"></span> GENERAR PLAN DE ESTUDIO</h3><span class="etiqueta-mini">LOCAL</span></header>
+        <header class="tarjeta__cab"><h3><span class="led"></span> GENERAR PLAN DE ESTUDIO</h3></header>
         <div class="tarjeta__cuerpo">
           <div class="campo"><label for="planTema">Tema o examen</label><input id="planTema" maxlength="120" placeholder="Ej. Derivadas parciales / Entrevista técnica"></div>
           <div class="fila-campos">
@@ -240,7 +240,7 @@ function planTexto(plan) {
 // 2. ANTIPLAGIO
 // ==========================================================
 async function plagio(root, ctx) {
-  ctx.acciones(`<span class="chip chip--cel">${icono("escudo", 12)} 100% LOCAL</span>`);
+  ctx.acciones("");
   root.innerHTML = `
     <div class="grid-2">
       <article class="tarjeta tarjeta--hud">
@@ -368,7 +368,7 @@ async function juegos(root, ctx) {
   let matRestante = 30;
   let matIntervalo = null;
 
-  ctx.acciones(`<span class="chip chip--cel">${icono("spark", 12)} ENTRENA TU MENTE</span>`);
+  ctx.acciones("");
 
   function marco() {
     root.innerHTML = `

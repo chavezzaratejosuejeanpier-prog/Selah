@@ -475,7 +475,7 @@ function fechaHoraCorta(iso) {
 // 3. SUEÑO Y ENERGÍA
 // ==========================================================
 async function sueno(root, ctx) {
-  ctx.acciones(`<span class="chip chip--cel">${icono("luna", 12)} DESCANSO</span> ${badgeFuente("bienestar")}`);
+  ctx.acciones(badgeFuente("bienestar"));
   let lecturas = [];
   try {
     const datos = await api("/api/readings");

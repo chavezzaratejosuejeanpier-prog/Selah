@@ -8,7 +8,7 @@ import { $, $$, esc, api, icono, toast, confirmar, cargando, fechaHora } from ".
 const ETIQUETAS = { resumen: "Resumen del día", pausa: "Pausa 4-4-4", texto: "Mensaje propio" };
 
 export async function programaciones(root, ctx) {
-  ctx.acciones(`<span class="chip chip--cel">${icono("reloj", 12)} HORA LOCAL</span>`);
+  ctx.acciones("");
   root.innerHTML = cargando("Leyendo programaciones…");
   try {
     const datos = await api("/api/schedules");
@@ -41,7 +41,7 @@ function pintar(root, lista) {
       </article>
 
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3><span class="led"></span> CÓMO FUNCIONA</h3><span class="etiqueta-mini">LOCAL</span></header>
+        <header class="tarjeta__cab"><h3><span class="led"></span> CÓMO FUNCIONA</h3></header>
         <div class="tarjeta__cuerpo">
           <ol class="pasos">
             <li>SELAH revisa las programaciones cada 30 segundos.</li>

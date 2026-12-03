@@ -59,7 +59,7 @@ function pintar(root, contactos, admin) {
         </div>
       </article>
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3><span class="led"></span> plantilla</h3><span class="etiqueta-mini">SIN DATOS INVENTADOS</span></header>
+        <header class="tarjeta__cab"><h3><span class="led"></span> plantilla</h3></header>
         <div class="tarjeta__cuerpo">
           <p class="texto-suave" style="font-size:.78rem">La plantilla crea una entrada vacía por categoría para que la completes con datos verificados. No incluye teléfonos.</p>
           <button class="btn btn--fantasma btn--bloque mt-8" id="dirPlantilla">${icono("doc", 14)} Crear plantilla</button>

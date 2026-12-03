@@ -6,7 +6,7 @@
 import { $, $$, esc, api, estado, icono, toast, copiar, hace, urlExterna } from "../core.js";
 
 export async function actualidad(root, ctx) {
-  ctx.acciones(`<span class="chip chip--cel">${icono("globo", 12)} DATOS REALES</span>`);
+  ctx.acciones("");
   if (ctx.tab.id === "buscar") return buscar(root, ctx);
   return noticias(root, ctx);
 }
@@ -21,7 +21,7 @@ async function noticias(root, ctx) {
       <header class="tarjeta__cab"><h3><span class="led"></span> NOTICIAS AL DÍA</h3><span class="etiqueta-mini">GOOGLE NEWS RSS</span></header>
       <div class="tarjeta__cuerpo">
         <div class="segmento" id="temasNoticias" role="group" aria-label="Temas">
-          ${temas.map((t) => `<button data-tema="${esc(t)}" class="${t === tema ? "on" : ""}">${t ? esc(t) : "General"}</button>`).join("")}
+          ${temas.map((t) => `<button data-tema="${esc(t)}" class="${t === tema ? "on" : ""}">${t ? esc(t[0].toUpperCase() + t.slice(1)) : "General"}</button>`).join("")}
         </div>
         <div class="fila mt-12">
           <button class="btn btn--oro" id="notLeer">${icono("onda", 15)} Leer titulares</button>

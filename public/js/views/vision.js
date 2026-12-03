@@ -260,7 +260,7 @@ function plantilla(esPantalla) {
         </div>
       </article>
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3><span class="led"></span> ANÁLISIS VISUAL</h3><span class="etiqueta-mini">MODOS</span></header>
+        <header class="tarjeta__cab"><h3><span class="led"></span> ANÁLISIS VISUAL</h3></header>
         <div class="tarjeta__cuerpo">
           <div class="campo"><label for="visorModo">Modo de análisis</label>
             <select id="visorModo">${MODOS.map((m) => `<option value="${m}">${m}</option>`).join("")}</select>
