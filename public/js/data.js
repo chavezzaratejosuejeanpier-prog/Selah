@@ -26,7 +26,8 @@ export const MODULOS = [
     tabs: [
       { id: "conversacion", nombre: "Conversación", desc: "Habla o escribe con SELAH." },
       { id: "voz", nombre: "Voz", desc: "ElevenLabs, idioma, velocidad y palabra de activación." },
-      { id: "pausa", nombre: "Pausa 4-4-4", desc: "Respiración guiada con la esfera." }
+      { id: "pausa", nombre: "Pausa 4-4-4", desc: "Respiración guiada con la esfera." },
+      { id: "windows", nombre: "Windows", desc: "Bandeja, inicio automático, atajo y avisos nativos." }
     ]
   },
   {

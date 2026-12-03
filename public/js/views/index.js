@@ -31,6 +31,7 @@ export const VISTAS = {
   "nucleo:conversacion": nucleo,
   "nucleo:voz": nucleo,
   "nucleo:pausa": nucleo,
+  "nucleo:windows": nucleo,
 
   "acompanamiento:animo": acompanamiento,
   "acompanamiento:progreso": acompanamiento,

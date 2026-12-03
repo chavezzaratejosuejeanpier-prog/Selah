@@ -3,13 +3,13 @@
 // así que no toca los datos reales ni necesita scripts externos.
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { abrirDb } from "../lib/db.mjs";
-import { ejecutarProgramaciones } from "../lib/scheduler.mjs";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { abrirDb, run, get } from "../lib/db.mjs";
+import { ejecutarProgramaciones, enSilencio } from "../lib/scheduler.mjs";
 
 const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const temporal = fs.mkdtempSync(path.join(os.tmpdir(), "selah-http-"));
@@ -261,4 +261,41 @@ test("Núcleo: el chat consulta recuerdos y tareas con datos reales del servidor
   const tareas = await (await pedir("POST", "/api/chat", { mensaje: "Mis tareas" })).json();
   assert.equal(tareas.ok, true);
   assert.match(tareas.respuesta, /tareas pendientes|No tienes tareas pendientes/);
+});
+
+test("4.3 bandeja: token local, solo conteos (nunca contenido), silencio y estado de Windows con sesión", async () => {
+  assert.equal((await fetch(BASE + "/api/tray/estado")).status, 403, "sin token");
+  assert.equal((await fetch(BASE + "/api/tray/estado", { headers: { "x-selah-bandeja": "0".repeat(48) } })).status, 403, "token falso");
+  const token = fs.readFileSync(path.join(temporal, "logs", "bandeja.token"), "utf8");
+  const consultar = async () => (await fetch(BASE + "/api/tray/estado?desde=0", { headers: { "x-selah-bandeja": token } })).json();
+  const u = get("SELECT id FROM users ORDER BY id LIMIT 1").id;
+  run("DELETE FROM prefs WHERE key IN ('silencioDesde', 'silencioHasta')");
+  run("INSERT INTO notifications (user_id, kind, title, body, created_at) VALUES (?, 'info', 'Diagnóstico secreto', 'contenido privado', ?)", u, new Date().toISOString());
+  const datos = await consultar();
+  assert.deepEqual(Object.keys(datos).sort(), ["nuevos", "ok", "tareas", "ultimoId", "version"]);
+  assert.ok(datos.nuevos >= 1);
+  assert.ok(!JSON.stringify(datos).includes("secreto"), "la bandeja nunca recibe títulos ni contenido");
+  for (const id of get("SELECT json_group_array(id) AS ids FROM users").ids.match(/\d+/g)) {
+    run("INSERT INTO prefs (user_id, key, value, updated_at) VALUES (?, 'silencioDesde', '\"00:00\"', ?), (?, 'silencioHasta', '\"23:59\"', ?)", id, new Date().toISOString(), id, new Date().toISOString());
+  }
+  if (new Date().getHours() * 60 + new Date().getMinutes() < 1439) assert.equal((await consultar()).nuevos, 0, "horario de silencio");
+  run("DELETE FROM prefs WHERE key IN ('silencioDesde', 'silencioHasta')");
+  assert.equal((await fetch(BASE + "/api/system/windows")).status, 401, "estado de Windows exige sesión");
+  const w = await (await pedir("GET", "/api/system/windows")).json();
+  assert.ok(["bandeja", "consola", "no"].includes(w.autoarranque) && typeof w.bandejaActiva === "boolean");
+  assert.equal(w.bandejaActiva, true, "la bandeja consultó hace instantes");
+  assert.equal(enSilencio({ silencioDesde: "22:00", silencioHasta: "07:00" }, new Date(2026, 0, 1, 23, 30)), true);
+  assert.equal(enSilencio({ silencioDesde: "22:00", silencioHasta: "07:00" }, new Date(2026, 0, 1, 12, 0)), false);
+  assert.equal(enSilencio({ silencioDesde: "08:00", silencioHasta: "08:00" }), false);
+  assert.equal(enSilencio({ silencioDesde: "25:00", silencioHasta: "07:00" }), false);
+});
+
+test("4.3 server.mjs no se importa: ni abre ni crea la base", () => {
+  const copia = fs.mkdtempSync(path.join(os.tmpdir(), "selah-import-"));
+  fs.cpSync(path.join(raiz, "server.mjs"), path.join(copia, "server.mjs"));
+  fs.cpSync(path.join(raiz, "lib"), path.join(copia, "lib"), { recursive: true });
+  fs.cpSync(path.join(raiz, "public"), path.join(copia, "public"), { recursive: true });
+  const r = spawnSync(process.execPath, ["--input-type=module", "-e", `import(${JSON.stringify(pathToFileURL(path.join(copia, "server.mjs")).href)}).then(() => console.log("IMPORTADO"), (e) => console.log("RECHAZADO", e.message))`], { cwd: copia, encoding: "utf8", timeout: 20000 });
+  assert.match(r.stdout, /RECHAZADO server\.mjs solo se ejecuta/);
+  assert.equal(fs.existsSync(path.join(copia, "selah.db")), false, "no se creó ninguna base");
 });

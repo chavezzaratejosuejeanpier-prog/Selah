@@ -405,6 +405,12 @@ async function iniciarApp(datos) {
   await navegar();
   actualizarSaludo();
 
+  // «Modo inmersivo» de la bandeja (?vista=inmersivo) o la preferencia de apertura. Nunca abre el micrófono.
+  const url = new URL(location.href);
+  const vistaPedida = url.searchParams.get("vista");
+  if (vistaPedida) { url.searchParams.delete("vista"); history.replaceState(null, "", url); }
+  if (vistaPedida === "inmersivo" || (!vistaPedida && estado.prefs.inicioAsistente === "inmersivo")) abrirConsola("inmersivo");
+
   if (!sessionStorage.getItem("selah-saludado") || primerIngreso) {
     sessionStorage.setItem("selah-saludado", "1");
     const frase = primerIngreso

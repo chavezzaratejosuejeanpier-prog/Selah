@@ -72,7 +72,7 @@ import { crearCompanion } from "./lib/companion/engine.mjs";
 import { crearConnectorsEngine } from "./lib/connectors/engine.mjs";
 import { crearDiagnosticoConnectors } from "./lib/connectors/diagnostics.mjs";
 import { detectarIntento, ejecutarIntento } from "./lib/intents.mjs";
-import { iniciarProgramador, ACCIONES } from "./lib/scheduler.mjs";
+import { iniciarProgramador, ACCIONES, enSilencio, fechaLocal } from "./lib/scheduler.mjs";
 import { iniciarTelegram, detenerTelegram } from "./lib/telegram-bot.mjs";
 import {
   aplicacionesDisponibles, abrirAplicacion, enviarTelegram, enviarGmail,
@@ -80,8 +80,12 @@ import {
 } from "./lib/automation.mjs";
 
 const RAIZ = path.dirname(fileURLToPath(import.meta.url));
+// Importar server.mjs (p. ej. desde una prueba) no debe abrir ni tocar la base real: solo arranca como proceso principal.
+if (path.resolve(process.argv[1] || "").toLowerCase() !== fileURLToPath(import.meta.url).toLowerCase()) {
+  throw new Error("server.mjs solo se ejecuta con «node server.mjs»; no se importa.");
+}
 const PUBLICO = path.join(RAIZ, "public");
-const VERSION = "4.2.0-prototype";
+const VERSION = "4.3.0-prototype";
 const INICIO = Date.now();
 
 cargarEnv(RAIZ);
@@ -346,7 +350,12 @@ const PREFS_DEFECTO = {
   silencioVozMs: 500,
   modoRespuestas: "equilibrado",
   narrarPlanes: true,
-  bargeIn: true
+  bargeIn: true,
+  // Integración con Windows (bandeja): avisos nativos genéricos, horario de silencio y vista al abrir.
+  notificacionesNativas: true,
+  silencioDesde: "22:00",
+  silencioHasta: "07:00",
+  inicioAsistente: "panel"
 };
 
 // ---------- UTILIDADES HTTP ----------
@@ -579,6 +588,49 @@ ruta("POST", "/api/intelligence/run", async (ctx) => {
   });
   auditar(u.id, "intelligence_run", resultado.plan?.id || resultado.codigo || "sin-plan");
   json(ctx.res, resultado.ok ? 200 : 422, resultado);
+});
+
+// ---------- BANDEJA DE WINDOWS ----------
+// La bandeja no tiene sesión web: usa un token aleatorio por arranque, en un archivo que solo lee el usuario de
+// Windows que ejecuta SELAH. Solo devuelve conteos (nunca títulos ni contenido: pueden verse con la pantalla bloqueada).
+const rutaTokenBandeja = path.join(RAIZ, "logs", "bandeja.token");
+const tokenBandeja = crypto.randomBytes(24).toString("hex");
+let ultimaConsultaBandeja = 0;
+
+ruta("GET", "/api/tray/estado", async (ctx) => {
+  const token = Buffer.from(String(ctx.req.headers["x-selah-bandeja"] || ""));
+  const loopback = ["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(ctx.req.socket.remoteAddress || "");
+  if (!loopback || token.length !== tokenBandeja.length || !crypto.timingSafeEqual(token, Buffer.from(tokenBandeja))) {
+    throw new HttpError(403, "No autorizado.");
+  }
+  ultimaConsultaBandeja = Date.now();
+  const desde = Math.max(0, Math.floor(Number(ctx.query.get("desde")) || 0));
+  const hoy = fechaLocal();
+  let nuevos = 0, tareas = 0;
+  for (const { id } of all("SELECT id FROM users")) {
+    const p = prefsDe(id);
+    if (p.notificaciones === false || p.notificacionesNativas === false || enSilencio(p)) continue;
+    nuevos += get("SELECT COUNT(*) AS n FROM notifications WHERE user_id = ? AND read = 0 AND id > ?", id, desde).n;
+    tareas += get("SELECT COUNT(*) AS n FROM tasks WHERE user_id = ? AND done = 0 AND due IS NOT NULL AND due != '' AND substr(due, 1, 10) <= ?", id, hoy).n;
+  }
+  const ultimoId = get("SELECT COALESCE(MAX(id), 0) AS id FROM notifications").id;
+  json(ctx.res, 200, { ok: true, version: VERSION, nuevos, tareas, ultimoId });
+});
+
+// Estado real de la integración con Windows (para Núcleo › Windows). Solo lectura: instalar/quitar es local.
+ruta("GET", "/api/system/windows", async (ctx) => {
+  exigir(ctx);
+  const programas = path.join(process.env.APPDATA || "", "Microsoft", "Windows", "Start Menu", "Programs");
+  let config = {};
+  try { config = JSON.parse(fs.readFileSync(path.join(RAIZ, "logs", "windows.json"), "utf8")); } catch {}
+  json(ctx.res, 200, {
+    ok: true,
+    windows: process.platform === "win32",
+    autoarranque: fs.existsSync(path.join(programas, "Startup", "SELAH.lnk")) ? "bandeja"
+      : fs.existsSync(path.join(programas, "Startup", "SELAH Local.cmd")) ? "consola" : "no",
+    atajo: fs.existsSync(path.join(programas, "SELAH.lnk")) ? String(config.atajo || "sin atajo").slice(0, 40) : null,
+    bandejaActiva: Date.now() - ultimaConsultaBandeja < 150_000
+  });
 });
 
 ruta("GET", "/api/intelligence/status", async (ctx) => {
@@ -986,7 +1038,7 @@ ruta("GET", "/api/diagnostics", async (ctx) => {
   const comprobacionPrevia = [
     { id: "servidor", ok: true, detalle: "HTTP local respondiendo." },
     { id: "base", ok: tablas > 0, detalle: tablas > 0 ? `SQLite operativo con ${tablas} tablas.` : "No se pudo leer el esquema." },
-    { id: "modulos", ok: modulos.length === 15 && rutas === 54, detalle: `${modulos.length} módulos y ${rutas} rutas registradas.` },
+    { id: "modulos", ok: modulos.length === 15 && rutas === 55, detalle: `${modulos.length} módulos y ${rutas} rutas registradas.` },
     { id: "pin", ok: Boolean(get("SELECT pin_hash FROM users WHERE id = ?", admin.id)?.pin_hash), detalle: "PIN de administrador configurado." },
     { id: "servicios-externos", ok: noVerificados.length === 0, detalle: noVerificados.length ? `Sin verificar en esta sesión: ${noVerificados.join(", ")}.` : "Todos verificados." },
     { id: "configuracion", ok: sinConfigurar.length === 0, detalle: sinConfigurar.length ? `Sin configurar: ${sinConfigurar.join(", ")}.` : "Todos los proveedores tienen configuración." }
@@ -2952,6 +3004,10 @@ servidor.listen(puerto, host, () => {
   const claves = clavesIA();
   const activas = Object.entries(claves).filter(([, v]) => v).map(([k]) => k);
   iniciarProgramador();
+  try {
+    fs.mkdirSync(path.dirname(rutaTokenBandeja), { recursive: true });
+    fs.writeFileSync(rutaTokenBandeja, tokenBandeja);
+  } catch (error) { console.error("[bandeja] token:", error.message); }
   const telegramActivo = iniciarTelegram();
   console.log("");
   console.log("  ╔══════════════════════════════════════════════╗");

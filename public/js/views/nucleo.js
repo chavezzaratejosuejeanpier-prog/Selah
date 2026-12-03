@@ -28,6 +28,7 @@ const SUGERENCIAS = [
 export async function nucleo(root, ctx) {
   if (ctx.tab.id === "conversacion") return conversacion(root, ctx);
   if (ctx.tab.id === "voz") return configuracionVoz(root, ctx);
+  if (ctx.tab.id === "windows") return integracionWindows(root, ctx);
   return pausa(root, ctx);
 }
 
@@ -193,6 +194,52 @@ async function conversacion(root, ctx) {
 // ==========================================================
 // 2. VOZ
 // ==========================================================
+// Integración con Windows: estados reales (accesos directos, bandeja viva) y preferencias de avisos y apertura.
+// Instalar o quitar se hace en el equipo (instalar-arranque.cmd): la web no escribe en la carpeta Inicio.
+async function integracionWindows(root, ctx) {
+  ctx.acciones(`<button class="btn btn--chico" id="winRefrescar">${icono("refresh", 14)} Actualizar</button>`);
+  root.innerHTML = cargando("Consultando la integración con Windows…");
+  let w = {};
+  try { w = await api("/api/system/windows"); } catch (error) { w = { error: error.message }; }
+  const p = estado.prefs;
+  const chip = (ok, si, no) => `<span class="chip ${ok ? "chip--ok" : "chip--alerta"}">${ok ? si : no}</span>`;
+  root.innerHTML = `
+    <div class="grid-2">
+      <article class="tarjeta">
+        <header class="tarjeta__cab"><h3><span class="led"></span> ESTADO EN WINDOWS</h3></header>
+        <div class="tarjeta__cuerpo">
+          ${w.error ? `<p class="error-campo">${esc(w.error)}</p>` : `
+          <p>Inicio automático: ${chip(w.autoarranque === "bandeja", "EN LA BANDEJA", w.autoarranque === "consola" ? "CON VENTANA CMD (ANTERIOR)" : "NO INSTALADO")}</p>
+          <p class="mt-8">Icono de bandeja: ${chip(w.bandejaActiva, "ACTIVO", "SIN CONTACTO")}</p>
+          <p class="mt-8">Atajo global: ${chip(Boolean(w.atajo), esc(w.atajo || ""), "NO INSTALADO")}</p>`}
+          <p class="texto-suave mt-12" style="font-size:.78rem">Para instalar o cambiar el atajo ejecuta <b>instalar-arranque.cmd</b> en la carpeta de SELAH; para quitarlo, <b>desinstalar-arranque.cmd</b>. Sin administrador.</p>
+          <p class="texto-suave mt-8" style="font-size:.78rem">Al cerrar el navegador SELAH sigue en segundo plano. Para apagarlo usa «Detener SELAH» en el icono de la bandeja o <b>detener.cmd</b>.</p>
+        </div>
+      </article>
+      <article class="tarjeta">
+        <header class="tarjeta__cab"><h3><span class="led"></span> AVISOS Y APERTURA</h3></header>
+        <div class="tarjeta__cuerpo">
+          <label class="campo"><span><input type="checkbox" id="winAvisos" ${p.notificacionesNativas !== false ? "checked" : ""}> Avisos nativos de Windows</span>
+            <span class="campo__ayuda">Solo conteos («Tienes 2 avisos nuevos»), nunca el contenido: pueden verse con la pantalla bloqueada.</span></label>
+          <div class="fila" style="gap:12px">
+            <label class="campo" for="winDesde">Silencio desde<input id="winDesde" type="time" value="${esc(p.silencioDesde || "")}"></label>
+            <label class="campo" for="winHasta">hasta<input id="winHasta" type="time" value="${esc(p.silencioHasta || "")}"></label>
+          </div>
+          <label class="campo" for="winInicio">Al abrir SELAH
+            <select id="winInicio">
+              <option value="panel" ${p.inicioAsistente !== "inmersivo" ? "selected" : ""}>Panel principal</option>
+              <option value="inmersivo" ${p.inicioAsistente === "inmersivo" ? "selected" : ""}>Modo inmersivo (sin abrir el micrófono)</option>
+            </select></label>
+        </div>
+      </article>
+    </div>`;
+  $("#winRefrescar")?.addEventListener("click", () => ir("nucleo", "windows"));
+  $("#winAvisos", root).addEventListener("change", (e) => guardarPref("notificacionesNativas", e.target.checked));
+  $("#winDesde", root).addEventListener("change", (e) => guardarPref("silencioDesde", e.target.value));
+  $("#winHasta", root).addEventListener("change", (e) => guardarPref("silencioHasta", e.target.value));
+  $("#winInicio", root).addEventListener("change", (e) => guardarPref("inicioAsistente", e.target.value));
+}
+
 async function configuracionVoz(root, ctx) {
   ctx.acciones(`<button class="btn btn--chico" id="vozRefrescar">${icono("refresh", 14)} Actualizar</button>`);
   root.innerHTML = cargando("Consultando voces y estado del micrófono…");

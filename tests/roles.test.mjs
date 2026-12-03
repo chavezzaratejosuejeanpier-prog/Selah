@@ -103,7 +103,7 @@ test("el administrador puede escribir y ver el diagnóstico real", async () => {
   const datos = await r.json();
   assert.ok(datos.servidor.version);
   assert.equal(datos.modulos.total, 15);
-  assert.equal(datos.modulos.rutas, 54);
+  assert.equal(datos.modulos.rutas, 55);
   assert.ok(datos.proveedores.length >= 14);
   assert.equal(datos.comprobacionPrevia.length >= 5, true);
   assert.equal(datos.errores.length <= 20, true);

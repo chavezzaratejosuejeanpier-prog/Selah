@@ -2,25 +2,12 @@
 chcp 65001 >nul
 cd /d "%~dp0"
 title SELAH · Instalar arranque automático
-
 echo.
-echo   ==============================================
-echo        S E L A H   ·   ARRANQUE AUTOMÁTICO
-echo   ==============================================
+echo   SELAH se iniciará al entrar a Windows en la bandeja del sistema,
+echo   sin ventana de consola, y Ctrl+Alt+S lo abrirá desde cualquier aplicación.
+echo   No pide permisos de administrador. Para otro atajo:
+echo     powershell -ExecutionPolicy Bypass -File selah-bandeja.ps1 -Instalar -Atajo "Ctrl+Alt+J"
 echo.
-echo   Agrega SELAH supervisado a la carpeta Inicio de tu
-echo   usuario: arranca minimizado cada vez que entras a Windows.
-echo   No pide permisos de administrador.
-echo.
-
-rem schtasks /SC ONLOGON exige administrador ("Acceso denegado"); la carpeta Inicio no.
-set "INICIO=%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup"
-> "%INICIO%\SELAH Local.cmd" echo @start "SELAH" /min "%~dp0iniciar-supervisado.cmd"
-if errorlevel 1 (
-  echo   [ERROR] No se pudo escribir en la carpeta Inicio.
-) else (
-  echo   Listo: SELAH se iniciará al entrar a Windows.
-  echo   Para quitarlo: ejecuta desinstalar-arranque.cmd
-)
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0selah-bandeja.ps1" -Instalar
 echo.
 pause
