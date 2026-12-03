@@ -5,7 +5,7 @@ title SELAH · Centro de mando
 
 echo.
 echo   ==============================================
-echo              S E L A H   ·   v3.1
+echo              S E L A H   ·   4.0 Prototype
 echo   ==============================================
 echo.
 
@@ -27,7 +27,7 @@ if exist ".env" (
 )
 
 echo   Iniciando en:  http://127.0.0.1:%PORT%
-echo   Para apagar:   Ctrl + C
+echo   Para apagar:   Ctrl + C aquí, o detener.cmd
 echo.
 echo   La primera vez, escribe tu nombre real.
 echo   La clave de ElevenLabs va en .env, nunca aquí.
@@ -35,10 +35,18 @@ echo.
 
 start "" powershell -NoProfile -WindowStyle Hidden -Command "Start-Sleep -Seconds 2; Start-Process 'http://127.0.0.1:%PORT%'"
 
-node server.mjs
+rem Supervisado: se recupera solo si el servidor cae y nunca abre una segunda instancia.
+node supervisor.mjs
 set "CODIGO=%ERRORLEVEL%"
 
 echo.
+if "%CODIGO%"=="2" (
+  echo   SELAH ya estaba en marcha en esta carpeta: se abrió el navegador.
+  echo   Para apagarlo usa detener.cmd.
+  echo.
+  timeout /t 5 >nul
+  exit /b 0
+)
 if not "%CODIGO%"=="0" (
   echo   [SELAH se detuvo con código %CODIGO%]
   echo   Revisa el mensaje de arriba. Si el puerto está ocupado,

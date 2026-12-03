@@ -46,9 +46,16 @@ function sondear(ruta) {
  * el sistema lo libera cuando ese proceso muere (en Windows, la tubería con nombre desaparece; en POSIX queda el
  * archivo, que solo se borra si nadie contesta). Una instancia viva se reconoce por el saludo, no por su PID.
  */
-export async function tomarBloqueo(raiz, info = {}) {
+export async function tomarBloqueo(raiz, info = {}, alApagar = null) {
   const ruta = rutaBloqueo(raiz);
-  const servidor = net.createServer((c) => c.end(`${SALUDO} ${JSON.stringify({ pid: process.pid, ...info })}\n`));
+  // El canal también recibe «apagar» (detener.cmd): parada ordenada de esta instancia sin buscar procesos por PID ni nombre.
+  const servidor = net.createServer((c) => {
+    c.on("error", () => {});
+    c.setTimeout(3000, () => c.destroy());
+    c.on("data", (d) => { if (String(d).trim() === "apagar" && alApagar) { c.end("apagando\n"); alApagar(); } else c.end(); });
+    c.on("end", () => c.end());
+    c.write(`${SALUDO} ${JSON.stringify({ pid: process.pid, ...info })}\n`);
+  });
   for (let intento = 0; intento < 2; intento++) {
     const error = await new Promise((r) => { servidor.once("error", r); servidor.listen(ruta, () => r(null)); });
     if (!error) return { ok: true, liberar: () => new Promise((r) => servidor.close(() => r())) };
@@ -75,7 +82,7 @@ export async function iniciarSupervisor({
   const instancia = randomUUID();
   const registrar = (texto) => escribir(`[supervisor ${new Date().toISOString()}] ${texto}`);
 
-  const bloqueo = await tomarBloqueo(raiz, { puerto });
+  const bloqueo = await tomarBloqueo(raiz, { puerto }, () => detener().then(() => { if (senales) process.exit(0); }));
   if (!bloqueo.ok) {
     registrar(`no se inicia: ${bloqueo.motivo} en esta carpeta`);
     return { ok: false, motivo: bloqueo.motivo, detener: async () => {} };
@@ -161,7 +168,24 @@ export async function iniciarSupervisor({
   return { ok: true, instancia, detener, hijo: () => hijo, revisarSalud };
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+/** Pide a la instancia de esta carpeta que se apague. true si respondió un supervisor SELAH. */
+export function pedirApagado(raiz) {
+  return new Promise((resolver) => {
+    let datos = "";
+    const s = net.connect(rutaBloqueo(raiz), () => s.write("apagar\n"));
+    s.setTimeout(8000, () => s.destroy());
+    s.on("data", (d) => { datos += d; });
+    s.on("error", () => {});
+    s.on("close", () => resolver(datos.startsWith(`${SALUDO} `) && datos.includes("apagando")));
+  });
+}
+
+const esPrincipal = process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
+if (esPrincipal && process.argv[2] === "--detener") {
+  const ok = await pedirApagado(process.cwd());
+  console.log(ok ? "SELAH se está apagando de forma ordenada." : "No hay un SELAH supervisado activo en esta carpeta.");
+  process.exit(ok ? 0 : 1);
+} else if (esPrincipal) {
   const raiz = process.cwd();
   const carpetaLogs = path.join(raiz, "logs");
   fs.mkdirSync(carpetaLogs, { recursive: true });

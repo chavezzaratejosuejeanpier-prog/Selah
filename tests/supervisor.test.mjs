@@ -8,7 +8,7 @@ import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { iniciarSupervisor, tomarBloqueo, rutaBloqueo } from "../supervisor.mjs";
+import { iniciarSupervisor, tomarBloqueo, rutaBloqueo, pedirApagado } from "../supervisor.mjs";
 
 const raizProyecto = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const temporales = [];
@@ -129,4 +129,20 @@ test("supervisor que muere de golpe no deja un servidor huérfano", async () => 
   sup.kill("SIGKILL");
   await esperar(() => !vivo(pid), 10_000);
   assert.equal(await salud(puerto), null, "nadie quedó escuchando");
+});
+
+test("detener.cmd: «apagar» por el canal cierra solo la instancia de esa carpeta", async () => {
+  const raiz = copia();
+  const puerto = await puertoLibre();
+  process.env.PORT = String(puerto);
+  process.env.HOST = "127.0.0.1";
+  const sup = await iniciarSupervisor({ raiz, escribir: () => {}, verificarSalud: false, senales: false, stdio: "ignore" });
+  assert.equal(sup.ok, true);
+  await esperar(async () => (await salud(puerto))?.instancia === sup.instancia);
+  const hijo = sup.hijo();
+  assert.equal(await pedirApagado(fs.mkdtempSync(path.join(os.tmpdir(), "selah-otra-"))), false, "otra carpeta: nada que apagar");
+  assert.equal(await pedirApagado(raiz), true);
+  await esperar(() => hijo.exitCode !== null);
+  await esperar(async () => (await tomarBloqueo(raiz).then(async (b) => { if (b.ok) await b.liberar(); return b.ok; })));
+  assert.equal(await pedirApagado(raiz), false, "ya apagado");
 });

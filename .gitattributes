@@ -1,0 +1,2 @@
+# cmd.exe interpreta mal los .cmd con finales LF («La sintaxis del comando no es correcta»).
+*.cmd text eol=crlf
