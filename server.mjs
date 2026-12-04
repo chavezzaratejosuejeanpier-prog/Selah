@@ -80,8 +80,10 @@ import {
 } from "./lib/automation.mjs";
 
 const RAIZ = path.dirname(fileURLToPath(import.meta.url));
+const ES_PRINCIPAL = path.resolve(process.argv[1] || "").toLowerCase() === fileURLToPath(import.meta.url).toLowerCase();
 // Importar server.mjs (p. ej. desde una prueba) no debe abrir ni tocar la base real: solo arranca como proceso principal.
-if (path.resolve(process.argv[1] || "").toLowerCase() !== fileURLToPath(import.meta.url).toLowerCase()) {
+// SELAH_IMPORTABLE=1 lo habilita para el adaptador de Vercel (api/[...path].mjs).
+if (!ES_PRINCIPAL && process.env.SELAH_IMPORTABLE !== "1") {
   throw new Error("server.mjs solo se ejecuta con «node server.mjs»; no se importa.");
 }
 const PUBLICO = path.join(RAIZ, "public");
@@ -94,7 +96,7 @@ const host = env("HOST") || "127.0.0.1";
 if (envBool("SELAH_DEV", false) && !["127.0.0.1", "localhost", "::1"].includes(host)) {
   throw new Error("SELAH_DEV solo puede escuchar en loopback.");
 }
-abrirDb(RAIZ);
+abrirDb(process.env.SELAH_DB_DIR || RAIZ);
 
 // Memory Engine: comparte la misma base y el mismo aislamiento por usuario.
 const diagnosticoMemoria = crearDiagnosticoMemoria();
@@ -2878,7 +2880,7 @@ function servirEstatico(req, res, pathname) {
 // ==========================================================
 // SERVIDOR
 // ==========================================================
-const servidor = http.createServer(async (req, res) => {
+export default async function manejar(req, res) {
   const url = new URL(req.url || "/", `http://${req.headers.host || "localhost"}`);
   const pathname = url.pathname;
   const ip = ipDe(req);
@@ -2989,8 +2991,10 @@ const servidor = http.createServer(async (req, res) => {
       res.end();
     }
   }
-});
+}
 
+if (ES_PRINCIPAL) {
+const servidor = http.createServer(manejar);
 servidor.requestTimeout = 120_000;
 servidor.headersTimeout = 20_000;
 
@@ -3049,4 +3053,5 @@ for (const senal of ["SIGINT", "SIGTERM"]) process.on(senal, cerrar);
 if (process.send) {
   process.on("disconnect", cerrar);
   process.on("message", (m) => { if (m === "apagar") cerrar(); });
+}
 }
