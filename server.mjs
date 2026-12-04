@@ -89,6 +89,7 @@ if (!ES_PRINCIPAL && process.env.SELAH_IMPORTABLE !== "1" && process.env.VERCEL 
 const PUBLICO = path.join(RAIZ, "public");
 const VERSION = "4.3.0-prototype";
 const INICIO = Date.now();
+const SIN_PIN = process.env.VERCEL === "1" || envBool("SELAH_SIN_PIN", false);
 
 cargarEnv(RAIZ);
 const puerto = envNum("PORT", 4173);
@@ -1090,8 +1091,11 @@ ruta("GET", "/api/fuentes", async (ctx) => {
 // Alias de compatibilidad: versiones anteriores del cliente usaban /api/auth/entrar.
 // PIN de cuentas nuevas o PIN cambiados: 6–8 dígitos. Los PIN antiguos de 4–5 dígitos siguen sirviendo para entrar.
 const PIN_NUEVO = /^\d{6,8}$/;
-
 const PIN_SENUELO = hashPin(crypto.randomBytes(8).toString("hex")); // nunca coincide; iguala el coste del login fallido
+
+ruta("GET", "/api/config", async (ctx) => {
+  json(ctx.res, 200, { sinPin: SIN_PIN });
+});
 
 const manejarLogin = async (ctx) => {
   if (!origenPermitido(ctx.req)) throw new HttpError(403, "Origen no permitido.");
@@ -1107,7 +1111,19 @@ const manejarLogin = async (ctx) => {
   const total = get("SELECT COUNT(*) AS c FROM users")?.c || 0;
   const esPrimerUsuario = !usuario && total === 0;
 
-  if (esPrimerUsuario) {
+  if (SIN_PIN) {
+    if (!usuario) {
+      const r = run(
+        "INSERT INTO users (name, name_key, role, created_at, last_seen) VALUES (?, ?, ?, ?, ?)",
+        validacion.valor, clave, total === 0 ? "admin" : "usuario", ahora(), ahora()
+      );
+      usuario = get("SELECT * FROM users WHERE id = ?", r.id);
+      auditar(usuario.id, "usuario_creado", ctx.req, { rol: usuario.role, pin: false });
+    } else {
+      run("UPDATE users SET name = ?, last_seen = ? WHERE id = ?", validacion.valor, ahora(), usuario.id);
+      usuario.name = validacion.valor;
+    }
+  } else if (esPrimerUsuario) {
     if (!PIN_NUEVO.test(pin)) {
       throw new HttpError(400, "La primera cuenta es la administradora: define un PIN de 6 a 8 números.", "PIN_REQUERIDO");
     }

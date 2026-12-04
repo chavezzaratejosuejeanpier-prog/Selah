@@ -26,6 +26,7 @@ let avisosTimer = null;
 let eventosIntel = null;
 let primerIngreso = false;
 let saludado = false;
+let sinPin = false;
 
 // ==========================================================
 // 1. ARRANQUE
@@ -43,6 +44,9 @@ async function arrancar() {
   }
   pintarIconosBase();
   window.__boot.paso = "iconos";
+  try {
+    sinPin = Boolean((await api("/api/config")).sinPin);
+  } catch {}
 
   // Modo de desarrollo: permite abrir la app directamente para capturas.
   // Solo funciona si el servidor arrancó con SELAH_DEV=1.
@@ -70,7 +74,19 @@ async function arrancar() {
   } catch (error) {
     window.__boot.paso = "sin-sesion";
     window.__boot.errores.push(String(error?.message || error));
-    mostrarBienvenida();
+    const recordado = nombreRecordado();
+    if (sinPin && recordado) {
+      try {
+        window.__boot.paso = "reingreso";
+        await entrarComo(recordado);
+        window.__boot.paso = "reingresado";
+      } catch (reingreso) {
+        window.__boot.errores.push(String(reingreso?.message || reingreso));
+        mostrarBienvenida();
+      }
+    } else {
+      mostrarBienvenida();
+    }
   } finally {
     const pantalla = $("#cargando");
     pantalla?.classList.add("oculto");
@@ -121,7 +137,26 @@ function pintarIconosBase() {
 // ==========================================================
 // 2. BIENVENIDA E INGRESO
 // ==========================================================
+function nombreRecordado() {
+  try { return localStorage.getItem("selah-nombre") || ""; } catch { return ""; }
+}
+
+async function entrarComo(nombre) {
+  const datos = await api("/api/auth/login", { method: "POST", body: { nombre } });
+  try { localStorage.setItem("selah-nombre", nombre); } catch {}
+  primerIngreso = Boolean(datos.primerIngreso);
+  await mostrarEnlace(datos);
+}
+
 function mostrarBienvenida() {
+  for (const selector of ["#preguntaPin", "#pin", "#pinField"]) {
+    const nodo = $(selector);
+    if (nodo) nodo.style.display = sinPin ? "none" : "";
+  }
+  const pie = $("#formEntrar .consola__pie");
+  if (pie) pie.textContent = sinPin
+    ? "Entra solo con tu nombre · tus datos se quedan en tu equipo"
+    : "La primera cuenta define un PIN de 6 números · tus datos se quedan en tu equipo";
   $("#bienvenida").hidden = false;
   $("#app").hidden = true;
   $("#cargando")?.classList.add("oculto");
@@ -167,33 +202,7 @@ $("#formEntrar")?.addEventListener("submit", async (evento) => {
   textoBoton.textContent = "Entrando…";
 
   try {
-    let datos = null;
-    const rutas = ["/api/auth/login", "/api/auth/entrar", "/api/login"];
-    const fallos = [];
-    for (const ruta of rutas) {
-      try {
-        datos = await api(ruta, { method: "POST", body: { nombre, pin } });
-        break;
-      } catch (fallido) {
-        fallos.push(fallido);
-        if (["PIN_INCORRECTO", "PIN_REQUERIDO"].includes(fallido.codigo)) throw fallido;
-        if (fallido.status !== 405 && fallido.status !== 404 && fallido.status !== 403) throw fallido;
-      }
-    }
-    if (!datos) {
-      // El navegador está usando una página vieja o apuntando a un servidor anterior.
-      // Recargamos una sola vez con caché rota; si vuelve a fallar, mostramos la guía.
-      if (!sessionStorage.getItem("selah-reintento-login")) {
-        sessionStorage.setItem("selah-reintento-login", "1");
-        const url = new URL(location.href);
-        url.searchParams.set("v", String(Date.now()));
-        location.replace(url.toString());
-        return;
-      }
-      throw fallos[0] || new Error("No se pudo iniciar sesión.");
-    }
-    primerIngreso = Boolean(datos.primerIngreso);
-    await mostrarEnlace(datos);
+    await entrarComo(nombre);
   } catch (fallo) {
     errorNodo.textContent = [403, 404, 405].includes(fallo.status) && fallo.codigo !== "PIN_INCORRECTO"
       ? "No se pudo conectar con el servidor correcto. Usa «Reiniciar SELAH» en el icono de la bandeja y entra a http://127.0.0.1:4173"
@@ -1503,15 +1512,22 @@ function recordarPausa() {
 }
 
 let recargaPendiente = false;
-document.addEventListener("selah:sin-sesion", (evento) => {
-  if (!$("#app").hidden && !recargaPendiente) {
-    recargaPendiente = true;
-    const inactivo = evento.detail?.codigo === "INACTIVO";
-    toast(inactivo
-      ? "Sesión bloqueada por inactividad. Vuelve a entrar con tu PIN."
-      : "Tu sesión expiró. Vuelve a entrar.", "error", 6000);
-    setTimeout(() => location.reload(), 1400);
+document.addEventListener("selah:sin-sesion", async (evento) => {
+  if ($("#app").hidden || recargaPendiente) return;
+  recargaPendiente = true;
+  const recordado = nombreRecordado();
+  if (sinPin && recordado) {
+    try {
+      await api("/api/auth/login", { method: "POST", body: { nombre: recordado } });
+      location.reload();
+      return;
+    } catch {}
   }
+  const inactivo = evento.detail?.codigo === "INACTIVO";
+  toast(inactivo
+    ? "Sesión bloqueada por inactividad. Vuelve a entrar."
+    : "Tu sesión expiró. Vuelve a entrar.", "error", 6000);
+  setTimeout(() => location.reload(), 1400);
 });
 
 // Escuchar el evento de chat de las vistas
