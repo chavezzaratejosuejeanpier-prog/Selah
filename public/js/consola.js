@@ -202,7 +202,7 @@ export function abrirActividad() {
       <div class="actividad">
         <h4 class="actividad__titulo">Aprobaciones pendientes</h4>
         ${pendiente ? `<div class="alerta alerta--oro" data-intent-id="${esc(pendiente.id)}"><div><b>${esc(pendiente.resumen || "Acción pendiente")}</b>
-          <div class="fila mt-8"><button class="btn btn--chico" data-intent-id="${esc(pendiente.id)}" data-aprobacion="si">Aprobar</button>
+          <div class="fila mt-8"><button class="btn btn--chico btn--oro" data-intent-id="${esc(pendiente.id)}" data-aprobacion="si">Aprobar</button>
           <button class="btn btn--chico btn--fantasma" data-intent-id="${esc(pendiente.id)}" data-aprobacion="no">Rechazar</button></div></div></div>`
           : `<p class="texto-tenue">Ninguna acción espera tu autorización.</p>`}
         <h4 class="actividad__titulo">Operaciones</h4>

@@ -6,7 +6,7 @@
 import { esc, icono, api, estado } from "./core.js";
 
 const ETIQUETAS = { real: "REAL", estimado: "ESTIMADO", simulado: "SIMULADO" };
-const ICONOS = { real: "check", estimado: "spark", simulado: "alerta" };
+const ICONOS = { real: "globo", estimado: "spark", simulado: "alerta" };   // procedencia, no éxito: sin «check»
 
 export async function cargarFuentes() {
   try {

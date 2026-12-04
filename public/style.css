@@ -166,7 +166,7 @@ h4 { font-size: .9rem; color: var(--titulo); }
 @media (hover: hover) and (pointer: fine) { .btn:hover { background: rgba(var(--cel-rgb), .12); border-color: rgba(var(--cel-rgb), .4); text-decoration: none; } }
 .btn:active { transform: translateY(1px); }
 .btn:disabled { opacity: .5; cursor: not-allowed; }
-.btn--oro { background: var(--oro-grad); color: var(--sobre-oro); border: 0; font-weight: 700; box-shadow: 0 6px 18px rgba(var(--oro-rgb), .16); }
+.btn--oro { background: var(--oro-grad); color: var(--sobre-oro); border: 0; font-weight: 700; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 2px 8px rgba(var(--oro-rgb), .12); }
 @media (hover: hover) and (pointer: fine) { .btn--oro:hover { filter: brightness(1.05); background: var(--oro-grad); } }
 .btn--fantasma { background: transparent; border-color: var(--borde); }
 .btn--peligro { color: var(--peligro); border-color: rgba(var(--rosa-rgb), .4); background: rgba(var(--rosa-rgb), .08); }
@@ -485,7 +485,7 @@ kbd {
 }
 :root[data-tema="amanecer"] .superior { background: rgba(246, 249, 244, .88); }
 .solo-movil { display: none; }
-.miga { display: flex; align-items: center; gap: 7px; font-family: "Chakra Petch", sans-serif; font-size: .72rem; color: var(--suave); min-width: 0; }
+.miga { display: flex; align-items: center; gap: 7px; font-family: "Chakra Petch", sans-serif; font-size: .72rem; color: var(--suave); min-width: 0; white-space: nowrap; }
 .miga__raiz { color: var(--oro); letter-spacing: .16em; font-weight: 600; }
 .miga__sep { opacity: .35; }
 .miga__tab { color: var(--texto); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1090,7 +1090,19 @@ kbd {
 .plantilla small { font-size: .6rem; }
 
 /* Metas */
-.metas-grid { grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); }
+.ubicacion-form { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) auto; gap: 10px; align-items: end; }
+.ubicacion-form .campo { margin: 0; }
+@media (max-width: 760px) { .ubicacion-form { grid-template-columns: 1fr 1fr; } .ubicacion-form .campo:first-child, .ubicacion-form .btn { grid-column: 1 / -1; } }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.metas-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 320px); gap: 16px; align-items: start; }
+.metas-principal, .metas-lateral { display: grid; gap: 14px; min-width: 0; }
+.meta-nueva { padding: 12px; }
+.meta-nueva__fila { display: grid; grid-template-columns: minmax(0, 1fr) 110px 150px auto; gap: 8px; }
+.meta-nueva__consejo { margin: 8px 2px 0; font-size: .68rem; color: var(--tenue); }
+.kpis--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.kpis--3 .kpi { padding: 9px 6px; }
+@media (max-width: 1100px) { .metas-layout { grid-template-columns: minmax(0, 1fr); } .metas-lateral { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); } }
+@media (max-width: 620px) { .meta-nueva__fila { grid-template-columns: 1fr 1fr; } .meta-nueva__fila input#metaTitulo, .meta-nueva__fila .btn { grid-column: 1 / -1; } }
 .tareas-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .tarea { display: flex; align-items: center; gap: 9px; padding: 9px 10px; border: 1px solid var(--borde); border-radius: 9px; background: rgba(0,0,0,.08); }
 .tarea.hecha { opacity: .6; }
@@ -1177,6 +1189,9 @@ kbd {
 .dato-linea { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px solid rgba(150,194,208,.07); font-size: .76rem; }
 .dato-linea:last-child { border-bottom: 0; }
 .dato-linea b { font-family: "Chakra Petch", sans-serif; font-size: .68rem; color: var(--oro); font-weight: 500; }
+.grid-3 > .dato-linea { flex-direction: column; justify-content: flex-start; gap: 3px; padding: 4px 0 4px 12px; border-bottom: 0; border-left: 1px solid var(--borde); color: var(--tenue); font-size: .7rem; }
+.grid-3 > .dato-linea b { font-size: 1.15rem; color: var(--titulo); font-weight: 600; }
+.grid-3 > .dato-linea:first-child { border-left: 0; padding-left: 0; }
 
 /* Ánimo */
 .animo-opciones { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; margin-top: 14px; }
@@ -1609,7 +1624,7 @@ html[data-estilo="jarvis"] .vista__cab::after {
   transition: opacity var(--vel-media) var(--curva-salida);
 }
 @media (hover: hover) and (pointer: fine) {
-  .tarjeta:hover { transform: translateY(-2px); border-color: var(--borde-fuerte); box-shadow: var(--sombra); }
+  .tarjeta:hover { border-color: var(--borde-fuerte); } /* sin elevación: casi ninguna tarjeta es clicable */
   .tarjeta:hover::after { opacity: 1; }
 }
 .tarjeta:focus-within { border-color: rgba(var(--cel-rgb), .38); }
@@ -1762,7 +1777,7 @@ html[data-sidebar="compacta"] .usuario-mini__engranaje { display: none; }
 .estado-chip[data-tono="activo"] i { background: var(--estado, var(--cel)); box-shadow: 0 0 7px rgba(var(--estado-rgb, var(--cel-rgb)), .7); }
 :root[data-tema="amanecer"] .estado-chip { background: rgba(21, 48, 74, .04); }
 @media (max-width: 1360px) { .estado-chip--proveedor { display: none; } }
-@media (max-width: 1120px) { .estado-barra { display: none; } }
+@media (max-width: 1400px) { .estado-barra { display: none; } } /* en portátil chocaba con la miga y el reloj; el estado sigue en el dock y la esfera */
 
 /* ---------- 18.3 MANDO: DASHBOARD CON JERARQUÍA ---------- */
 .mando { display: grid; gap: 16px; }
@@ -1878,6 +1893,19 @@ html[data-sidebar="compacta"] .usuario-mini__engranaje { display: none; }
 .nucleo-chat .tarjeta__cuerpo { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 .nucleo-chat .chat-log { flex: 1 1 0; height: auto; min-height: 260px; max-height: none; }
 .nucleo-chat .chat-form { position: sticky; bottom: 0; }
+/* Conversación: lo que dice SELAH se lee como texto (sin globo); lo tuyo, como globo a la derecha;
+   las aprobaciones, como tarjeta con borde oro para que no se confundan con una respuesta. */
+.nucleo-chat .chat-log { gap: 16px; padding: 6px 8px 6px 2px; scroll-behavior: smooth; }
+.nucleo-chat .msg { max-width: min(72ch, 90%); }
+.nucleo-chat .msg__burbuja { font-size: .86rem; line-height: 1.62; padding: 10px 14px; border-radius: 12px; }
+.nucleo-chat .msg:not(.msg--yo):not(.msg--accion):not(.msg--plan) .msg__burbuja { background: transparent; border-color: transparent; padding: 2px 2px 0; color: var(--texto); }
+.nucleo-chat .msg--yo .msg__burbuja { border-bottom-right-radius: 4px; }
+.nucleo-chat .msg__hora { opacity: .7; }
+.msg--accion .msg__burbuja { border-left: 3px solid var(--oro); padding: 12px 14px; white-space: normal; min-width: min(320px, 100%); } /* pre-wrap mostraba la sangría del HTML como líneas vacías */
+.msg__etiqueta { display: block; margin-bottom: 2px; font-family: "Chakra Petch", sans-serif; font-size: .58rem; letter-spacing: .12em; text-transform: uppercase; color: var(--oro); }
+.msg--accion .msg__burbuja b { display: block; color: var(--titulo); font-weight: 600; }
+.chat-log > .msg { animation: msgEntra var(--vel-media) var(--curva-entrada) both; }
+@keyframes msgEntra { from { opacity: 0; transform: translateY(4px); } }
 .chat-log--alto { min-height: 340px; }
 .nucleo-columna { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .hud-panel { display: grid; gap: 9px; }

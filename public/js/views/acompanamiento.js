@@ -39,7 +39,7 @@ async function animo(root, ctx) {
   root.innerHTML = `
     <div class="grid-2 animo-grid">
       <article class="tarjeta tarjeta--hud">
-        <header class="tarjeta__cab"><h3><span class="led"></span> ¿CÓMO ESTÁS HOY?</h3><span class="etiqueta-mini">1 DE 3</span></header>
+        <header class="tarjeta__cab"><h3><span class="led"></span> ¿CÓMO ESTÁS HOY?</h3></header>
         <div class="tarjeta__cuerpo">
           <p class="texto-suave" style="font-size:.8rem">No es un diagnóstico: es una foto honesta para saber qué necesitas. Elige sin pensarlo demasiado.</p>
           <div class="animo-opciones" role="group" aria-label="Nivel de ánimo">
@@ -76,7 +76,7 @@ async function animo(root, ctx) {
 
       <aside class="columna">
         <article class="tarjeta">
-          <header class="tarjeta__cab"><h3><span class="led"></span> ÚLTIMOS 14 DÍAS</h3><span class="etiqueta-mini">ÁNIMO</span></header>
+          <header class="tarjeta__cab"><h3><span class="led"></span> ÚLTIMOS 14 DÍAS</h3></header>
           <div class="tarjeta__cuerpo">
             <canvas id="animoGrafico"></canvas>
             <div class="kpis mt-12">

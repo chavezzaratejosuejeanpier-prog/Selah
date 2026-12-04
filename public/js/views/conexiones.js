@@ -83,7 +83,7 @@ AI_PROVIDER=auto</div>
           <ol class="pasos mt-12">
             <li>Abre la carpeta de SELAH y edita <b>.env</b>.</li>
             <li>Pega solo la clave del proveedor que tengas.</li>
-            <li>Cierra la ventana negra y abre <b>iniciar.cmd</b>.</li>
+            <li>Reinicia SELAH desde el icono de la bandeja (<b>Reiniciar SELAH</b>).</li>
             <li>Vuelve aquí: el estado debe cambiar a <b>listo</b>.</li>
           </ol>
           <button class="btn btn--fantasma btn--bloque mt-12" id="iaCopiarEnv">${icono("doc", 14)} Copiar plantilla</button>
@@ -389,7 +389,7 @@ async function desarrollo(root, ctx) {
         <div class="tarjeta__cuerpo">
           <div class="codigo">cd C:\\Users\\USUARIO\\Documents\\SELAH
 node server.mjs</div>
-          <p class="texto-suave mt-12" style="font-size:.76rem">Abre <b>http://127.0.0.1:4173</b>. Para reiniciar: Ctrl + C en la ventana negra y ejecutar de nuevo. También puedes usar <b>iniciar.cmd</b>.</p>
+          <p class="texto-suave mt-12" style="font-size:.76rem">Abre <b>http://127.0.0.1:4173</b>. Para reiniciar: <b>Reiniciar SELAH</b> en el icono de la bandeja.</p>
           <div class="codigo mt-12">node --version
 # requiere Node 22.5 o superior</div>
           <div class="fila mt-12">

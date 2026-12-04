@@ -49,6 +49,7 @@ async function clima(root, ctx) {
   try {
     datos = await api(`/api/weather?lat=${estado.prefs.lat}&lon=${estado.prefs.lon}`);
   } catch (error) {
+    $("#climaUbicacion")?.parentElement?.querySelector(".badge-fuente")?.remove();   // la fuente falló: no mostrarla como activa
     root.innerHTML = `
       <div class="alerta alerta--rojo"><span>${icono("alerta", 16)}</span><div><b>No pude consultar el clima.</b> ${esc(error.message)}<br>Revisa tu conexión o cambia la ubicación.</div></div>
       ${ubicacionHtml()}
@@ -178,14 +179,15 @@ function horaTexto(iso) {
 }
 
 function ubicacionHtml() {
-  return `<article class="tarjeta mt-16"><div class="tarjeta__cuerpo">
-    <div class="campo"><label for="ciudadInput">Ciudad</label><input id="ciudadInput" maxlength="40" value="${esc(estado.prefs.ciudad || "Piura")}"></div>
-    <div class="fila-campos">
+  return `<article class="tarjeta mt-16">
+    <header class="tarjeta__cab"><h3><span class="led"></span> UBICACIÓN</h3></header>
+    <div class="tarjeta__cuerpo ubicacion-form">
+      <div class="campo"><label for="ciudadInput">Ciudad</label><input id="ciudadInput" maxlength="40" value="${esc(estado.prefs.ciudad || "Piura")}"></div>
       <div class="campo"><label for="latInput">Latitud</label><input id="latInput" type="number" step="0.0001" value="${estado.prefs.lat}"></div>
       <div class="campo"><label for="lonInput">Longitud</label><input id="lonInput" type="number" step="0.0001" value="${estado.prefs.lon}"></div>
+      <button class="btn btn--oro" id="climaGuardar">Guardar ubicación</button>
     </div>
-    <button class="btn btn--oro" id="climaGuardar">Guardar ubicación</button>
-  </div></article>`;
+  </article>`;
 }
 
 function conectarUbicacion(root) {

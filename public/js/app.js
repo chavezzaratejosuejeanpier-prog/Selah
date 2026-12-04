@@ -196,7 +196,7 @@ $("#formEntrar")?.addEventListener("submit", async (evento) => {
     await mostrarEnlace(datos);
   } catch (fallo) {
     errorNodo.textContent = [403, 404, 405].includes(fallo.status) && fallo.codigo !== "PIN_INCORRECTO"
-      ? "No se pudo conectar con el servidor correcto. Cierra la ventana negra (Ctrl+C), abre iniciar.cmd y entra a http://127.0.0.1:4173"
+      ? "No se pudo conectar con el servidor correcto. Usa «Reiniciar SELAH» en el icono de la bandeja y entra a http://127.0.0.1:4173"
       : fallo.message;
     if (fallo.codigo === "PIN_REQUERIDO" || fallo.codigo === "PIN_INCORRECTO") {
       pinInput?.classList.add("invalido");
@@ -909,9 +909,10 @@ function agregarAccion(intencion) {
     div.innerHTML = `
       <span class="msg__avatar">${icono("spark", 13)}</span>
       <div class="msg__burbuja">
+        <small class="msg__etiqueta">Necesita tu autorización</small>
         <b>${esc(intencion.resumen)}</b>
         <div class="fila mt-8">
-          <button class="btn btn--chico" data-intent-id="${esc(id)}" data-aprobacion="si">Aprobar</button>
+          <button class="btn btn--chico btn--oro" data-intent-id="${esc(id)}" data-aprobacion="si">Aprobar</button>
           <button class="btn btn--chico btn--fantasma" data-intent-id="${esc(id)}" data-aprobacion="no">Cancelar</button>
         </div>
       </div>`;
@@ -926,6 +927,7 @@ async function resolverIntento(id, aprobar) {
   try {
     const datos = await api("/api/intents/aprobar", { method: "POST", body: { id, aprobar } });
     document.querySelectorAll(`[data-intent-id="${id}"]`).forEach((nodo) => nodo.remove());
+    estado.maquina?.cambiar("IDLE");   // sin esto la esfera seguía en «Autorización» tras aprobar o cancelar
     agregarMensaje("assistant", datos.respuesta);
     if (estado.prefs.leerRespuestas !== false) voz?.hablar(datos.respuesta);
     toast(aprobar ? "Acción ejecutada." : "Acción cancelada.", aprobar ? "ok" : "info");
@@ -1044,7 +1046,8 @@ async function enviarMensaje(texto, { tipo = "text" } = {}) {
     }
   } finally {
     estado.enviando = false;
-    if (["PROCESSING", "SUCCESS", "ERROR", "SPEAKING"].includes(estado.maquina?.estado)) {
+    // SPEAKING no: la voz ya empezó y su propio evento de fin vuelve a IDLE (antes la esfera decía «en espera» mientras hablaba).
+    if (["PROCESSING", "SUCCESS", "ERROR"].includes(estado.maquina?.estado) || (estado.maquina?.estado === "SPEAKING" && !estado.hablando)) {
       estado.maquina.cambiar("IDLE");
     }
   }

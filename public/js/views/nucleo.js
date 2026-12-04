@@ -68,7 +68,7 @@ async function conversacion(root, ctx) {
             <div class="hud-panel__esfera"><canvas id="esferaNucleo" aria-label="Esfera de estado del núcleo"></canvas></div>
             <div class="hud-linea"><span>Estado</span><b id="hudEstadoNucleo" class="ok">En espera</b></div>
             <div class="hud-linea"><span>Voz</span><b>${esc(proveedor)}</b></div>
-            <div class="hud-linea"><span>Memoria</span><b>${(estado.historial || []).length} mensajes</b></div>
+            <div class="hud-linea"><span>Memoria</span><b id="hudMemoria">${(estado.historial || []).length} mensajes</b></div>
             <p class="hud-aviso mt-8">La esfera reacciona al estado real de SELAH: escucha, procesa, habla o espera.</p>
           </div>
         </article>
@@ -172,9 +172,12 @@ async function conversacion(root, ctx) {
   obsNucleo.observe(document.body, { attributes: true, attributeFilter: ["data-estado"] });
   const alNivelNucleo = (e) => esferaNucleo.setNivel(Number(e.detail) || 0);
   document.addEventListener("selah:nivel", alNivelNucleo);
+  const alMensaje = () => { const b = $("#hudMemoria", root); if (b) b.textContent = `${(estado.historial || []).length} mensajes`; };
+  document.addEventListener("selah:mensaje", alMensaje);
   ctx.alSalir(() => {
     obsNucleo.disconnect();
     document.removeEventListener("selah:nivel", alNivelNucleo);
+    document.removeEventListener("selah:mensaje", alMensaje);
     esferaNucleo.destruir();
   });
 
@@ -407,7 +410,7 @@ ELEVENLABS_VOICE_ID=tu_voice_id</div>
           <li>En <b>Profile → API Keys</b>, copia tu clave.</li>
           <li>Abre la carpeta de SELAH y edita el archivo <b>.env</b> con el Bloc de notas.</li>
           <li>Pega la clave en <b>ELEVENLABS_API_KEY</b> y elige una voz de la biblioteca para <b>ELEVENLABS_VOICE_ID</b>.</li>
-          <li>Cierra la ventana negra (Ctrl + C) y vuelve a abrir <b>iniciar.cmd</b>.</li>
+          <li>Reinicia SELAH desde el icono de la bandeja (<b>Reiniciar SELAH</b>).</li>
         </ol>
         <div class="codigo mt-12">ELEVENLABS_API_KEY=
 ELEVENLABS_VOICE_ID=

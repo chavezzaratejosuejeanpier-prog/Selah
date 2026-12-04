@@ -26,61 +26,63 @@ async function metas(root, ctx) {
   let tareas = [];
   let filtro = "todas";
 
+  // Lista primero: es lo que se consulta a diario. Crear es una barra de una línea; progreso y análisis van al costado.
   root.innerHTML = `
-    <article class="tarjeta mb-16">
-      <header class="tarjeta__cab">
-        <h3><span class="led"></span> INTELIGENCIA DE PRODUCTIVIDAD</h3>
-        <button class="btn btn--chico" id="prodPriorizar">${icono("spark", 14)} Priorizar</button>
-      </header>
-      <div class="tarjeta__cuerpo">
-        <div class="grid-3">
-          <div class="dato-linea"><span>Tareas creadas</span><b id="prodCreadas">—</b></div>
-          <div class="dato-linea"><span>Completadas</span><b id="prodCompletadas">—</b></div>
-          <div class="dato-linea"><span>Tiempo registrado</span><b id="prodTiempo">—</b></div>
-        </div>
-        <div id="prodSugerencias" class="mt-8"><p class="texto-tenue">Sin sugerencias pendientes.</p></div>
-      </div>
-    </article>
-    <div class="grid-2 metas-grid">
-      <article class="tarjeta tarjeta--hud">
-        <header class="tarjeta__cab"><h3><span class="led"></span> NUEVA META</h3><span class="etiqueta-mini">UNA A LA VEZ</span></header>
-        <div class="tarjeta__cuerpo">
-          <div class="campo"><label for="metaTitulo">¿Qué vas a lograr?</label><input id="metaTitulo" maxlength="120" placeholder="Ej. Terminar el informe de laboratorio"></div>
-          <div class="fila-campos">
-            <div class="campo"><label for="metaPrioridad">Prioridad</label>
-              <select id="metaPrioridad"><option value="alta">Alta</option><option value="media" selected>Media</option><option value="baja">Baja</option></select>
+    <div class="metas-layout">
+      <div class="metas-principal">
+        <article class="tarjeta meta-nueva">
+          <div class="meta-nueva__fila">
+            <label class="sr-only" for="metaTitulo">¿Qué vas a lograr?</label>
+            <input class="entrada" id="metaTitulo" maxlength="120" placeholder="Nueva meta: ej. terminar el informe de laboratorio">
+            <label class="sr-only" for="metaPrioridad">Prioridad</label>
+            <select class="entrada" id="metaPrioridad" title="Prioridad"><option value="alta">Alta</option><option value="media" selected>Media</option><option value="baja">Baja</option></select>
+            <label class="sr-only" for="metaFecha">Fecha límite</label>
+            <input class="entrada" id="metaFecha" type="date" value="${hoyISO()}" title="Fecha límite">
+            <button class="btn btn--oro" id="metaCrear">${icono("plus", 15)} Agregar</button>
+          </div>
+          <p class="meta-nueva__consejo">Si toma más de una tarde, divídela en tres pasos pequeños.</p>
+        </article>
+
+        <article class="tarjeta">
+          <header class="tarjeta__cab">
+            <h3><span class="led"></span> MIS METAS</h3>
+            <div class="segmento" id="metasFiltro">
+              <button data-filtro="todas" class="on">Todas</button>
+              <button data-filtro="pendientes">Pendientes</button>
+              <button data-filtro="hechas">Hechas</button>
             </div>
-            <div class="campo"><label for="metaFecha">Fecha límite</label><input id="metaFecha" type="date" value="${hoyISO()}"></div>
-          </div>
-          <button class="btn btn--oro btn--bloque" id="metaCrear">${icono("plus", 15)} Agregar meta</button>
-          <div class="alerta mt-12"><span>${icono("spark", 15)}</span><div>Si la meta toma más de una tarde, divídela. SELAH prefiere tres pasos pequeños a un título enorme.</div></div>
-        </div>
-      </article>
+          </header>
+          <div class="tarjeta__cuerpo"><div id="metasLista">${cargando()}</div></div>
+        </article>
+      </div>
 
-      <article class="tarjeta">
-        <header class="tarjeta__cab"><h3><span class="led"></span> PROGRESO</h3><span class="etiqueta-mini" id="metasContador">0</span></header>
-        <div class="tarjeta__cuerpo centro">
-          <canvas id="metasDona"></canvas>
-          <div class="kpis mt-8">
-            <div class="kpi"><b id="metasTotal">0</b><small>Total</small></div>
-            <div class="kpi"><b id="metasHechas">0</b><small>Hechas</small></div>
-            <div class="kpi"><b id="metasAlta">0</b><small>Prioridad alta</small></div>
+      <aside class="metas-lateral">
+        <article class="tarjeta">
+          <header class="tarjeta__cab"><h3><span class="led"></span> PROGRESO</h3><span class="etiqueta-mini" id="metasContador">0</span></header>
+          <div class="tarjeta__cuerpo centro">
+            <canvas id="metasDona"></canvas>
+            <div class="kpis kpis--3 mt-8">
+              <div class="kpi"><b id="metasTotal">0</b><small>Total</small></div>
+              <div class="kpi"><b id="metasHechas">0</b><small>Hechas</small></div>
+              <div class="kpi"><b id="metasAlta">0</b><small>Alta</small></div>
+            </div>
           </div>
-        </div>
-      </article>
+        </article>
+
+        <article class="tarjeta">
+          <header class="tarjeta__cab">
+            <h3><span class="led"></span> ANÁLISIS</h3>
+            <button class="btn btn--chico" id="prodPriorizar">${icono("spark", 14)} Priorizar</button>
+          </header>
+          <div class="tarjeta__cuerpo">
+            <div class="hud-linea"><span>Tareas creadas</span><b id="prodCreadas">—</b></div>
+            <div class="hud-linea"><span>Completadas</span><b id="prodCompletadas">—</b></div>
+            <div class="hud-linea"><span>Tiempo registrado</span><b id="prodTiempo">—</b></div>
+            <div id="prodSugerencias" class="mt-8"><p class="texto-tenue">Sin sugerencias pendientes.</p></div>
+          </div>
+        </article>
+      </aside>
     </div>
-
-    <article class="tarjeta mt-16">
-      <header class="tarjeta__cab">
-        <h3><span class="led"></span> MIS METAS</h3>
-        <div class="segmento" id="metasFiltro">
-          <button data-filtro="todas" class="on">Todas</button>
-          <button data-filtro="pendientes">Pendientes</button>
-          <button data-filtro="hechas">Hechas</button>
-        </div>
-      </header>
-      <div class="tarjeta__cuerpo"><div id="metasLista">${cargando()}</div></div>
-    </article>
   `;
 
   const actualizarInteligencia = async () => {
@@ -166,12 +168,17 @@ async function metas(root, ctx) {
     });
   }
 
-  $("#metaCrear", root).addEventListener("click", async () => {
+  const botonCrear = $("#metaCrear", root);
+  $("#metaTitulo", root).addEventListener("keydown", (e) => { if (e.key === "Enter") botonCrear.click(); });
+  botonCrear.addEventListener("click", async () => {
     const titulo = $("#metaTitulo", root).value.trim();
     if (!titulo) {
       toast("Escribe tu meta.", "error");
+      $("#metaTitulo", root).focus();
       return;
     }
+    if (botonCrear.disabled) return;
+    botonCrear.disabled = true;   // un doble clic o Enter repetido creaba la meta dos veces
     try {
       const datos = await api("/api/tasks", {
         method: "POST",
@@ -180,9 +187,12 @@ async function metas(root, ctx) {
       tareas.unshift({ id: datos.id, title: titulo, done: 0, priority: $("#metaPrioridad", root).value, due: $("#metaFecha", root).value });
       $("#metaTitulo", root).value = "";
       pintar();
+      actualizarInteligencia();
       toast("Meta agregada.", "ok");
     } catch (error) {
       toast(error.message, "error");
+    } finally {
+      botonCrear.disabled = false;
     }
   });
 

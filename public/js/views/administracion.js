@@ -32,8 +32,7 @@ async function usuarios(root, ctx) {
   }
 
   root.innerHTML = `
-    <div class="grid-2">
-      <article class="tarjeta tarjeta--hud">
+    <article class="tarjeta mb-16">
         <header class="tarjeta__cab"><h3><span class="led"></span> USUARIOS LOCALES</h3><span class="etiqueta-mini">${lista.length}</span></header>
         <div class="tarjeta__cuerpo">
           <div class="tabla-envoltura">
@@ -54,12 +53,20 @@ async function usuarios(root, ctx) {
               </tbody>
             </table>
           </div>
-          <p class="texto-tenue mt-8">Solo el administrador crea cuentas. Cada cuenta entra con su nombre y su PIN (guardado con scrypt). Asignar un PIN cierra las sesiones abiertas de esa cuenta.</p>
+        </div>
+    </article>
+    <div class="grid-2">
+      <article class="tarjeta">
+        <header class="tarjeta__cab"><h3><span class="led"></span> NUEVA CUENTA</h3></header>
+        <div class="tarjeta__cuerpo">
+          <p class="texto-tenue">Solo el administrador crea cuentas. Cada cuenta entra con su nombre y su PIN (guardado con scrypt). Asignar un PIN cierra las sesiones abiertas de esa cuenta.</p>
           <form id="formNuevoUsuario" class="mt-12">
             <div class="campo"><label for="nuevoNombre">Nombre</label><input id="nuevoNombre" maxlength="40" autocomplete="off" required></div>
-            <div class="campo mt-8"><label for="nuevoPin">PIN (6 a 8 números)</label><input id="nuevoPin" type="password" inputmode="numeric" pattern="[0-9]{6,8}" maxlength="8" autocomplete="new-password" required></div>
-            <div class="campo mt-8"><label for="nuevoRol">Rol</label><select id="nuevoRol"><option value="usuario">Usuario</option><option value="invitado">Invitado</option><option value="admin">Administrador</option></select></div>
-            <button class="btn btn--chico mt-8" type="submit">Crear cuenta</button>
+            <div class="fila-campos mt-8">
+            <div class="campo"><label for="nuevoPin">PIN (6 a 8 números)</label><input id="nuevoPin" type="password" inputmode="numeric" pattern="[0-9]{6,8}" maxlength="8" autocomplete="new-password" required></div>
+            <div class="campo"><label for="nuevoRol">Rol</label><select id="nuevoRol"><option value="usuario">Usuario</option><option value="invitado">Invitado</option><option value="admin">Administrador</option></select></div>
+            </div>
+            <button class="btn btn--oro mt-12" type="submit">Crear cuenta</button>
           </form>
         </div>
       </article>
@@ -407,7 +414,7 @@ async function sistema(root, ctx) {
         <div class="tarjeta__cuerpo">
           <details>
             <summary class="enlace">¿Cómo enciendo SELAH?</summary>
-            <p class="texto-suave mt-8" style="font-size:.76rem">Doble clic en <b>iniciar.cmd</b> (o <b>node server.mjs</b> en la carpeta). Abre <b>http://127.0.0.1:4173</b>. Para apagar: Ctrl + C en la ventana negra.</p>
+            <p class="texto-suave mt-8" style="font-size:.76rem">SELAH arranca solo en la bandeja de Windows al iniciar sesión. Abre <b>http://127.0.0.1:4173</b>. Para reiniciar o apagar: menú del icono de la bandeja (o <b>detener.cmd</b>).</p>
           </details>
           <details class="mt-8">
             <summary class="enlace">¿Dónde pongo las claves?</summary>
