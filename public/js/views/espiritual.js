@@ -52,7 +52,7 @@ function cajaResultado(id, { titulo = "Respuesta", texto = "", nota = "" } = {})
         <b>${esc(titulo)}</b>
         <p class="texto-suave mt-8" style="white-space:pre-wrap">${esc(texto || "Escribe algo arriba y pulsa el botón para comenzar.")}</p>
         ${nota ? `<small class="texto-tenue">${esc(nota)}</small>` : ""}
-        <div class="fila mt-8">
+        <div class="fila mt-8" hidden>
           <button class="btn btn--chico" data-hablar="${id}">${icono("onda", 13)} Leer en voz</button>
           <button class="btn btn--chico" data-copiar-texto="${id}">${icono("doc", 13)} Copiar</button>
         </div>
@@ -61,6 +61,12 @@ function cajaResultado(id, { titulo = "Respuesta", texto = "", nota = "" } = {})
 }
 
 function conectarAcciones(root) {
+  $$(".alerta[id] > div > p", root).forEach((p) => {
+    const acciones = p.parentElement.querySelector(".fila[hidden]");
+    if (!acciones) return;
+    new MutationObserver(() => { acciones.hidden = !p.textContent.trim() || p.textContent.trim().endsWith("…"); })
+      .observe(p, { childList: true, characterData: true, subtree: true });
+  });
   $$('[data-hablar]', root).forEach((boton) => {
     boton.addEventListener("click", () => {
       const texto = $(`#${boton.dataset.hablar} p`, root)?.textContent || "";
@@ -84,31 +90,25 @@ function versoDelDia() {
 async function devocional(root, ctx) {
   const v = versoDelDia();
   root.innerHTML = `
-    <div class="grid-2">
-      <article class="tarjeta tarjeta--hud">
-        <header class="tarjeta__cab"><h3><span class="led"></span> PALABRA DE PAZ · HOY</h3><span class="etiqueta-mini">${esc(fecha(new Date().toISOString()))}</span></header>
-        <div class="tarjeta__cuerpo">
-          <blockquote class="versiculo" style="font-size:1.05rem">“${esc(v.texto)}”</blockquote>
-          <p class="texto-tenue mt-8">${esc(v.ref)} · paráfrasis</p>
-          <div class="fila mt-12">
-            <button class="btn btn--oro btn--chico" id="devLeer">${icono("onda", 14)} Leer en voz</button>
-            <button class="btn btn--chico" id="devCopiar">${icono("doc", 14)} Copiar</button>
+    <article class="tarjeta devocional">
+      <p class="devocional__fecha">Palabra de paz · ${esc(fecha(new Date().toISOString()))}</p>
+      <blockquote class="devocional__pasaje">“${esc(v.texto)}”</blockquote>
+      <p class="devocional__ref">${esc(v.ref)} · paráfrasis</p>
+      <div class="fila devocional__acciones">
+        <button class="btn btn--fantasma btn--chico" id="devLeer">${icono("onda", 14)} Leer en voz</button>
+        <button class="btn btn--fantasma btn--chico" id="devCopiar">${icono("doc", 14)} Copiar</button>
+      </div>
+      <div class="devocional__reflexion">
+        <div class="campo">
+          <label for="devSituacion">¿Qué traes hoy? (opcional)</label>
+          <div class="devocional__pedir">
+            <input class="entrada" id="devSituacion" maxlength="160" placeholder="Un examen, un trabajo, cansancio…">
+            <button class="btn btn--oro" id="devPedir">${icono("spark", 15)} Pedir reflexión</button>
           </div>
-          <p class="texto-suave mt-12" style="font-size:.78rem">Una pausa para reflexionar. Puedes leer el pasaje completo en tu Biblia.</p>
         </div>
-      </article>
-      <article class="tarjeta">
-        <header class="tarjeta__cab"><h3><span class="led"></span> REFLEXIÓN PARA TU DÍA</h3></header>
-        <div class="tarjeta__cuerpo">
-          <div class="campo">
-            <label for="devSituacion">¿Qué trayecto traes hoy? (opcional)</label>
-            <input id="devSituacion" maxlength="160" placeholder="Ej. un examen, un trabajo, cansancio">
-          </div>
-          <button class="btn btn--oro mt-12" id="devPedir">${icono("spark", 15)} Pedir reflexión a SELAH</button>
-          ${cajaResultado("devResultado", { titulo: "Reflexión", texto: "Escribe tu situación y pulsa el botón.", nota: "Máximo 140 palabras. No diagnostica ni impone creencias." })}
-        </div>
-      </article>
-    </div>`;
+        ${cajaResultado("devResultado", { titulo: "Reflexión", texto: "SELAH relaciona el pasaje con lo que escribas. Breve, sin diagnósticos y sin imponer creencias." })}
+      </div>
+    </article>`;
 
   $("#devLeer", root)?.addEventListener("click", () => estado.vozApi?.hablar(`${v.texto} ${v.ref}.`));
   $("#devCopiar", root)?.addEventListener("click", async () => { await copiar(`“${v.texto}” — ${v.ref} (paráfrasis)`); toast("Copiado.", "ok", 2000); });

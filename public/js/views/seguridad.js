@@ -50,30 +50,33 @@ async function auditoria(root, ctx) {
         <header class="tarjeta__cab"><h3><span class="led"></span> RECOMENDACIONES</h3></header>
         <div class="tarjeta__cuerpo">
           <ul class="lista lista--plana">
-            <li>${icono("check", 14)} <span class="crece">Activa un PIN local desde Contraseñas</span></li>
-            <li>${icono("check", 14)} <span class="crece">No compartas tu .env ni lo subas a GitHub</span></li>
-            <li>${icono("check", 14)} <span class="crece">Mantén SELAH en 127.0.0.1 salvo que uses el celular en tu red</span></li>
-            <li>${icono("check", 14)} <span class="crece">Revoca claves que ya no uses en ElevenLabs/OpenAI</span></li>
+            <li>${icono("candado", 14)} <span class="crece">Activa un PIN local desde Contraseñas</span></li>
+            <li>${icono("candado", 14)} <span class="crece">No compartas tu .env ni lo subas a GitHub</span></li>
+            <li>${icono("candado", 14)} <span class="crece">Mantén SELAH en 127.0.0.1 salvo que uses el celular en tu red</span></li>
+            <li>${icono("candado", 14)} <span class="crece">Revoca claves que ya no uses en ElevenLabs/OpenAI</span></li>
           </ul>
         </div>
       </article>
     </div>
 
     <article class="tarjeta mt-16">
-      <header class="tarjeta__cab"><h3><span class="led"></span> BITÁCORA DE ACCIONES</h3><span class="etiqueta-mini">${registros.length}</span></header>
+      <header class="tarjeta__cab"><h3><span class="led"></span> BITÁCORA DE ACCIONES</h3>
+        <div class="fila" role="group" aria-label="Filtrar por nivel">
+          ${[["todas", "Todas"], ["alerta", "Advertencias"], ["error", "Errores"]].map(([id, n], i) => `<button class="chip ${i ? "" : "chip--cel"}" data-nivel="${id}" aria-pressed="${!i}">${n} · ${id === "todas" ? registros.length : registros.filter((r) => tonoAccion(r.action) === id).length}</button>`).join("")}
+        </div></header>
       <div class="tarjeta__cuerpo">
         <div class="tabla-envoltura">
           <table class="tabla">
             <thead><tr><th>#</th><th>Cuándo</th><th>Acción</th><th>Usuario</th><th>IP</th><th>Detalle</th></tr></thead>
             <tbody>
               ${registros.length ? registros.map((r) => `
-                <tr>
+                <tr data-tono="${tonoAccion(r.action)}">
                   <td>${r.id}</td>
                   <td>${fecha(r.created_at)} ${hora(r.created_at)}</td>
-                  <td><b>${esc(r.action)}</b></td>
+                  <td><span class="registro registro--${tonoAccion(r.action)}">${esc(nombreAccion(r.action))}</span></td>
                   <td>${esc(r.name || "—")}</td>
                   <td>${esc(r.ip || "—")}</td>
-                  <td class="texto-tenue">${esc(String(r.meta || "").slice(0, 80))}</td>
+                  <td class="texto-tenue celda-recorte" title="${esc(String(r.meta || ""))}">${esc(String(r.meta || "") || "—")}</td>
                 </tr>`).join("") : `<tr><td colspan="6" class="texto-tenue">Sin registros.</td></tr>`}
             </tbody>
           </table>
@@ -82,6 +85,10 @@ async function auditoria(root, ctx) {
     </article>
   `;
   $("#auditRefrescar")?.addEventListener("click", () => ir("seguridad", "auditoria"));
+  $$("[data-nivel]", root).forEach((chip) => chip.addEventListener("click", () => {
+    $$("[data-nivel]", root).forEach((c) => { c.classList.toggle("chip--cel", c === chip); c.setAttribute("aria-pressed", String(c === chip)); });
+    $$("tr[data-tono]", root).forEach((fila) => { fila.hidden = chip.dataset.nivel !== "todas" && fila.dataset.tono !== chip.dataset.nivel; });
+  }));
 }
 
 function postura(salud) {
@@ -391,4 +398,15 @@ async function privacidad(root, ctx) {
       toast(error.message, "error");
     }
   });
+}
+
+// Bitácora legible: «memoria_guardada» → «Memoria guardada»; el tono separa información, advertencias y errores.
+function nombreAccion(accion = "") {
+  const texto = String(accion).replaceAll("_", " ");
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
+}
+function tonoAccion(accion = "") {
+  if (/error|bloquead|rechazad/.test(accion)) return "error";
+  if (/borrad|cancelad|restaurad|restablecid|rol_cambiado|pin_|no_guardada/.test(accion)) return "alerta";
+  return "info";
 }

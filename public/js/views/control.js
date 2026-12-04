@@ -5,6 +5,7 @@
 //   · Conectores: Telegram, Gmail y Calendar (tokens en .env).
 // ==========================================================
 import { $, $$, esc, api, estado, icono, toast, confirmar, modal, cerrarModal } from "../core.js";
+const ICONO_APP = { notepad: "doc", calc: "grid", explorer: "database", chrome: "globo", edge: "globo", vscode: "code", pintar: "hoja" };
 
 export async function control(root, ctx) {
   ctx.acciones(`<span class="chip chip--cel">${icono("escudo", 12)} LISTA BLANQUEADA</span>`);
@@ -45,7 +46,7 @@ async function apps(root, ctx) {
           <ol class="pasos">
             <li>La lista sale de rutas fijas del sistema.</li>
             <li>No se acepta texto libre como comando.</li>
-            <li>Se Audita cada apertura en Seguridad.</li>
+            <li>Se audita cada apertura en Seguridad.</li>
             <li>Puedes cerrar la app con Alt + F4 como siempre.</li>
           </ol>
           <div class="alerta mt-12"><span>${icono("escudo", 15)}</span><div>Si no ves un programa, agrégalo a la lista blanca en <b>lib/automation.mjs</b> y reinicia.</div></div>
@@ -56,10 +57,11 @@ async function apps(root, ctx) {
   const consultarSistema = async () => {
     try {
       const d = await api("/api/system/telemetry");
-      const cpu = d.cpu?.usoPorcentual;
-      $("#sysCpu", root).textContent = typeof cpu === "number" ? `${cpu}%` : "NO_DISPONIBLE";
-      $("#sysRam", root).textContent = typeof d.memoria?.usoPorcentual === "number" ? `${d.memoria.usoPorcentual}%` : "NO_DISPONIBLE";
-      $("#sysDisk", root).textContent = typeof d.almacenamiento?.usoPorcentual === "number" ? `${d.almacenamiento.usoPorcentual}%` : "NO_DISPONIBLE";
+      // Mismo formato para los tres (antes CPU salía con dos decimales y RAM con uno).
+      const pct = (v) => typeof v === "number" ? `${Math.round(v)}%` : "No disponible";
+      $("#sysCpu", root).textContent = pct(d.cpu?.usoPorcentual);
+      $("#sysRam", root).textContent = pct(d.memoria?.usoPorcentual);
+      $("#sysDisk", root).textContent = pct(d.almacenamiento?.usoPorcentual);
     } catch (error) {
       $("#sysResumen", root).innerHTML = `<div class="alerta alerta--oro">${esc(error.message)}</div>`;
     }
@@ -76,7 +78,7 @@ async function apps(root, ctx) {
     lista = datos.apps || [];
     const caja = $("#appsLista", root);
     caja.innerHTML = lista.length
-      ? `<div class="fila">${lista.map((a) => `<button class="btn" data-app="${esc(a.id)}">${icono("grid", 15)} ${esc(a.nombre)}</button>`).join("")}</div>`
+      ? `<div class="fila">${lista.map((a) => `<button class="btn" data-app="${esc(a.id)}">${icono(ICONO_APP[a.id] || "grid", 15)} ${esc(a.nombre)}</button>`).join("")}</div>`
       : `<p class="texto-tenue">No encontré aplicaciones permitidas en esta computadora.</p>`;
     $$("[data-app]", root).forEach((b) => b.addEventListener("click", async () => {
       const app = lista.find((x) => x.id === b.dataset.app);
@@ -189,7 +191,7 @@ GOOGLE_REFRESH_TOKEN=</div>
         <div class="tarjeta__cuerpo">
           <div class="campo"><label for="calTitulo">Evento</label><input id="calTitulo" maxlength="120" placeholder="Reunión de proyecto"></div>
           <div class="campo mt-8"><label for="calInicio">Inicio</label><input id="calInicio" type="datetime-local"></div>
-          <button class="btn btn--oro mt-8" id="calCrear">${icono("grid", 14)} Crear evento</button>
+          <button class="btn btn--oro mt-8" id="calCrear">${icono("plus", 14)} Crear evento</button>
         </div>
       </article>
 

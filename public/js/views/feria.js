@@ -75,10 +75,10 @@ export async function feria(root, ctx) {
           </div>
 
           <div class="feria-metricas">
-            <div class="feria-metrica"><b id="feriaLluvia">${lluvia === null ? "—" : `${lluvia}%`}</b><small>Lluvia hoy</small></div>
-            <div class="feria-metrica"><b id="feriaSismo">${sismo ? "M" + Number(sismo.magnitud).toFixed(1) : "—"}</b><small>Último sismo</small></div>
-            <div class="feria-metrica"><b id="feriaCriticos">${criticos}</b><small>Sensores críticos (simulado)</small></div>
-            <div class="feria-metrica"><b id="feriaRespuesta">—</b><small>Respuesta</small></div>
+            <div class="feria-metrica"><b id="feriaLluvia">${lluvia === null ? "—" : `${lluvia}%`}</b><small>Lluvia hoy</small><em class="origen origen--real">Real</em></div>
+            <div class="feria-metrica"><b id="feriaSismo">${sismo ? "M" + Number(sismo.magnitud).toFixed(1) : "—"}</b><small>Último sismo</small><em class="origen origen--real">Real</em></div>
+            <div class="feria-metrica feria-metrica--sim"><b id="feriaCriticos">${criticos}</b><small>Sensores críticos</small><em class="origen origen--sim">Simulado</em></div>
+            <div class="feria-metrica"><b id="feriaRespuesta">—</b><small>Respuesta</small><em class="origen">Medida local</em></div>
           </div>
 
           <div class="fila">
@@ -230,9 +230,14 @@ export async function feria(root, ctx) {
       ctx2d.arc(x, y, alerta ? 6 + Math.sin(t * 8) * 2 : 4, 0, Math.PI * 2);
       ctx2d.fillStyle = alerta ? "#E38A86" : s.alerta === "atención" ? "#E7C98F" : "#86D3A8";
       ctx2d.fill();
-      ctx2d.font = "9px 'Chakra Petch', sans-serif";
-      ctx2d.fillStyle = "rgba(244,240,230,.6)";
-      ctx2d.fillText(s.nombre.slice(0, 12), x + 8, y + 3);
+      // Nombre completo; si no cabe a la derecha, se dibuja a la izquierda del punto (antes «Cerro de Pas»).
+      ctx2d.font = "10px 'Chakra Petch', sans-serif";
+      const ancho = ctx2d.measureText(s.nombre).width;
+      const tx = x + 8 + ancho > w - 6 ? x - 8 - ancho : x + 8;
+      ctx2d.shadowColor = "rgba(3,10,18,.9)"; ctx2d.shadowBlur = 4;
+      ctx2d.fillStyle = "rgba(244,240,230,.78)";
+      ctx2d.fillText(s.nombre, tx, y + 3);
+      ctx2d.shadowBlur = 0;
     });
 
     // Epicentro (fase 2)
@@ -259,8 +264,9 @@ export async function feria(root, ctx) {
     ctx2d.beginPath();
     ctx2d.arc(cx, cy, 34 * (0.9 + resp * 0.1), 0, Math.PI * 2);
     ctx2d.fill();
-    ctx2d.fillStyle = "#E7C98F";
-    ctx2d.font = "600 13px Cinzel, serif";
+    // Rótulo en tinta oscura sobre el brillo: legible y sin chocar con los nombres de los sitios a ningún tamaño.
+    ctx2d.fillStyle = "rgba(20,14,4,.88)";
+    ctx2d.font = "700 10px Cinzel, serif";
     ctx2d.textAlign = "center";
     ctx2d.fillText("SELAH", cx, cy + 4);
     ctx2d.textAlign = "left";

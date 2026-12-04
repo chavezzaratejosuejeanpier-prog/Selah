@@ -52,13 +52,13 @@ export async function vision(root, ctx) {
     });
     const nodo = $("#visorHud", root);
     if (nodo) nodo.innerHTML = `
-      <div class="dato-linea"><span>Fuente</span><b>${esc(datos.fuente)}</b></div>
+      <div class="dato-linea"><span>Fuente</span><b>${esc(legible(datos.fuente))}</b></div>
       <div class="dato-linea"><span>Resolución real</span><b>${esc(datos.resolucion || "—")}</b></div>
       <div class="dato-linea"><span>Tamaño del frame</span><b>${datos.bytes ? `${datos.bytes} bytes` : "—"}</b></div>
-      <div class="dato-linea"><span>Proveedor</span><b>${esc(datos.proveedor)} · ${datos.disponible ? "configurado" : "sin configurar"}</b></div>
+      <div class="dato-linea"><span>Proveedor</span><b>${datos.disponible ? `${esc(legible(datos.proveedor))} · configurado` : "Sin configurar"}</b></div>
       <div class="dato-linea"><span>Sesión visual</span><b>${esc(datos.sesionId || "—")}</b></div>
-      <div class="dato-linea"><span>Cámara</span><b>${esc(datos.camara)}</b></div>
-      <div class="dato-linea"><span>Pantalla</span><b>${esc(datos.pantalla)}</b></div>`;
+      <div class="dato-linea"><span>Permiso de cámara</span><b class="permiso permiso--${esc(datos.camara)}">${esc(PERMISO[datos.camara] || legible(datos.camara))}</b></div>
+      <div class="dato-linea"><span>Permiso de pantalla</span><b class="permiso permiso--${esc(datos.pantalla)}">${esc(PERMISO[datos.pantalla] || legible(datos.pantalla))}</b></div>`;
   };
 
   const detener = () => {
@@ -164,6 +164,7 @@ export async function vision(root, ctx) {
     const texto = $("#visorTexto", root);
     titulo.textContent = "Revisa la imagen antes de enviarla";
     texto.textContent = textoPrivacidad(sesionActual?.tipo || "camara");
+    marcarFase(root, "captura");
     $("#visorConfirmar", root).hidden = false;
     pintarHUD();
   });
@@ -172,7 +173,7 @@ export async function vision(root, ctx) {
     if (!capturaActual || !sesionActual) return;
     const inicio = performance.now();
     $("#visorConfirmar", root).hidden = true;
-    tituloTexto(root, "Analizando…", "Enviando un único frame al proveedor configurado.");
+    tituloTexto(root, "Analizando…", "Enviando un único frame al proveedor configurado.", "proceso");
     botonCapturar.disabled = true;
     try {
       const pregunta = $("#visorPregunta", root)?.value.trim() || "";
@@ -192,11 +193,11 @@ export async function vision(root, ctx) {
       diagnostico.analisisTerminado(performance.now() - inicio);
       sesiones.agregarResultado(sesionActual.id, estado.usuario?.id, datos);
       const advertencias = (datos.advertencias || []).join(" ");
-      tituloTexto(root, `Visión · ${datos.proveedor || "gemini"}`, `${datos.texto || datos.error || "Sin resultado"}${advertencias ? ` ${advertencias}` : ""}`);
+      tituloTexto(root, `Visión · ${datos.proveedor || "gemini"}`, `${datos.texto || datos.error || "Sin resultado"}${advertencias ? ` ${advertencias}` : ""}`, datos.texto ? "resultado" : "error");
       if (datos.ok && estado.prefs.leerRespuestas !== false) estado.vozApi?.hablar(datos.texto);
     } catch (error) {
       diagnostico.error(error.message);
-      tituloTexto(root, "No se pudo analizar", error.message);
+      tituloTexto(root, "No se pudo analizar", error.message, "error");
       toast(error.message, "error", 6000);
     } finally {
       botonCapturar.disabled = false;
@@ -225,12 +226,27 @@ export async function vision(root, ctx) {
   pintarHUD();
 }
 
-function tituloTexto(root, titulo, texto) {
+function tituloTexto(root, titulo, texto, fase) {
   const t = $("#visorTitulo", root);
   const x = $("#visorTexto", root);
   if (t) t.textContent = titulo;
   if (x) x.textContent = texto;
+  if (fase) marcarFase(root, fase);
 }
+
+// Captura, proceso, resultado y error se distinguen por color y etiqueta; leer/copiar solo con un resultado.
+const FASES = { espera: "En espera", captura: "Captura lista · sin enviar", proceso: "Procesando", resultado: "Resultado", error: "Error" };
+function marcarFase(root, fase) {
+  const caja = $("#visorCaja", root);
+  if (caja) caja.dataset.fase = fase;
+  const etiqueta = $("#visorFase", root);
+  if (etiqueta) etiqueta.textContent = FASES[fase] || "";
+  const acciones = $("#visorAccionesTexto", root);
+  if (acciones) acciones.hidden = fase !== "resultado";
+}
+
+const PERMISO = { granted: "Permitido", prompt: "Se pedirá al activar", denied: "Bloqueado en el navegador", unsupported: "No disponible", DESCONOCIDO: "Sin consultar", NO_CONSULTABLE: "Se pedirá al compartir" };
+const legible = (valor = "") => { const t = String(valor || "—").replaceAll("-", " "); return t.charAt(0).toUpperCase() + t.slice(1); };
 
 function actualizarEstado(root, estadoTextoHUD, esPantalla) {
   const nodo = $("#visorEstado", root);
@@ -239,9 +255,9 @@ function actualizarEstado(root, estadoTextoHUD, esPantalla) {
 
 function plantilla(esPantalla) {
   return `
-    <div class="grid-2">
+    <div class="vision-layout">
       <article class="tarjeta tarjeta--hud">
-        <header class="tarjeta__cab"><h3><span class="led"></span> ${esPantalla ? "VER PANTALLA" : "MODO VISIÓN"}</h3><span class="etiqueta-mini">BAJO DEMANDA</span></header>
+        <header class="tarjeta__cab"><h3><span class="led"></span> ${esPantalla ? "VER PANTALLA" : "MODO VISIÓN"}</h3></header>
         <div class="tarjeta__cuerpo">
           <div class="visor">
             <video id="visorVideo" playsinline muted aria-label="Vista previa"></video>
@@ -256,7 +272,6 @@ function plantilla(esPantalla) {
           </div>
           ${esPantalla ? "" : `<div class="campo mt-12"><label for="visorDispositivo">Dispositivo de cámara</label><select id="visorDispositivo"></select></div>`}
           <div class="campo mt-12"><label for="visorArchivo">O sube una imagen (PNG, JPEG, WebP · máx. 4 MB)</label><input type="file" id="visorArchivo" accept="image/png,image/jpeg,image/webp"></div>
-          <div class="visor__hud mt-12" id="visorHud"></div>
         </div>
       </article>
       <article class="tarjeta">
@@ -267,14 +282,17 @@ function plantilla(esPantalla) {
           </div>
           <div class="campo mt-8"><label for="visorPregunta">Pregunta (opcional)</label><input id="visorPregunta" maxlength="500" placeholder="Ej. ¿Qué error aparece en pantalla?"></div>
           <button class="btn btn--oro btn--bloque mt-8" id="visorConfirmar" hidden>${icono("send", 15)} Enviar frame y analizar</button>
-          <div class="alerta mt-12"><span>${icono("escudo", 16)}</span><div>
+          <div class="alerta mt-12" id="visorCaja" data-fase="espera"><span>${icono("escudo", 16)}</span><div>
+            <small class="visor__fase" id="visorFase">En espera</small>
             <b id="visorTitulo">Esperando imagen</b>
             <p class="texto-suave mt-8" id="visorTexto">Activa una fuente, revisa el frame y pulsa «Preparar captura». Nada se envía sin tu confirmación.</p>
-            <div class="fila mt-8">
+            <div class="fila mt-8" id="visorAccionesTexto" hidden>
               <button class="btn btn--chico" id="visorLeer">${icono("onda", 13)} Leer</button>
               <button class="btn btn--chico btn--fantasma" id="visorCopiar">${icono("doc", 13)} Copiar</button>
             </div>
           </div></div>
+          <small class="visor__fase" style="margin-top:16px">Estado del dispositivo</small>
+          <div class="visor__hud mt-8" id="visorHud"></div>
           <p class="texto-tenue mt-8">No se guardan imágenes, no se usa reconocimiento facial y el contenido visible no puede autorizar acciones.</p>
         </div>
       </article>
