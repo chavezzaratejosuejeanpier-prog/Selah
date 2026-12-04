@@ -74,19 +74,7 @@ async function arrancar() {
   } catch (error) {
     window.__boot.paso = "sin-sesion";
     window.__boot.errores.push(String(error?.message || error));
-    const recordado = nombreRecordado();
-    if (sinPin && recordado) {
-      try {
-        window.__boot.paso = "reingreso";
-        await entrarComo(recordado);
-        window.__boot.paso = "reingresado";
-      } catch (reingreso) {
-        window.__boot.errores.push(String(reingreso?.message || reingreso));
-        mostrarBienvenida();
-      }
-    } else {
-      mostrarBienvenida();
-    }
+    mostrarBienvenida();
   } finally {
     const pantalla = $("#cargando");
     pantalla?.classList.add("oculto");
@@ -137,13 +125,8 @@ function pintarIconosBase() {
 // ==========================================================
 // 2. BIENVENIDA E INGRESO
 // ==========================================================
-function nombreRecordado() {
-  try { return localStorage.getItem("selah-nombre") || ""; } catch { return ""; }
-}
-
 async function entrarComo(nombre) {
   const datos = await api("/api/auth/login", { method: "POST", body: { nombre } });
-  try { localStorage.setItem("selah-nombre", nombre); } catch {}
   primerIngreso = Boolean(datos.primerIngreso);
   await mostrarEnlace(datos);
 }
@@ -1512,22 +1495,14 @@ function recordarPausa() {
 }
 
 let recargaPendiente = false;
-document.addEventListener("selah:sin-sesion", async (evento) => {
+document.addEventListener("selah:sin-sesion", (evento) => {
   if ($("#app").hidden || recargaPendiente) return;
   recargaPendiente = true;
-  const recordado = nombreRecordado();
-  if (sinPin && recordado) {
-    try {
-      await api("/api/auth/login", { method: "POST", body: { nombre: recordado } });
-      location.reload();
-      return;
-    } catch {}
-  }
   const inactivo = evento.detail?.codigo === "INACTIVO";
   toast(inactivo
-    ? "Sesión bloqueada por inactividad. Vuelve a entrar."
-    : "Tu sesión expiró. Vuelve a entrar.", "error", 6000);
-  setTimeout(() => location.reload(), 1400);
+    ? "Sesión bloqueada por inactividad. Vuelve a entrar con tu nombre."
+    : "Tu sesión expiró. Vuelve a entrar con tu nombre.", "error", 6000);
+  setTimeout(() => { recargaPendiente = false; }, 6000);
 });
 
 // Escuchar el evento de chat de las vistas

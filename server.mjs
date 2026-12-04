@@ -90,6 +90,7 @@ const PUBLICO = path.join(RAIZ, "public");
 const VERSION = "4.3.0-prototype";
 const INICIO = Date.now();
 const SIN_PIN = process.env.VERCEL === "1" || envBool("SELAH_SIN_PIN", false);
+const CLAVE_PERFIL = process.env.SELAH_AUTH_SECRET || "selah-feria-demo-v1";
 
 cargarEnv(RAIZ);
 const puerto = envNum("PORT", 4173);
@@ -449,11 +450,48 @@ function auditar(userId, accion, req, meta = "") {
   }
 }
 
+function firmarPerfil(usuario) {
+  const datos = Buffer.from(JSON.stringify({
+    id: usuario.id, nombre: usuario.name, role: usuario.role
+  })).toString("base64url");
+  const firma = crypto.createHmac("sha256", CLAVE_PERFIL).update(datos).digest("base64url");
+  return `${datos}.${firma}`;
+}
+
+function leerPerfil(req) {
+  const valor = String(leerCookies(req).selah_perfil || "");
+  const [datos, firma] = valor.split(".");
+  if (!datos || !firma) return null;
+  const esperada = crypto.createHmac("sha256", CLAVE_PERFIL).update(datos).digest("base64url");
+  if (firma.length !== esperada.length) return null;
+  if (!crypto.timingSafeEqual(Buffer.from(firma), Buffer.from(esperada))) return null;
+  try {
+    const perfil = JSON.parse(Buffer.from(datos, "base64url").toString("utf8"));
+    if (!perfil || !Number.isInteger(perfil.id) || typeof perfil.nombre !== "string" || typeof perfil.role !== "string") return null;
+    return perfil;
+  } catch {
+    return null;
+  }
+}
+
+function asegurarPerfil(perfil) {
+  const clave = normalizarClave(perfil.nombre);
+  let usuario = get("SELECT * FROM users WHERE name_key = ?", clave);
+  if (!usuario) {
+    const r = run(
+      "INSERT INTO users (name, name_key, role, created_at, last_seen) VALUES (?, ?, ?, ?, ?)",
+      perfil.nombre, clave, perfil.role, ahora(), ahora()
+    );
+    usuario = get("SELECT * FROM users WHERE id = ?", r.id);
+  }
+  return usuario;
+}
+
 function sesionDe(req) {
   const cookies = leerCookies(req);
   const token = cookies.selah_sid;
   if (!token) return null;
-  const fila = get(
+  let fila = get(
     `SELECT u.id, u.name, u.role, u.created_at, u.last_seen,
             s.expires_at, s.created_at AS sesion_creada, s.ultima_actividad,
             p.value AS bloqueo_min
@@ -463,6 +501,27 @@ function sesionDe(req) {
     hashToken(token),
     ahora()
   );
+  if (!fila && SIN_PIN) {
+    const perfil = leerPerfil(req);
+    if (perfil) {
+      const usuario = asegurarPerfil(perfil);
+      const sesion = cookies.selah_sid || nuevoToken();
+      const expira = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+      run(
+        "INSERT OR REPLACE INTO sessions (token_hash, user_id, created_at, expires_at, ultima_actividad) VALUES (?, ?, ?, ?, ?)",
+        hashToken(sesion), usuario.id, ahora(), expira, ahora()
+      );
+      fila = get(
+        `SELECT u.id, u.name, u.role, u.created_at, u.last_seen,
+                s.expires_at, s.created_at AS sesion_creada, s.ultima_actividad,
+                p.value AS bloqueo_min
+           FROM sessions s JOIN users u ON u.id = s.user_id
+           LEFT JOIN prefs p ON p.user_id = u.id AND p.key = 'bloqueoMin'
+          WHERE s.token_hash = ? AND s.expires_at > ?`,
+        hashToken(sesion), ahora()
+      );
+    }
+  }
   if (!fila) return null;
 
   let minutos = 0;
@@ -1165,10 +1224,10 @@ const manejarLogin = async (ctx) => {
   );
   auditar(usuario.id, "login", ctx.req);
 
-  ctx.res.setHeader(
-    "Set-Cookie",
-    `selah_sid=${token}; ${atributosCookie(ctx.req, 30 * 24 * 60 * 60)}`
-  );
+  ctx.res.setHeader("Set-Cookie", [
+    `selah_sid=${token}; ${atributosCookie(ctx.req, 30 * 24 * 60 * 60)}`,
+    `selah_perfil=${firmarPerfil(usuario)}; ${atributosCookie(ctx.req, 30 * 24 * 60 * 60)}`
+  ]);
   json(ctx.res, 200, {
     ok: true,
     usuario: usuarioPublico(usuario),
