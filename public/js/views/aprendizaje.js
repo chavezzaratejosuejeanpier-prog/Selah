@@ -32,7 +32,7 @@ async function academico(root, ctx) {
 
     <div class="grid-2 mt-16">
       <article class="tarjeta tarjeta--hud">
-        <header class="tarjeta__cab"><h3>Método para <span id="nivelNombre">${esc(nivel.toUpperCase())}</span></h3><span class="etiqueta-mini">PASO A PASO</span></header>
+        <header class="tarjeta__cab"><h3>Método para <span id="nivelNombre">${esc(nivel.toUpperCase())}</span></h3><span class="etiqueta-mini">Paso a paso</span></header>
         <div class="tarjeta__cuerpo" id="metodoNivel"></div>
       </article>
 
@@ -52,7 +52,7 @@ async function academico(root, ctx) {
 
     <div class="grid-2 mt-16">
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3>Pomodoro · 25 / 5</h3><span class="etiqueta-mini" id="pomoCiclos">0 CICLOS</span></header>
+        <header class="tarjeta__cab"><h3>Pomodoro · 25 / 5</h3><span class="etiqueta-mini" id="pomoCiclos">0 ciclos</span></header>
         <div class="tarjeta__cuerpo pomodoro">
           <div class="pomo-tiempo" id="pomoTiempo">25:00</div>
           <p class="texto-suave" style="font-size:.76rem" id="pomoFase">Enfócate en una sola tarea. El descanso también cuenta.</p>
@@ -244,7 +244,7 @@ async function plagio(root, ctx) {
   root.innerHTML = `
     <div class="grid-2">
       <article class="tarjeta tarjeta--hud">
-        <header class="tarjeta__cab"><h3>Texto a revisar</h3><span class="etiqueta-mini" id="plagioCuenta">0 PALABRAS</span></header>
+        <header class="tarjeta__cab"><h3>Texto a revisar</h3><span class="etiqueta-mini" id="plagioCuenta">0 palabras</span></header>
         <div class="tarjeta__cuerpo">
           <div class="campo">
             <textarea id="plagioTexto" style="min-height:200px" placeholder="Pega aquí tu párrafo o sección (mínimo 10 palabras)…" aria-label="Texto a revisar"></textarea>
@@ -448,7 +448,7 @@ async function juegos(root, ctx) {
     const area = $("#juegoArea", root);
     area.innerHTML = `
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3>Encuentra los pares</h3><span class="etiqueta-mini" id="memoriaMov">0 MOVIMIENTOS</span></header>
+        <header class="tarjeta__cab"><h3>Encuentra los pares</h3><span class="etiqueta-mini" id="memoriaMov">0 movimientos</span></header>
         <div class="tarjeta__cuerpo">
           <p class="texto-suave" style="font-size:.78rem">Voltea dos cartas. Si coinciden, se quedan. Encuentra los cuatro pares con la menor cantidad de movimientos.</p>
           <div class="memoria-grid" id="memoriaGrid">

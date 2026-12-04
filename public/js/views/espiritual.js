@@ -140,7 +140,7 @@ async function lectura(root, ctx) {
   root.innerHTML = `
     <div class="grid-2">
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3>Lectura guiada</h3><span class="etiqueta-mini">4 PASOS</span></header>
+        <header class="tarjeta__cab"><h3>Lectura guiada</h3><span class="etiqueta-mini">4 pasos</span></header>
         <div class="tarjeta__cuerpo">
           <div class="campo"><label for="lecPasaje">Pasaje o tema</label><input id="lecPasaje" maxlength="120" placeholder="Ej. Salmo 23, Filipenses 4:6-7"></div>
           <ol class="pasos mt-12">${pasos.map((p) => `<li>${esc(p)}</li>`).join("")}</ol>
@@ -205,7 +205,7 @@ async function oracion(root, ctx) {
         </div>
       </article>
       <article class="tarjeta tarjeta--hud">
-        <header class="tarjeta__cab"><h3>Si prefieres, sin oración</h3><span class="etiqueta-mini">LAICO</span></header>
+        <header class="tarjeta__cab"><h3>Si prefieres, sin oración</h3><span class="etiqueta-mini">Laico</span></header>
         <div class="tarjeta__cuerpo">
           <p class="texto-suave">La guía espiritual también puede ser una pausa laica: respirar, nombrar lo que sientes y elegir un paso amable.</p>
           <button class="btn btn--chico mt-12" id="oraPausa">${icono("corazon", 14)} Dar una pausa laica</button>
@@ -242,7 +242,7 @@ async function oracion(root, ctx) {
 async function principios(root, ctx) {
   root.innerHTML = `
     <article class="tarjeta tarjeta--hud">
-      <header class="tarjeta__cab"><h3>Principios aplicados</h3><span class="etiqueta-mini">SITUACIÓN REAL</span></header>
+      <header class="tarjeta__cab"><h3>Principios aplicados</h3><span class="etiqueta-mini">Situación real</span></header>
       <div class="tarjeta__cuerpo">
         <p class="texto-suave" style="font-size:.8rem">Cuenta una situación cotidiana y SELAH propone un principio espiritual concretado en un paso pequeño. Sin sermones y sin imponer creencias.</p>
         <div class="campo mt-12"><label for="prinSituacion">Tu situación</label><textarea id="prinSituacion" maxlength="500" placeholder="Ej. discutí con un compañero y no sé cómo resolverlo"></textarea></div>

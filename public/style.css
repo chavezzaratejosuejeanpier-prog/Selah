@@ -2291,3 +2291,62 @@ body::before, .mando-hero::after { display: none; }
 .tarea__txt b { overflow-wrap: anywhere; }
 /* En el teléfono la conversación va primero; el estado del núcleo queda debajo. */
 @media (max-width: 620px) { .nucleo-columna { order: 0; } .nucleo-chat .chat-log { height: 34vh; } }
+
+/* ==========================================================
+   20. MOVIMIENTO E INTERACCIÓN FINAL
+   Solo transform/opacity; todo se anula con movimiento reducido.
+   ========================================================== */
+/* Etiquetas pequeñas: tipo oración, sin espaciado ornamental. */
+.kpi small, .campo label, .tabla th, .memoria__datos small, .scan-dato small, .clima-datos small,
+.feria-metrica small, .conector__cab small, .racha-dia small, .mando-hero__datos small, .evento-fila__dia,
+.mando-monitor small, .msg__etiqueta, .plan-card__cab b, .plan-paso small, .vacio-estado b, .actividad__titulo,
+.cargando-pantalla p, .visor__fase, .origen, .devocional__fecha, .paleta__item small, .mando-esfera small {
+  text-transform: none; letter-spacing: .01em; font-family: inherit;
+}
+.campo label, .tabla th { font-size: .72rem; font-weight: 600; color: var(--suave); }
+
+/* Pestañas: el subrayado crece desde el centro al activarse. */
+.tabs button.on::after { box-shadow: none; transform-origin: center; animation: pestanaEntra var(--vel-media) var(--curva-entrada); }
+@keyframes pestanaEntra { from { transform: scaleX(.2); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* Pulsación: respuesta inmediata y breve. */
+.btn, .icono-btn, .chip, .tabs button { transition-property: background, border-color, color, transform, opacity; transition-duration: var(--vel-rapida); }
+.btn:active, .icono-btn:active, .tabs button:active { transform: scale(.97); }
+
+/* Expandir y plegar suave (navegadores sin soporte: abren al instante). */
+.mando-sistema { interpolate-size: allow-keywords; }
+.mando-sistema::details-content { height: 0; overflow: clip; opacity: 0; transition: height var(--vel-vista) var(--curva-entrada), opacity var(--vel-media), content-visibility var(--vel-vista) allow-discrete; }
+.mando-sistema[open]::details-content { height: auto; opacity: 1; }
+
+/* Entrada escalonada: solo en bloques que se crean una vez por vista (no en listas que se repintan). */
+.mando-brief > *, .conectores-grid > * { animation: entraSuave var(--vel-vista) var(--curva-entrada) both; }
+.mando-brief > :nth-child(2), .conectores-grid > :nth-child(2) { animation-delay: 50ms; }
+.mando-brief > :nth-child(3), .conectores-grid > :nth-child(3) { animation-delay: 100ms; }
+.conectores-grid > :nth-child(n+4) { animation-delay: 150ms; }
+@keyframes entraSuave { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* Avisos: entran y salen con la misma curva corta. */
+.toast { transition: opacity var(--vel-media) var(--curva-salida), transform var(--vel-media) var(--curva-entrada); }
+.toast:not(.visible) { transform: translateY(8px); }
+
+/* Estados de proveedor (Conexiones). */
+.prov-estado { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px; font-size: .7rem; font-weight: 600; border: 1px solid var(--borde); color: var(--suave); white-space: nowrap; }
+.prov-estado::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.prov-estado[data-prov="verificado"] { color: var(--ok); border-color: rgba(var(--ok-rgb), .4); background: rgba(var(--ok-rgb), .08); }
+.prov-estado[data-prov="configurado"] { color: var(--cel); border-color: rgba(var(--cel-rgb), .35); }
+.prov-estado[data-prov="disponible"] { color: var(--oro); border-color: rgba(var(--oro-rgb), .35); }
+.prov-estado[data-prov="off"] { color: var(--tenue); border-style: dashed; }
+.prov-estado[data-prov="off"]::before { background: transparent; border: 1px solid currentColor; }
+.prov-leyenda { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: .74rem; }
+.conector__cab .prov-estado { margin-left: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mando-brief > *, .conectores-grid > *, .tabs button.on::after { animation: none; }
+  .mando-sistema::details-content { transition: none; }
+  .btn:active, .icono-btn:active, .tabs button:active { transform: none; }
+}
+.mando-esfera__estado b { letter-spacing: .01em; font-family: inherit; font-size: .74rem; font-weight: 600; text-transform: none; }
+/* Valores y cifras: un solo estilo de dato en toda la app (el oro queda para lo prioritario). */
+.dato-linea b { font-family: inherit; font-size: .8rem; font-weight: 600; color: var(--titulo); font-variant-numeric: tabular-nums; }
+.kpi b { font-family: inherit; font-size: 1.45rem; color: var(--titulo); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.canales, .canales span { text-transform: none; letter-spacing: .01em; font-family: inherit; font-size: .74rem; }

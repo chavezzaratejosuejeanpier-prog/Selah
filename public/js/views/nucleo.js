@@ -539,7 +539,7 @@ async function pausa(root, ctx) {
       <article class="tarjeta tarjeta--hud">
         <header class="tarjeta__cab">
           <h3>Pausa SELAH · 4-4-4</h3>
-          <span class="etiqueta-mini" id="pausaCiclo">CICLO 0 / 4</span>
+          <span class="etiqueta-mini" id="pausaCiclo">Ciclo 0 / 4</span>
         </header>
         <div class="tarjeta__cuerpo">
           <div class="pausa-stage">
@@ -628,7 +628,7 @@ async function pausa(root, ctx) {
   function pintarFase(fase, indice) {
     $("#pausaFase", root).textContent = fase.nombre;
     $("#pausaGuia", root).textContent = fase.guia;
-    $("#pausaCiclo", root).textContent = `CICLO ${Math.min(4, ciclo + 1)} / 4`;
+    $("#pausaCiclo", root).textContent = `Ciclo ${Math.min(4, ciclo + 1)} / 4`;
     const anillo = $("#pausaAnillo", root);
     anillo.style.transform = `scale(${fase.escala})`;
     anillo.style.borderColor = indice === 2 ? "rgba(95,211,196,.65)" : "rgba(231,201,143,.55)";
@@ -658,7 +658,7 @@ async function pausa(root, ctx) {
         ciclo++;
         if (ciclo >= 4) terminar();
         else {
-          $("#pausaCiclo", root).textContent = `CICLO ${ciclo} / 4`;
+          $("#pausaCiclo", root).textContent = `Ciclo ${ciclo} / 4`;
           ejecutarFase(0);
         }
       }
@@ -671,7 +671,7 @@ async function pausa(root, ctx) {
     ciclo = 0;
     $("#pausaIniciar", root).disabled = true;
     $("#pausaDetener", root).disabled = false;
-    $("#pausaCiclo", root).textContent = "CICLO 1 / 4";
+    $("#pausaCiclo", root).textContent = "Ciclo 1 / 4";
     ejecutarFase(0);
   }
 

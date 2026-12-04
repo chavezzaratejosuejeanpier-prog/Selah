@@ -29,7 +29,7 @@ function pintar(root, recuerdos, categorias, configuracion) {
   root.innerHTML = `
     <div class="grid-2">
       <article class="tarjeta tarjeta--hud">
-        <header class="tarjeta__cab"><h3>Nuevo recuerdo</h3><span class="etiqueta-mini">EXPLÍCITO</span></header>
+        <header class="tarjeta__cab"><h3>Nuevo recuerdo</h3><span class="etiqueta-mini">Explícito</span></header>
         <div class="tarjeta__cuerpo">
           <p class="texto-suave" style="font-size:.8rem">Guarda un dato que SELAH deba tener presente. También puedes decir «recuerda que…» en el chat o por voz.</p>
           <div class="campo mt-12"><label for="memoriaTexto">Recuerdo</label>

@@ -288,7 +288,7 @@ async function sismos(root, ctx) {
     </div>
 
     <article class="tarjeta mt-16">
-      <header class="tarjeta__cab"><h3>Últimos sismos</h3><span class="etiqueta-mini">USGS · MUNDO</span></header>
+      <header class="tarjeta__cab"><h3>Últimos sismos</h3><span class="etiqueta-mini">USGS · Mundo</span></header>
       <div class="tarjeta__cuerpo">
         <div class="tabla-envoltura">
           <table class="tabla">
@@ -355,7 +355,7 @@ async function mineria(root, ctx) {
       <article class="tarjeta mineria-mapa">
         <header class="tarjeta__cab">
           <h3>Operaciones · Perú</h3>
-          <span class="etiqueta-mini" id="mineriaHora">AHORA</span>
+          <span class="etiqueta-mini" id="mineriaHora">Ahora</span>
         </header>
         <div class="tarjeta__cuerpo">
           <div class="mapa">

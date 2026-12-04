@@ -42,7 +42,7 @@ export async function panel(root, ctx) {
             <canvas id="esferaPanel" role="img" aria-label="Esfera holográfica de SELAH que reacciona a la voz"></canvas>
           </div>
           <div class="mando-esfera__estado">
-            <b id="panelEstado">EN ESPERA</b>
+            <b id="panelEstado">En espera</b>
             <small id="panelRol">Ayuda y guía</small>
           </div>
         </div>
@@ -210,14 +210,17 @@ export async function panel(root, ctx) {
   // ---------- Esfera ----------
   const esfera = crearEsfera($("#esferaPanel", root));
   const alNivel = (e) => esfera.setNivel(Number(e.detail) || 0);
-  const alEstadoVoz = (e) => {
-    esfera.setHablando(e.detail?.fase === "hablando");
+  const alEstadoVoz = (e) => esfera.setHablando(e.detail?.fase === "hablando");
+  // La etiqueta sigue el mismo estado real que colorea la esfera (no solo la voz).
+  const observarEstado = new MutationObserver(() => {
     const nodo = $("#panelEstado", root);
-    if (nodo) nodo.textContent = (e.detail?.fase === "hablando" ? "HABLANDO" : e.detail?.fase === "escuchando" ? "ESCUCHANDO" : "EN ESPERA");
-  };
+    if (nodo) nodo.textContent = ETIQUETAS[document.body.dataset.estado] || ETIQUETAS.idle;
+  });
+  observarEstado.observe(document.body, { attributes: true, attributeFilter: ["data-estado"] });
   document.addEventListener("selah:nivel", alNivel);
   document.addEventListener("selah:voz-estado", alEstadoVoz);
   ctx.alSalir(() => {
+    observarEstado.disconnect();
     document.removeEventListener("selah:nivel", alNivel);
     document.removeEventListener("selah:voz-estado", alEstadoVoz);
     esfera.destruir();
@@ -540,7 +543,7 @@ export async function panel(root, ctx) {
   if (progreso?.totales) {
     $("#panelRol", root).textContent = progreso.racha > 0 ? `Racha de ${progreso.racha} día${progreso.racha === 1 ? "" : "s"}` : "Ayuda y guía";
   }
-  $("#panelEstado", root).textContent = (ETIQUETAS[document.body.dataset.estado] || ETIQUETAS.idle).toUpperCase();
+  $("#panelEstado", root).textContent = ETIQUETAS[document.body.dataset.estado] || ETIQUETAS.idle;
 }
 
 function guiaDelMomento() {

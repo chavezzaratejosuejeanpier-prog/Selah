@@ -708,7 +708,7 @@ function actualizarEstadoSistema() {
       const srv = $("#estadoServidor");
       if (srv) { const b = srv.querySelector("b"); if (b) b.textContent = "Servidor local"; srv.dataset.tono = "ok"; }
       const prov = $("#estadoProveedor");
-      if (prov) { const b = prov.querySelector("b"); if (b) b.textContent = String(datos.proveedor || "local").toUpperCase(); prov.dataset.tono = datos.proveedor && datos.proveedor !== "local" ? "ok" : "ok"; }
+      if (prov) { const b = prov.querySelector("b"); if (b) b.textContent = ({ local: "Núcleo local", gemini: "Gemini", anthropic: "Anthropic", openai: "OpenAI", github: "GitHub Models" })[datos.proveedor || "local"] || String(datos.proveedor); prov.dataset.tono = datos.proveedor && datos.proveedor !== "local" ? "ok" : "ok"; }
       document.dispatchEvent(new CustomEvent("selah:estado-sistema", { detail: datos }));
     })
     .catch(() => {

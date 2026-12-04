@@ -18,7 +18,7 @@ async function noticias(root, ctx) {
 
   root.innerHTML = `
     <article class="tarjeta tarjeta--hud">
-      <header class="tarjeta__cab"><h3>Noticias al día</h3><span class="etiqueta-mini">GOOGLE NEWS RSS</span></header>
+      <header class="tarjeta__cab"><h3>Noticias al día</h3><span class="etiqueta-mini">Google News RSS</span></header>
       <div class="tarjeta__cuerpo">
         <div class="segmento" id="temasNoticias" role="group" aria-label="Temas">
           ${temas.map((t) => `<button data-tema="${esc(t)}" class="${t === tema ? "on" : ""}">${t ? esc(t[0].toUpperCase() + t.slice(1)) : "General"}</button>`).join("")}
@@ -84,7 +84,7 @@ async function buscar(root, ctx) {
   root.innerHTML = `
     <div class="grid-2">
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3>Pregunta con tus palabras</h3><span class="etiqueta-mini">RESPUESTA HABLADA</span></header>
+        <header class="tarjeta__cab"><h3>Pregunta con tus palabras</h3><span class="etiqueta-mini">Respuesta hablada</span></header>
         <div class="tarjeta__cuerpo">
           <div class="campo"><label for="buscarTexto">¿Qué quieres saber?</label><input id="buscarTexto" maxlength="200" placeholder="Ej. ¿Qué es la inteligencia artificial?"></div>
           <div class="fila mt-8" id="buscarSugerencias">

@@ -43,7 +43,7 @@ async function auditoria(root, ctx) {
   root.innerHTML = `
     <div class="grid-2">
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3>Estado de seguridad</h3><span class="chip chip--ok">ACTIVA</span></header>
+        <header class="tarjeta__cab"><h3>Estado de seguridad</h3><span class="chip chip--ok">Activa</span></header>
         <div class="tarjeta__cuerpo">${postura(salud)}</div>
       </article>
       <article class="tarjeta">
@@ -147,7 +147,7 @@ async function contrasenas(root, ctx) {
         </article>
 
         <article class="tarjeta">
-          <header class="tarjeta__cab"><h3>PIN local</h3><span class="etiqueta-mini">OPCIONAL</span></header>
+          <header class="tarjeta__cab"><h3>PIN local</h3><span class="etiqueta-mini">Opcional</span></header>
           <div class="tarjeta__cuerpo">
             <p class="texto-suave" style="font-size:.76rem">Protege la sesión de SELAH en esta computadora. Se guarda con scrypt (sal + hash), nunca en texto plano.</p>
             <div class="campo"><label for="pinActual">PIN actual (si ya tienes)</label><input id="pinActual" type="password" inputmode="numeric" maxlength="8" placeholder="••••"></div>
@@ -348,7 +348,7 @@ async function privacidad(root, ctx) {
   root.innerHTML = `
     <div class="grid-2">
       <article class="tarjeta tarjeta--hud">
-        <header class="tarjeta__cab"><h3>Qué se queda en tu equipo</h3><span class="chip chip--ok">LOCAL</span></header>
+        <header class="tarjeta__cab"><h3>Qué se queda en tu equipo</h3><span class="chip chip--ok">Local</span></header>
         <div class="tarjeta__cuerpo">
           <ul class="lista lista--plana">
             <li>${icono("database", 14)} <span class="crece"><b>selah.db</b> · usuarios, mensajes, ánimo, metas, notas, rutinas, lecturas, avisos y auditoría</span></li>
@@ -360,7 +360,7 @@ async function privacidad(root, ctx) {
       </article>
 
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3>Qué sale del equipo</h3><span class="chip chip--alerta">SOLO SI USAS</span></header>
+        <header class="tarjeta__cab"><h3>Qué sale del equipo</h3><span class="chip chip--alerta">Solo si usas</span></header>
         <div class="tarjeta__cuerpo">
           <div class="dato-linea"><span>Clima</span><b>Open-Meteo · coordenadas</b></div>
           <div class="dato-linea"><span>Sismos / tsunami</span><b>USGS · NOAA · CISA</b></div>

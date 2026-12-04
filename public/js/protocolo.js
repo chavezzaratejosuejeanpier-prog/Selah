@@ -36,8 +36,8 @@ export function abrirProtocolo() {
   capa.innerHTML = `
     <canvas class="protocolo__esfera" id="protEsfera" aria-hidden="true"></canvas>
     <header class="protocolo__cab">
-      <span class="eyebrow">SELAH · PROTOCOLO DE PRESENTACIÓN</span>
-      <span class="chip chip--cel" id="protEstado">EN CURSO</span>
+      <span class="eyebrow">SELAH · Protocolo de presentación</span>
+      <span class="chip chip--cel" id="protEstado">En curso</span>
     </header>
     <ol class="protocolo__pasos" aria-label="Etapas">${ETAPAS.map((e, i) => `<li data-i="${i}"><i>${i + 1}</i><span>${esc(e.titulo)}</span></li>`).join("")}</ol>
     <article class="protocolo__etapa" id="protEtapa" aria-live="polite"></article>

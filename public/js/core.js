@@ -569,21 +569,36 @@ export function dona(canvas, porcentaje, { color = "#5FD3C4", etiqueta = "", alt
   const radio = Math.min(w, h) * 0.34;
   const sinDato = porcentaje === null || porcentaje === undefined || !Number.isFinite(Number(porcentaje));
   const pct = sinDato ? 0 : Math.max(0, Math.min(100, porcentaje));
-  ctx.clearRect(0, 0, w, h);
-  ctx.lineWidth = Math.max(7, radio * 0.22);
-  ctx.lineCap = "round";
-  ctx.strokeStyle = "rgba(143,166,181,.16)";
-  ctx.beginPath(); ctx.arc(cx, cy, radio, 0, Math.PI * 2); ctx.stroke();
-  if (!sinDato) {
-    ctx.strokeStyle = color;
-    ctx.beginPath(); ctx.arc(cx, cy, radio, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * pct) / 100); ctx.stroke();
-  }
-  ctx.fillStyle = "#F4F0E6"; ctx.textAlign = "center"; ctx.font = "700 18px 'Chakra Petch', sans-serif";
-  ctx.fillText(sinDato ? "—" : `${Math.round(pct)}%`, cx, cy + 6);
-  if (etiqueta) {
-    ctx.fillStyle = suave; ctx.font = "10px Inter, sans-serif";
-    ctx.fillText(etiqueta, cx, cy + radio + 18);
-  }
+  const titulo = getComputedStyle(document.documentElement).getPropertyValue("--titulo").trim() || "#F4F0E6";
+  const trazar = (p) => {
+    ctx.clearRect(0, 0, w, h);
+    ctx.lineWidth = Math.max(7, radio * 0.22);
+    ctx.lineCap = "round";
+    ctx.strokeStyle = "rgba(143,166,181,.16)";
+    ctx.beginPath(); ctx.arc(cx, cy, radio, 0, Math.PI * 2); ctx.stroke();
+    if (!sinDato && p > 0) {
+      ctx.strokeStyle = color;
+      ctx.beginPath(); ctx.arc(cx, cy, radio, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * p) / 100); ctx.stroke();
+    }
+    ctx.fillStyle = titulo; ctx.textAlign = "center"; ctx.font = "600 18px Inter, sans-serif";
+    ctx.fillText(sinDato ? "—" : `${Math.round(p)}%`, cx, cy + 6);
+    if (etiqueta) {
+      ctx.fillStyle = suave; ctx.font = "10px Inter, sans-serif";
+      ctx.fillText(etiqueta, cx, cy + radio + 18);
+    }
+  };
+  // El arco y la cifra van del valor anterior al real (cambio de progreso visible, sin inventar pasos).
+  const desde = canvas._pct ?? pct;
+  canvas._pct = pct;
+  cancelAnimationFrame(canvas._raf);
+  if (desde === pct || matchMedia("(prefers-reduced-motion: reduce)").matches) return trazar(pct);
+  const inicio = performance.now();
+  const paso = (ahora) => {
+    const k = Math.min(1, (ahora - inicio) / 480);
+    trazar(desde + (pct - desde) * (1 - Math.pow(1 - k, 3)));
+    if (k < 1) canvas._raf = requestAnimationFrame(paso);
+  };
+  canvas._raf = requestAnimationFrame(paso);
 }
 
 // ---------- COLORES ----------

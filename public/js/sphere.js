@@ -17,18 +17,18 @@
 // speaking: azul · aprobación: ámbar · executing: azul eléctrico
 // success: verde · error: rojo moderado · offline: neutro.
 const PALETAS = {
-  idle: { a: [231, 201, 143], b: [0, 217, 255], giro: 1, pulso: 0.55 },
-  listening: { a: [0, 217, 255], b: [148, 240, 255], giro: 1.8, pulso: 0.8 },
-  processing: { a: [139, 92, 246], b: [0, 217, 255], giro: 2.6, pulso: 1 },
+  idle: { a: [231, 201, 143], b: [0, 217, 255], giro: 1, pulso: 0.55, fps: 30 },
+  listening: { a: [0, 217, 255], b: [148, 240, 255], giro: 1.8, pulso: 0.8, escucha: true },
+  processing: { a: [139, 92, 246], b: [0, 217, 255], giro: 2.6, pulso: 1, barrido: 1.6 },
   speaking: { a: [123, 167, 240], b: [0, 217, 255], giro: 1.4, pulso: 0.9 },
-  awaiting_approval: { a: [245, 181, 68], b: [231, 201, 143], giro: 0.6, pulso: 0.5 },
-  executing: { a: [56, 189, 248], b: [139, 92, 246], giro: 3, pulso: 1 },
-  success: { a: [52, 211, 153], b: [0, 217, 255], giro: 1.2, pulso: 0.7 },
-  error: { a: [248, 113, 113], b: [200, 90, 90], giro: 0.5, pulso: 0.4 },
-  offline: { a: [115, 134, 153], b: [90, 105, 120], giro: 0.35, pulso: 0.25 }
+  awaiting_approval: { a: [245, 181, 68], b: [231, 201, 143], giro: 0.25, pulso: 0.5, espera: true, fps: 30 },
+  executing: { a: [56, 189, 248], b: [139, 92, 246], giro: 3, pulso: 1, barrido: 2.6 },
+  success: { a: [52, 211, 153], b: [0, 217, 255], giro: 1.2, pulso: 0.7, fps: 30 },
+  error: { a: [248, 113, 113], b: [200, 90, 90], giro: 0.5, pulso: 0.4, contrae: true, fps: 30 },
+  offline: { a: [115, 134, 153], b: [90, 105, 120], giro: 0.35, pulso: 0.25, apagado: true, fps: 20 }
 };
 
-const FPS_MAX = 60; // medido en 12.4 a 144 Hz: 144→72 cuadros/s, CPU del renderer ~14,6 % → ~9,6 % (RENDIMIENTO.md)
+const FPS_MAX = 60; // estados activos; los tranquilos usan paleta.fps. Medido en 12.4 a 144 Hz: 144→72 cuadros/s, CPU del renderer ~14,6 % → ~9,6 % (RENDIMIENTO.md)
 const INTERVALO_MIN = FPS_MAX ? (1000 / FPS_MAX) * 0.8 : 0; // tolerancia: a 144 Hz dibuja 1 de cada 2 cuadros, no 1 de 3
 
 export function crearEsfera(canvas) {
@@ -55,6 +55,7 @@ export function crearEsfera(canvas) {
   let visible = true;
   let idRaf = 0;
   let ultimoCuadro = 0;
+  let cambio = 0; // 1 → 0: anillo que marca un cambio de estado real
 
   // Estado real del sistema (por defecto idle hasta que estados.js actúe).
   let estado = "idle";
@@ -96,6 +97,7 @@ export function crearEsfera(canvas) {
     const nuevo = String(document.body?.dataset?.estado || "idle").toLowerCase();
     const elegida = PALETAS[nuevo] ? nuevo : "idle";
     if (elegida === estado && estado !== "idle") return;
+    if (elegida !== estado) cambio = 1;
     estado = elegida;
     paleta = PALETAS[estado];
     ritmo = paleta.giro;
@@ -156,7 +158,7 @@ export function crearEsfera(canvas) {
     ctx.clearRect(0, 0, ancho, alto);
     const cx = ancho / 2;
     const cy = alto / 2 - alto * 0.015;
-    const R = Math.min(ancho, alto) * 0.33 * (1 + nivelSuave * 0.055 + pulso * 0.03);
+    const R = Math.min(ancho, alto) * 0.33 * (1 + nivelSuave * 0.055 + pulso * 0.03 - (paleta.contrae ? cambio * 0.05 : 0));
     const resp = 0.5 + 0.5 * Math.sin(t * 0.9);
 
     // Halo moderado (sin neón excesivo, dependiente del estado).
@@ -180,6 +182,15 @@ export function crearEsfera(canvas) {
       ctx.lineWidth = 1;
       ctx.setLineDash(i === 1 ? [3, 7] : i === 2 ? [1, 5] : []);
       ctx.stroke();
+      // Trabajo en curso: un arco luminoso recorre la órbita principal.
+      if (i === 0 && paleta.barrido) {
+        const ini = t * paleta.barrido;
+        ctx.beginPath();
+        ctx.arc(0, 0, R * 1.16, ini, ini + 0.9);
+        ctx.strokeStyle = tono(colA, 0.75);
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
       ctx.restore();
     }
     ctx.restore();
@@ -203,7 +214,7 @@ export function crearEsfera(canvas) {
       const pb = nodos[enlaces[k][1]];
       const prof = (pa.pz + pb.pz) * 0.5;
       if (prof < -0.55) continue;
-      const alfa = Math.max(0, 0.045 + (prof + 0.55) * 0.13 + nivelSuave * 0.05);
+      const alfa = Math.max(0, 0.045 + (prof + 0.55) * 0.13 + nivelSuave * 0.05) * (paleta.apagado ? 0.5 : 1);
       ctx.strokeStyle = tono(colB, alfa);
       ctx.beginPath();
       ctx.moveTo(pa.px, pa.py);
@@ -215,7 +226,7 @@ export function crearEsfera(canvas) {
     for (let i = 0; i < N; i++) {
       const p = nodos[i];
       const tam = (1 + p.pz) * 0.9 + 0.7;
-      const destello = 0.55 + 0.45 * Math.sin(t * 2 + p.fase);
+      const destello = paleta.apagado ? 0.6 : 0.55 + 0.45 * Math.sin(t * 2 + p.fase);
       const alfa = Math.max(0.12, (p.pz + 1) / 2) * destello;
       ctx.beginPath();
       ctx.arc(p.px, p.py, tam, 0, Math.PI * 2);
@@ -227,6 +238,43 @@ export function crearEsfera(canvas) {
         ctx.fillStyle = tono(colB, 0.03 + nivelSuave * 0.04);
         ctx.fill();
       }
+    }
+
+    // Borde de luz: da volumen a la esfera sin halo de neón.
+    const borde = ctx.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
+    borde.addColorStop(0, tono(colB, 0.22));
+    borde.addColorStop(0.5, tono(colB, 0.03));
+    borde.addColorStop(1, tono(colA, 0.12));
+    ctx.strokeStyle = borde;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R * 0.83, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Escucha: anillo interior que solo crece con el nivel real del micrófono.
+    if (paleta.escucha) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, R * (0.5 + nivelSuave * 0.28), 0, Math.PI * 2);
+      ctx.strokeStyle = tono(colA, 0.25 + nivelSuave * 0.5);
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+    }
+    // Autorización pendiente: doble aro quieto, la esfera espera una decisión.
+    if (paleta.espera) {
+      ctx.setLineDash([2, 6]);
+      ctx.strokeStyle = tono(colA, 0.45);
+      ctx.beginPath();
+      ctx.arc(cx, cy, R * 1.02, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    // Cambio de estado: un solo aro que se expande y se apaga.
+    if (cambio > 0.02) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, R * (0.9 + (1 - cambio) * 0.55), 0, Math.PI * 2);
+      ctx.strokeStyle = tono(colA, cambio * 0.4);
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
     }
 
     // Núcleo.
@@ -271,12 +319,15 @@ export function crearEsfera(canvas) {
     idRaf = 0;
     if (!activo) return;
     if (!visible || doc.hidden) { ultimoCuadro = 0; return; } // se reanuda al volver a verse
-    if (ultimoCuadro && ahora - ultimoCuadro < INTERVALO_MIN) { programar(); return; }
+    // Estados tranquilos sin audio ni transición: menos cuadros, misma velocidad (el movimiento va por tiempo).
+    const minimo = paleta.fps && !hablando && nivelSuave < 0.02 && cambio < 0.02 ? (1000 / paleta.fps) * 0.8 : INTERVALO_MIN;
+    if (ultimoCuadro && ahora - ultimoCuadro < minimo) { programar(); return; }
     const k = ultimoCuadro ? Math.min((ahora - ultimoCuadro) / (1000 / 60), 4) : 1;
     ultimoCuadro = ahora;
     t += 0.016 * k;
     nivelSuave += (nivel - nivelSuave) * (1 - Math.pow(0.91, k));
     pulso *= Math.pow(0.94, k);
+    cambio *= Math.pow(0.95, k);
     giro += (0.0022 + nivelSuave * 0.006) * ritmo * k;
     aproximarColores(k);
     dibujar();
@@ -285,6 +336,7 @@ export function crearEsfera(canvas) {
 
   // Movimiento reducido: un solo frame estático, sin bucle.
   function pintarQuieto() {
+    cambio = 0;
     for (let i = 0; i < 3; i++) {
       colA[i] = paleta.a[i];
       colB[i] = paleta.b[i];

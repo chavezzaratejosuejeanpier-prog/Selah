@@ -136,7 +136,7 @@ async function usuarios(root, ctx) {
 // 2. BASE DE DATOS
 // ==========================================================
 async function datos(root, ctx) {
-  ctx.acciones(`<span class="chip chip--cel">${icono("candado", 12)} SOLO ADMINISTRADOR</span>`);
+  ctx.acciones(`<span class="chip chip--cel">${icono("candado", 12)} Solo administrador</span>`);
   root.innerHTML = cargando("Leyendo el esquema de SQLite…");
 
   let esquema, salud;
@@ -350,7 +350,7 @@ async function sistema(root, ctx) {
   root.innerHTML = `
     <div class="grid-2">
       <article class="tarjeta tarjeta--hud">
-        <header class="tarjeta__cab"><h3>Mi perfil</h3><span class="etiqueta-mini">${esc(estado.usuario.rol.toUpperCase())}</span></header>
+        <header class="tarjeta__cab"><h3>Mi perfil</h3><span class="etiqueta-mini">${esc(estado.usuario.rol)}</span></header>
         <div class="tarjeta__cuerpo">
           <div class="fila">
             <span class="avatar" style="width:52px;height:52px;font-size:1rem">${esc((estado.usuario.nombre || "S").split(" ").map((x) => x[0]).slice(0, 2).join("").toUpperCase())}</span>

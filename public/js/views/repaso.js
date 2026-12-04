@@ -53,7 +53,7 @@ function pintar(root, datos) {
       </article>
 
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3>Recordatorio</h3><span class="etiqueta-mini">PROGRAMACIÓN</span></header>
+        <header class="tarjeta__cab"><h3>Recordatorio</h3><span class="etiqueta-mini">Programación</span></header>
         <div class="tarjeta__cuerpo">
           <p class="texto-suave" style="font-size:.78rem">Crea un aviso diario para repasar. Usa el mismo sistema de programaciones: SELAH debe estar encendido a esa hora.</p>
           <div class="campo mt-8"><label for="flashHora">Hora del aviso</label>

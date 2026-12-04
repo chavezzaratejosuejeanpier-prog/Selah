@@ -45,11 +45,22 @@ async function ia(root, ctx) {
     registro = await api("/api/connectors/registry");
   } catch {}
 
+  const nombreProv = (p) => ({ local: "Núcleo local", gemini: "Gemini", anthropic: "Anthropic", openai: "OpenAI", github: "GitHub Models" })[p || "local"] || p;
+  // Cuatro estados distintos: configurado no significa verificado.
+  const regPorId = new Map((registro?.conectores || []).map((r) => [r.id === "github-models" ? "github" : r.id, r]));
+  const estadoProv = (c) => {
+    const r = regPorId.get(c.id);
+    if (r?.estado === "DESHABILITADO" || /deshabilit|apagad/i.test(c.estado || "")) return ["off", "Deshabilitado"];
+    if (c.configurado && r?.ultimaValidacion) return ["verificado", "Verificado"];
+    if (c.configurado) return ["configurado", "Configurado"];
+    return ["sin", "Sin clave"];
+  };
+
   root.innerHTML = `
     <article class="tarjeta mb-16">
       <header class="tarjeta__cab">
         <h3>Centro de conexiones</h3>
-        <span class="etiqueta-mini">${registro ? Number(registro.resumen?.total || 0) : "—"} REGISTRADOS</span>
+        <span class="etiqueta-mini">${registro ? Number(registro.resumen?.total || 0) : "—"} registrados</span>
       </header>
       <div class="tarjeta__cuerpo">
         <div class="grid-3">
@@ -62,10 +73,10 @@ async function ia(root, ctx) {
     </article>
     <div class="grid-2">
       <article class="tarjeta tarjeta--hud">
-        <header class="tarjeta__cab"><h3>Enrutamiento de IA</h3><span class="etiqueta-mini">${esc((salud?.ia?.proveedor || "local").toUpperCase())}</span></header>
+        <header class="tarjeta__cab"><h3>Enrutamiento de IA</h3><span class="etiqueta-mini">${esc(nombreProv(salud?.ia?.proveedor))}</span></header>
         <div class="tarjeta__cuerpo">
           <p class="texto-suave" style="font-size:.8rem">En modo automático, SELAH usa la primera clave configurada en este orden: <b>Anthropic, OpenAI, Gemini, GitHub Models</b>. Si ese proveedor falla, prueba los demás configurados (OpenAI nunca se usa como respaldo) y, al final, su núcleo local de reglas. Si fijas un proveedor, solo usa ese.</p>
-          <div class="dato-linea mt-12"><span>Proveedor activo</span><b>${esc(salud?.ia?.proveedor || "local")}</b></div>
+          <div class="dato-linea mt-12"><span>Proveedor activo</span><b>${esc(nombreProv(salud?.ia?.proveedor))}</b></div>
           <div class="dato-linea"><span>Modelo</span><b>${esc(salud?.ia?.modelos?.[salud?.ia?.proveedor] || "SELAH Core")}</b></div>
           <div class="dato-linea"><span>Voz</span><b>${voz?.configurado ? "ElevenLabs" : "Navegador"}</b></div>
           <div class="alerta alerta--oro mt-12"><span>${icono("candado", 15)}</span><div>Las claves se escriben en <b>.env</b>, no en esta pantalla. SELAH solo muestra si están configuradas; nunca las devuelve al navegador.</div></div>
@@ -73,7 +84,7 @@ async function ia(root, ctx) {
       </article>
 
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3>Cómo conectar</h3><span class="etiqueta-mini">.ENV</span></header>
+        <header class="tarjeta__cab"><h3>Cómo conectar</h3><span class="etiqueta-mini">.env</span></header>
         <div class="tarjeta__cuerpo">
           <div class="codigo">ANTHROPIC_API_KEY=
 OPENAI_API_KEY=
@@ -97,7 +108,7 @@ AI_PROVIDER=auto</div>
           <header class="conector__cab">
             <span class="conector__ico">${icono(c.id === "anthropic" ? "cerebro" : c.id === "openai" ? "spark" : c.id === "github" ? "code" : "globo", 20)}</span>
             <div><h4>${esc(c.nombre)}</h4><small>${esc(c.tipo)}</small></div>
-            <span class="chip ${c.configurado ? "chip--ok" : "chip--alerta"}">${c.configurado ? "LISTO" : "PENDIENTE"}</span>
+            <span class="prov-estado" data-prov="${estadoProv(c)[0]}" data-estado-de="${c.id}">${estadoProv(c)[1]}</span>
           </header>
           <p class="texto-suave" style="font-size:.74rem">${esc(c.nota)}</p>
           <div class="dato-linea"><span>Variable</span><b>${esc(c.variable || "—")}</b></div>
@@ -109,6 +120,8 @@ AI_PROVIDER=auto</div>
           <div class="resultado-test mt-8" data-resultado="${c.id}"></div>
         </article>`).join("")}
     </div>
+
+    <p class="texto-tenue mt-8 prov-leyenda"><span class="prov-estado" data-prov="disponible">Disponible</span> funciona sin claves (núcleo local) · <span class="prov-estado" data-prov="configurado">Configurado</span> tiene clave, sin probar · <span class="prov-estado" data-prov="verificado">Verificado</span> respondió a una prueba · <span class="prov-estado" data-prov="off">Deshabilitado</span> apagado</p>
 
     <article class="tarjeta mt-16">
       <header class="tarjeta__cab"><h3>Importar conversaciones</h3></header>
@@ -132,6 +145,8 @@ AI_PROVIDER=auto</div>
       caja.innerHTML = `<span class="texto-tenue">Probando…</span>`;
       try {
         const datos = await api(`/api/connectors/${boton.dataset.test}/test`, { method: "POST" });
+        const chip = root.querySelector(`[data-estado-de="${boton.dataset.test}"]`);
+        if (datos.ok && chip) { chip.dataset.prov = "verificado"; chip.textContent = "Verificado"; }
         caja.innerHTML = `<div class="alerta alerta--${datos.ok ? "ok" : "oro"}"><span>${icono(datos.ok ? "check" : "alerta", 14)}</span><div>${esc(datos.mensaje)}</div></div>`;
       } catch (error) {
         caja.innerHTML = `<div class="alerta alerta--rojo">${esc(error.message)}</div>`;
@@ -208,7 +223,7 @@ async function musica(root, ctx) {
       </article>
 
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3>Tono de enfoque · 432 Hz</h3><span class="etiqueta-mini">GENERADO AQUÍ</span></header>
+        <header class="tarjeta__cab"><h3>Tono de enfoque · 432 Hz</h3><span class="etiqueta-mini">Generado aquí</span></header>
         <div class="tarjeta__cuerpo">
           <p class="texto-suave" style="font-size:.78rem">Un tono suave generado en tu navegador con Web Audio. Sirve como fondo para respirar o escribir; no es música ni reemplaza un audífono.</p>
           <div class="fila mt-12">
@@ -318,7 +333,7 @@ async function mensajeria(root, ctx) {
   root.innerHTML = `
     <div class="grid-2">
       <article class="tarjeta tarjeta--hud">
-        <header class="tarjeta__cab"><h3>WhatsApp</h3><span class="etiqueta-mini">ENLACE MANUAL</span></header>
+        <header class="tarjeta__cab"><h3>WhatsApp</h3><span class="etiqueta-mini">Enlace manual</span></header>
         <div class="tarjeta__cuerpo">
           <div class="campo"><label for="waTelefono">Número con código de país</label><input id="waTelefono" placeholder="51 999 999 999" inputmode="tel"></div>
           <div class="campo"><label for="waMensaje">Mensaje</label><textarea id="waMensaje" maxlength="500" placeholder="Hola, te comparto el resumen de mi proyecto…"></textarea></div>
@@ -333,7 +348,7 @@ async function mensajeria(root, ctx) {
       </article>
 
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3>TikTok y difusión</h3><span class="etiqueta-mini">CREADOR</span></header>
+        <header class="tarjeta__cab"><h3>TikTok y difusión</h3><span class="etiqueta-mini">Creador</span></header>
         <div class="tarjeta__cuerpo">
           <div class="columna">
             <a class="comando" href="https://www.tiktok.com/upload" target="_blank" rel="noopener noreferrer">${icono("spark", 14)} Subir un video a TikTok</a>

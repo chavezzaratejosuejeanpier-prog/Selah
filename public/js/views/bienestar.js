@@ -32,7 +32,7 @@ async function escaner(root, ctx) {
       <article class="tarjeta tarjeta--hud">
         <header class="tarjeta__cab">
           <h3>Cámara · escaneo facial</h3>
-          <span class="etiqueta-mini" id="scanEstado">EN ESPERA</span>
+          <span class="etiqueta-mini" id="scanEstado">En espera</span>
         </header>
         <div class="tarjeta__cuerpo">
           <div class="camara-marco" id="camaraMarco">
@@ -40,7 +40,7 @@ async function escaner(root, ctx) {
             <canvas id="canvasScan" aria-hidden="true"></canvas>
             <div class="camara-hud"><div class="camara-linea" id="scanLinea"></div></div>
             <div class="camara-estado">
-              <span id="scanHud">CÁMARA APAGADA</span>
+              <span id="scanHud">Cámara apagada</span>
               <span id="scanFps">—</span>
             </div>
             <div class="camara-off" id="camaraOff">
@@ -256,7 +256,7 @@ async function escaner(root, ctx) {
       video.srcObject = stream;
       await video.play();
       $("#camaraOff", root).hidden = true;
-      $("#scanEstado", root).textContent = "ESCANEANDO";
+      $("#scanEstado", root).textContent = "Escaneando";
       $("#scanIniciar", root).disabled = true;
       $("#scanDetener", root).disabled = false;
       $("#scanGuardar", root).disabled = true;
@@ -276,9 +276,9 @@ async function escaner(root, ctx) {
         const calidad = pulsoDetectado ? Math.min(100, Math.round((pulsoDetectado.picos / 18) * 100)) : 0;
 
         if (!pulsoDetectado) {
-          $("#scanEstado", root).textContent = "SEÑAL DÉBIL";
+          $("#scanEstado", root).textContent = "Señal débil";
           $("#scanLectura", root).textContent = "No pude leer un pulso estable. Busca luz frontal, evita moverte y vuelve a intentar. También puedes ingresar el pulso a mano.";
-          $("#scanCalidad", root).textContent = "SIN SEÑAL";
+          $("#scanCalidad", root).textContent = "Sin señal";
           $("#scanBarra", root).style.width = "100%";
           return;
         }
@@ -291,15 +291,15 @@ async function escaner(root, ctx) {
         $("#scanBpm", root).textContent = bpm;
         $("#scanStress", root).textContent = estres;
         $("#scanEnergia", root).textContent = `${energia}%`;
-        $("#scanCalidad", root).textContent = `SEÑAL ${calidad}%`;
-        $("#scanEstado", root).textContent = "LISTO";
+        $("#scanCalidad", root).textContent = `Señal ${calidad}%`;
+        $("#scanEstado", root).textContent = "Listo";
         $("#scanLectura", root).textContent = recomendacionPulso(bpm, estres);
         $("#scanGuardar", root).disabled = false;
         dona($("#scanGauge", root), estres, { color: colorRiesgo(estres), etiqueta: "carga estimada", alto: 120 });
         toast("Escaneo completado. Revisa el resultado.", "ok", 4000);
       }, DURACION);
     } catch (error) {
-      $("#scanEstado", root).textContent = "SIN PERMISO";
+      $("#scanEstado", root).textContent = "Sin permiso";
       $("#scanLectura", root).textContent = "No se pudo abrir la cámara: " + error.message;
       toast("Permiso de cámara denegado o cámara ocupada.", "error", 5000);
     }
@@ -314,10 +314,10 @@ async function escaner(root, ctx) {
     stream = null;
     if (video.srcObject) video.srcObject = null;
     $("#camaraOff", root).hidden = false;
-    $("#scanEstado", root).textContent = "EN ESPERA";
+    $("#scanEstado", root).textContent = "En espera";
     $("#scanIniciar", root).disabled = false;
     $("#scanDetener", root).disabled = true;
-    $("#scanHud", root).textContent = "CÁMARA APAGADA";
+    $("#scanHud", root).textContent = "Cámara apagada";
   }
 
   $("#scanIniciar", root).addEventListener("click", iniciar);
@@ -489,7 +489,7 @@ async function sueno(root, ctx) {
   root.innerHTML = `
     <div class="grid-2">
       <article class="tarjeta tarjeta--hud">
-        <header class="tarjeta__cab"><h3>Registro de sueño</h3><span class="etiqueta-mini">ÚLTIMAS 24 H</span></header>
+        <header class="tarjeta__cab"><h3>Registro de sueño</h3><span class="etiqueta-mini">Últimas 24 h</span></header>
         <div class="tarjeta__cuerpo">
           <div class="fila-campos">
             <div class="campo"><label for="suenoHoras">Horas dormidas</label><input id="suenoHoras" type="number" min="0" max="16" step="0.5" placeholder="7.5"></div>
@@ -607,7 +607,7 @@ async function temperatura(root, ctx) {
 
       <aside class="columna">
         <article class="tarjeta">
-          <header class="tarjeta__cab"><h3>Temperatura corporal</h3><span class="etiqueta-mini">MANUAL</span></header>
+          <header class="tarjeta__cab"><h3>Temperatura corporal</h3><span class="etiqueta-mini">Manual</span></header>
           <div class="tarjeta__cuerpo">
             <div class="campo"><label for="tempCorporal">Temperatura (°C)</label><input id="tempCorporal" type="number" min="34" max="42" step="0.1" placeholder="36.5"></div>
             <button class="btn btn--oro btn--bloque" id="tempGuardar">${icono("check", 15)} Guardar</button>

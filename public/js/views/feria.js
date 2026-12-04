@@ -54,11 +54,11 @@ export async function feria(root, ctx) {
       <div class="feria__cuerpo">
         <div class="feria__escenario">
           <div class="feria-reloj" id="feriaReloj">01:30</div>
-          <div class="feria-alerta" id="feriaAlerta">SISTEMA EN CALMA</div>
+          <div class="feria-alerta" id="feriaAlerta">Sistema en calma</div>
           <canvas id="feriaRadar" aria-label="Radar de la sala de crisis"></canvas>
           <div class="feria-pie">
             <span>© OpenStreetMap · USGS · Open-Meteo</span>
-            <span id="feriaFase">FASE 0 / 5</span>
+            <span id="feriaFase">Fase 0 / 5</span>
           </div>
         </div>
 
@@ -283,10 +283,10 @@ export async function feria(root, ctx) {
 
   function pintarPaso(indice) {
     fase = indice;
-    $("#feriaFase", root).textContent = `FASE ${indice + 1} / 5`;
+    $("#feriaFase", root).textContent = `Fase ${indice + 1} / 5`;
     $$("[data-paso]", root).forEach((nodo, i) => nodo.classList.toggle("on", i === indice));
     const paso = PASOS[indice];
-    $("#feriaAlerta", root).textContent = ["SISTEMA EN CALMA", "ALERTA DE LLUVIA", "EVENTO SÍSMICO", "RIESGO EN OPERACIÓN", "CIERRE · TODO CONTROLADO"][indice];
+    $("#feriaAlerta", root).textContent = ["Sistema en calma", "Alerta de lluvia", "Evento sísmico", "Riesgo en operación", "Cierre · todo controlado"][indice];
     $("#feriaAlerta", root).className = `feria-alerta ${indice === 1 || indice === 2 || indice === 3 ? "activa" : ""}`;
     $("#feriaLluvia", root).textContent = lluvia === null ? "—" : `${lluvia}%`;
     $("#feriaSismo", root).textContent = sismo ? `M${Number(sismo.magnitud).toFixed(1)}` : "—";

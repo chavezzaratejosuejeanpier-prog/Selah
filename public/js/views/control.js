@@ -34,7 +34,7 @@ async function apps(root, ctx) {
     </article>
     <div class="grid-2">
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3>Abrir aplicaciones</h3><span class="etiqueta-mini">PERMISO LOCAL</span></header>
+        <header class="tarjeta__cab"><h3>Abrir aplicaciones</h3><span class="etiqueta-mini">Permiso local</span></header>
         <div class="tarjeta__cuerpo">
           <p class="texto-suave" style="font-size:.8rem">Solo se pueden abrir programas de una lista permitida. Nunca se ejecutan comandos libres. Cada apertura pide confirmación.</p>
           <div class="mt-12" id="appsLista"><p class="texto-tenue">Buscando aplicaciones…</p></div>
@@ -99,7 +99,7 @@ async function documentos(root, ctx) {
   root.innerHTML = `
     <div class="grid-2">
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3>Generar documento</h3><span class="etiqueta-mini">SIN LIBRERÍAS</span></header>
+        <header class="tarjeta__cab"><h3>Generar documento</h3><span class="etiqueta-mini">Sin librerías</span></header>
         <div class="tarjeta__cuerpo">
           <div class="campo"><label for="docTitulo">Título</label><input id="docTitulo" maxlength="80" placeholder="Ej. Mi proyecto SELAH"></div>
           <div class="campo mt-8"><label for="docLineas">Contenido (una línea por renglón)</label><textarea id="docLineas" rows="8" placeholder="Objetivo general&#10;Módulos&#10;Conclusión"></textarea></div>
@@ -115,7 +115,7 @@ async function documentos(root, ctx) {
         </div>
       </article>
       <article class="tarjeta tarjeta--hud">
-        <header class="tarjeta__cab"><h3>Archivos reales</h3><span class="etiqueta-mini">OFFICE</span></header>
+        <header class="tarjeta__cab"><h3>Archivos reales</h3><span class="etiqueta-mini">Office</span></header>
         <div class="tarjeta__cuerpo">
           <p class="texto-suave">Se generan archivos OOXML válidos que abren en Word, Excel y PowerPoint. Todo ocurre en tu computadora; el archivo no se sube a ningún servicio.</p>
           <ol class="pasos mt-12">
@@ -196,7 +196,7 @@ GOOGLE_REFRESH_TOKEN=</div>
       </article>
 
       <article class="tarjeta tarjeta--hud">
-        <header class="tarjeta__cab"><h3>Privacidad</h3><span class="etiqueta-mini">IMPORTANTE</span></header>
+        <header class="tarjeta__cab"><h3>Privacidad</h3><span class="etiqueta-mini">Importante</span></header>
         <div class="tarjeta__cuerpo">
           <ol class="pasos">
             <li>Las claves viven solo en .env y nunca llegan al navegador.</li>

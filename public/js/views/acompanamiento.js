@@ -277,7 +277,7 @@ async function progreso(root, ctx) {
         </div>
       </article>
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3>Metas completadas</h3><span class="etiqueta-mini">7 DÍAS</span></header>
+        <header class="tarjeta__cab"><h3>Metas completadas</h3><span class="etiqueta-mini">7 días</span></header>
         <div class="tarjeta__cuerpo">
           <canvas id="progMetas"></canvas>
           <p class="texto-tenue mt-8">Cada barra es un día. Lo importante es que la barra no sea siempre cero.</p>
@@ -355,7 +355,7 @@ async function conocimientos(root, ctx) {
       <article class="tarjeta">
         <header class="tarjeta__cab">
           <h3>Biblioteca personal</h3>
-          <span class="etiqueta-mini" id="notasContador">0 NOTAS</span>
+          <span class="etiqueta-mini" id="notasContador">0 notas</span>
         </header>
         <div class="tarjeta__cuerpo">
           <div class="campo">
