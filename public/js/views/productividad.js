@@ -40,12 +40,11 @@ async function metas(root, ctx) {
             <input class="entrada" id="metaFecha" type="date" value="${hoyISO()}" title="Fecha límite">
             <button class="btn btn--oro" id="metaCrear">${icono("plus", 15)} Agregar</button>
           </div>
-          <p class="meta-nueva__consejo">Si toma más de una tarde, divídela en tres pasos pequeños.</p>
         </article>
 
         <article class="tarjeta">
           <header class="tarjeta__cab">
-            <h3><span class="led"></span> MIS METAS</h3>
+            <h3>Mis metas</h3>
             <div class="segmento" id="metasFiltro">
               <button data-filtro="todas" class="on">Todas</button>
               <button data-filtro="pendientes">Pendientes</button>
@@ -58,7 +57,7 @@ async function metas(root, ctx) {
 
       <aside class="metas-lateral">
         <article class="tarjeta">
-          <header class="tarjeta__cab"><h3><span class="led"></span> PROGRESO</h3><span class="etiqueta-mini" id="metasContador">0</span></header>
+          <header class="tarjeta__cab"><h3>Progreso</h3><span class="etiqueta-mini" id="metasContador">0</span></header>
           <div class="tarjeta__cuerpo centro">
             <canvas id="metasDona"></canvas>
             <div class="kpis kpis--3 mt-8">
@@ -71,7 +70,7 @@ async function metas(root, ctx) {
 
         <article class="tarjeta">
           <header class="tarjeta__cab">
-            <h3><span class="led"></span> ANÁLISIS</h3>
+            <h3>Análisis</h3>
             <button class="btn btn--chico" id="prodPriorizar">${icono("spark", 14)} Priorizar</button>
           </header>
           <div class="tarjeta__cuerpo">
@@ -133,7 +132,7 @@ async function metas(root, ctx) {
             <input type="checkbox" data-check="${t.id}" ${t.done ? "checked" : ""} aria-label="Completar ${esc(t.title)}">
             <div class="tarea__txt">
               <b>${esc(t.title)}</b>
-              <small>${t.due ? `Vence ${fecha(t.due)}` : "Sin fecha"} · ${esc(t.priority)}</small>
+              <small>${t.due ? `Vence ${fecha(t.due)}` : "Sin fecha"}</small>
             </div>
             <span class="chip chip--${t.priority === "alta" ? "peligro" : t.priority === "media" ? "alerta" : "ok"}">${esc(t.priority)}</span>
             <button class="icono-btn" data-eliminar="${t.id}" aria-label="Eliminar">${icono("trash", 14)}</button>
@@ -147,7 +146,7 @@ async function metas(root, ctx) {
     $("#metasHechas", root).textContent = hechas;
     $("#metasAlta", root).textContent = altas;
     $("#metasContador", root).textContent = `${hechas}/${total}`;
-    dona($("#metasDona", root), total ? (hechas / total) * 100 : 0, { color: "#86D3A8", etiqueta: "completado", alto: 150 });
+    dona($("#metasDona", root), total ? (hechas / total) * 100 : 0, { color: "#86D3A8", etiqueta: "completado", alto: 112 });
 
     lista.querySelectorAll("[data-check]").forEach((casilla) => {
       casilla.addEventListener("change", async () => {
@@ -223,7 +222,7 @@ async function documentos(root, ctx) {
   root.innerHTML = `
     <div class="doc-grid">
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3><span class="led"></span> DISEÑADOR DE INFOGRAFÍA</h3><span class="etiqueta-mini">PNG / PDF</span></header>
+        <header class="tarjeta__cab"><h3>Diseñador de infografía</h3><span class="etiqueta-mini">PNG / PDF</span></header>
         <div class="tarjeta__cuerpo">
           <div class="campo"><label for="docTitulo">Título</label><input id="docTitulo" maxlength="50" value="SELAH EN ACCIÓN"></div>
           <div class="campo"><label for="docSubtitulo">Subtítulo</label><input id="docSubtitulo" maxlength="70" value="Un centro de mando local para cuidarte y decidir mejor"></div>
@@ -261,13 +260,13 @@ async function documentos(root, ctx) {
 
       <aside class="columna">
         <article class="tarjeta">
-          <header class="tarjeta__cab"><h3><span class="led"></span> VISTA PREVIA</h3></header>
+          <header class="tarjeta__cab"><h3>Vista previa</h3></header>
           <div class="tarjeta__cuerpo">
             <div class="lienzo-doc"><canvas id="docCanvas"></canvas></div>
           </div>
         </article>
         <article class="tarjeta">
-          <header class="tarjeta__cab"><h3><span class="led"></span> OFICINA Y DISEÑO</h3></header>
+          <header class="tarjeta__cab"><h3>Oficina y diseño</h3></header>
           <div class="tarjeta__cuerpo">
             <div class="oficina-grid">
               ${SITIOS_OFICINA.map((s) => `
@@ -483,12 +482,12 @@ async function reportes(root, ctx) {
     </div>
 
     <div class="grid-2 mt-16">
-      <article class="tarjeta"><header class="tarjeta__cab"><h3><span class="led"></span> ACTIVIDAD SEMANAL</h3></header><div class="tarjeta__cuerpo"><canvas id="repActividad"></canvas></div></article>
-      <article class="tarjeta"><header class="tarjeta__cab"><h3><span class="led"></span> ÁNIMO REGISTRADO</h3></header><div class="tarjeta__cuerpo"><canvas id="repAnimo"></canvas></div></article>
+      <article class="tarjeta"><header class="tarjeta__cab"><h3>Actividad semanal</h3></header><div class="tarjeta__cuerpo"><canvas id="repActividad"></canvas></div></article>
+      <article class="tarjeta"><header class="tarjeta__cab"><h3>Ánimo registrado</h3></header><div class="tarjeta__cuerpo"><canvas id="repAnimo"></canvas></div></article>
     </div>
 
     <article class="tarjeta mt-16">
-      <header class="tarjeta__cab"><h3><span class="led"></span> DETALLE</h3><span class="etiqueta-mini">${new Date().toLocaleDateString("es-PE")}</span></header>
+      <header class="tarjeta__cab"><h3>Detalle</h3><span class="etiqueta-mini">${new Date().toLocaleDateString("es-PE")}</span></header>
       <div class="tarjeta__cuerpo">
         <div class="tabla-envoltura">
           <table class="tabla">
@@ -565,7 +564,7 @@ async function agenda(root, ctx) {
     <div class="grid-2 agenda-grid">
       <article class="tarjeta">
         <header class="tarjeta__cab">
-          <h3><span class="led"></span> CALENDARIO</h3>
+          <h3>Calendario</h3>
           <div class="fila">
             <button class="icono-btn" id="mesAnterior" aria-label="Mes anterior">‹</button>
             <span id="mesTitulo" class="mini"></span>
@@ -579,7 +578,7 @@ async function agenda(root, ctx) {
 
       <aside class="columna">
         <article class="tarjeta">
-          <header class="tarjeta__cab"><h3><span class="led"></span> DÍA SELECCIONADO</h3><span class="etiqueta-mini" id="diaTitulo">—</span></header>
+          <header class="tarjeta__cab"><h3>Día seleccionado</h3><span class="etiqueta-mini" id="diaTitulo">—</span></header>
           <div class="tarjeta__cuerpo">
             <div id="diaLista"></div>
             <form class="chat-form mt-12" id="diaForm">
@@ -589,7 +588,7 @@ async function agenda(root, ctx) {
           </div>
         </article>
         <article class="tarjeta">
-          <header class="tarjeta__cab"><h3><span class="led"></span> CORREO Y CALENDARIO</h3></header>
+          <header class="tarjeta__cab"><h3>Correo y calendario</h3></header>
           <div class="tarjeta__cuerpo">
             <p class="texto-suave" style="font-size:.76rem">Exporta tus metas al calendario (.ics) o envía un resumen por correo. No se conecta a tu cuenta: tú confirmas el envío.</p>
             <div class="fila mt-12">

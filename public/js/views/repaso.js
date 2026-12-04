@@ -42,7 +42,7 @@ function pintar(root, datos) {
 
     <div class="grid-2 mt-16">
       <article class="tarjeta tarjeta--hud">
-        <header class="tarjeta__cab"><h3><span class="led"></span> NUEVA TARJETA</h3></header>
+        <header class="tarjeta__cab"><h3>Nueva tarjeta</h3></header>
         <div class="tarjeta__cuerpo">
           <div class="campo"><label for="flashFrente">Pregunta o concepto</label>
             <input id="flashFrente" maxlength="300" placeholder="Ej. ¿Qué es la mitosis?"></div>
@@ -53,7 +53,7 @@ function pintar(root, datos) {
       </article>
 
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3><span class="led"></span> RECORDATORIO</h3><span class="etiqueta-mini">PROGRAMACIÓN</span></header>
+        <header class="tarjeta__cab"><h3>Recordatorio</h3><span class="etiqueta-mini">PROGRAMACIÓN</span></header>
         <div class="tarjeta__cuerpo">
           <p class="texto-suave" style="font-size:.78rem">Crea un aviso diario para repasar. Usa el mismo sistema de programaciones: SELAH debe estar encendido a esa hora.</p>
           <div class="campo mt-8"><label for="flashHora">Hora del aviso</label>
@@ -64,12 +64,12 @@ function pintar(root, datos) {
     </div>
 
     <article class="tarjeta mt-16">
-      <header class="tarjeta__cab"><h3><span class="led"></span> MODO EXAMEN</h3><span class="etiqueta-mini">${listas.length} LISTAS</span></header>
+      <header class="tarjeta__cab"><h3>Modo examen</h3><span class="etiqueta-mini">${listas.length} LISTAS</span></header>
       <div class="tarjeta__cuerpo" id="examenArea">${estadoInicial(listas.length)}</div>
     </article>
 
     <article class="tarjeta mt-16">
-      <header class="tarjeta__cab"><h3><span class="led"></span> MIS TARJETAS</h3><span class="etiqueta-mini">${tarjetas.length}</span></header>
+      <header class="tarjeta__cab"><h3>Mis tarjetas</h3><span class="etiqueta-mini">${tarjetas.length}</span></header>
       <div class="tarjeta__cuerpo" id="flashLista">${listaHtml(tarjetas)}</div>
     </article>`;
 

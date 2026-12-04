@@ -140,7 +140,7 @@ async function lectura(root, ctx) {
   root.innerHTML = `
     <div class="grid-2">
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3><span class="led"></span> LECTURA GUIADA</h3><span class="etiqueta-mini">4 PASOS</span></header>
+        <header class="tarjeta__cab"><h3>Lectura guiada</h3><span class="etiqueta-mini">4 PASOS</span></header>
         <div class="tarjeta__cuerpo">
           <div class="campo"><label for="lecPasaje">Pasaje o tema</label><input id="lecPasaje" maxlength="120" placeholder="Ej. Salmo 23, Filipenses 4:6-7"></div>
           <ol class="pasos mt-12">${pasos.map((p) => `<li>${esc(p)}</li>`).join("")}</ol>
@@ -149,7 +149,7 @@ async function lectura(root, ctx) {
         </div>
       </article>
       <article class="tarjeta tarjeta--hud">
-        <header class="tarjeta__cab"><h3><span class="led"></span> MÉTODO DE LECTURA</h3></header>
+        <header class="tarjeta__cab"><h3>Método de lectura</h3></header>
         <div class="tarjeta__cuerpo">
           <p class="texto-suave">Lee → subraya → parafrasea → aplica. Cuatro minutos bastan.</p>
           <div class="alerta mt-12"><span>${icono("escudo", 15)}</span><div>Si el pasaje no aparece en la memoria de SELAH, te lo dice y te sugiere buscarlo en tu Biblia. No inventa citas.</div></div>
@@ -188,7 +188,7 @@ async function oracion(root, ctx) {
   root.innerHTML = `
     <div class="grid-2">
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3><span class="led"></span> ORACIÓN BREVE</h3></header>
+        <header class="tarjeta__cab"><h3>Oración breve</h3></header>
         <div class="tarjeta__cuerpo">
           <div class="campo"><label for="oraIntencion">Intención</label><input id="oraIntencion" maxlength="180" placeholder="Ej. tranquilidad para mi examen"></div>
           <div class="campo mt-8">
@@ -205,7 +205,7 @@ async function oracion(root, ctx) {
         </div>
       </article>
       <article class="tarjeta tarjeta--hud">
-        <header class="tarjeta__cab"><h3><span class="led"></span> SI PREFIERES, SIN ORACIÓN</h3><span class="etiqueta-mini">LAICO</span></header>
+        <header class="tarjeta__cab"><h3>Si prefieres, sin oración</h3><span class="etiqueta-mini">LAICO</span></header>
         <div class="tarjeta__cuerpo">
           <p class="texto-suave">La guía espiritual también puede ser una pausa laica: respirar, nombrar lo que sientes y elegir un paso amable.</p>
           <button class="btn btn--chico mt-12" id="oraPausa">${icono("corazon", 14)} Dar una pausa laica</button>
@@ -242,7 +242,7 @@ async function oracion(root, ctx) {
 async function principios(root, ctx) {
   root.innerHTML = `
     <article class="tarjeta tarjeta--hud">
-      <header class="tarjeta__cab"><h3><span class="led"></span> PRINCIPIOS APLICADOS</h3><span class="etiqueta-mini">SITUACIÓN REAL</span></header>
+      <header class="tarjeta__cab"><h3>Principios aplicados</h3><span class="etiqueta-mini">SITUACIÓN REAL</span></header>
       <div class="tarjeta__cuerpo">
         <p class="texto-suave" style="font-size:.8rem">Cuenta una situación cotidiana y SELAH propone un principio espiritual concretado en un paso pequeño. Sin sermones y sin imponer creencias.</p>
         <div class="campo mt-12"><label for="prinSituacion">Tu situación</label><textarea id="prinSituacion" maxlength="500" placeholder="Ej. discutí con un compañero y no sé cómo resolverlo"></textarea></div>
@@ -276,7 +276,7 @@ async function principios(root, ctx) {
 async function concordancia(root, ctx) {
   root.innerHTML = `
     <article class="tarjeta">
-      <header class="tarjeta__cab"><h3><span class="led"></span> CONCORDANCIA TEMÁTICA</h3><span class="etiqueta-mini">${VERSOS.length} REFERENCIAS</span></header>
+      <header class="tarjeta__cab"><h3>Concordancia temática</h3><span class="etiqueta-mini">${VERSOS.length} REFERENCIAS</span></header>
       <div class="tarjeta__cuerpo">
         <p class="texto-suave" style="font-size:.8rem">Busca por tema y abre tu Biblia para leer el pasaje completo. Son paráfrasis, no citas textuales.</p>
         <div class="segmento mt-12" id="temasConcordancia" role="group" aria-label="Temas">

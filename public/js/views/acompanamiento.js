@@ -39,7 +39,7 @@ async function animo(root, ctx) {
   root.innerHTML = `
     <div class="grid-2 animo-grid">
       <article class="tarjeta tarjeta--hud">
-        <header class="tarjeta__cab"><h3><span class="led"></span> ¿CÓMO ESTÁS HOY?</h3></header>
+        <header class="tarjeta__cab"><h3>¿Cómo estás hoy?</h3></header>
         <div class="tarjeta__cuerpo">
           <p class="texto-suave" style="font-size:.8rem">No es un diagnóstico: es una foto honesta para saber qué necesitas. Elige sin pensarlo demasiado.</p>
           <div class="animo-opciones" role="group" aria-label="Nivel de ánimo">
@@ -76,7 +76,7 @@ async function animo(root, ctx) {
 
       <aside class="columna">
         <article class="tarjeta">
-          <header class="tarjeta__cab"><h3><span class="led"></span> ÚLTIMOS 14 DÍAS</h3></header>
+          <header class="tarjeta__cab"><h3>Últimos 14 días</h3></header>
           <div class="tarjeta__cuerpo">
             <canvas id="animoGrafico"></canvas>
             <div class="kpis mt-12">
@@ -88,7 +88,7 @@ async function animo(root, ctx) {
         </article>
 
         <article class="tarjeta">
-          <header class="tarjeta__cab"><h3><span class="led"></span> ORIENTACIÓN</h3></header>
+          <header class="tarjeta__cab"><h3>Orientación</h3></header>
           <div class="tarjeta__cuerpo" id="animoConsejo">
             <div class="alerta">
               <span>${icono("corazon", 15)}</span>
@@ -270,14 +270,14 @@ async function progreso(root, ctx) {
 
     <div class="grid-2 mt-16">
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3><span class="led"></span> ÁNIMO DE LA SEMANA</h3><span class="etiqueta-mini">1—5</span></header>
+        <header class="tarjeta__cab"><h3>Ánimo de la semana</h3><span class="etiqueta-mini">1—5</span></header>
         <div class="tarjeta__cuerpo">
           <canvas id="progAnimo"></canvas>
           <p class="texto-tenue mt-8">Promedio diario de tus chequeos. Los huecos también dicen algo: no pasa nada si un día no registraste.</p>
         </div>
       </article>
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3><span class="led"></span> METAS COMPLETADAS</h3><span class="etiqueta-mini">7 DÍAS</span></header>
+        <header class="tarjeta__cab"><h3>Metas completadas</h3><span class="etiqueta-mini">7 DÍAS</span></header>
         <div class="tarjeta__cuerpo">
           <canvas id="progMetas"></canvas>
           <p class="texto-tenue mt-8">Cada barra es un día. Lo importante es que la barra no sea siempre cero.</p>
@@ -287,7 +287,7 @@ async function progreso(root, ctx) {
 
     <div class="grid-2 mt-16">
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3><span class="led"></span> MAPA DE CONSTANCIA</h3></header>
+        <header class="tarjeta__cab"><h3>Mapa de constancia</h3></header>
         <div class="tarjeta__cuerpo">
           <div class="racha-semana">
             ${serie.map((d) => {
@@ -305,7 +305,7 @@ async function progreso(root, ctx) {
       </article>
 
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3><span class="led"></span> LOGROS</h3></header>
+        <header class="tarjeta__cab"><h3>Logros</h3></header>
         <div class="tarjeta__cuerpo">
           <div class="logros">
             ${[
@@ -354,7 +354,7 @@ async function conocimientos(root, ctx) {
     <div class="grid-2">
       <article class="tarjeta">
         <header class="tarjeta__cab">
-          <h3><span class="led"></span> BIBLIOTECA PERSONAL</h3>
+          <h3>Biblioteca personal</h3>
           <span class="etiqueta-mini" id="notasContador">0 NOTAS</span>
         </header>
         <div class="tarjeta__cuerpo">
@@ -366,7 +366,7 @@ async function conocimientos(root, ctx) {
       </article>
       <aside class="columna">
         <article class="tarjeta">
-          <header class="tarjeta__cab"><h3><span class="led"></span> PARA QUÉ SIRVE</h3></header>
+          <header class="tarjeta__cab"><h3>Para qué sirve</h3></header>
           <div class="tarjeta__cuerpo">
             <p class="texto-suave" style="font-size:.8rem">Aquí guardas lo que quieres que SELAH recuerde: apuntes, definiciones, decisiones, versículos o reglas de tu casa. Todo se queda en tu SQLite local.</p>
             <ul class="lista lista--plana mt-8">
@@ -378,7 +378,7 @@ async function conocimientos(root, ctx) {
           </div>
         </article>
         <article class="tarjeta">
-          <header class="tarjeta__cab"><h3><span class="led"></span> CONSEJO</h3></header>
+          <header class="tarjeta__cab"><h3>Consejo</h3></header>
           <div class="tarjeta__cuerpo">
             <p class="texto-suave" style="font-size:.78rem">Una nota por idea. Si mezclas cinco temas, no la vas a encontrar después. Usa etiquetas cortas: <b>tesis</b>, <b>python</b>, <b>feria</b>.</p>
           </div>
@@ -477,7 +477,7 @@ async function rutinas(root, ctx) {
     root.innerHTML = `
       <div class="grid-2">
         <article class="tarjeta">
-          <header class="tarjeta__cab"><h3><span class="led"></span> PLANTILLA POR NIVEL</h3></header>
+          <header class="tarjeta__cab"><h3>Plantilla por nivel</h3></header>
           <div class="tarjeta__cuerpo">
             <div class="segmento" id="nivelSegmento" role="group" aria-label="Nivel académico">
               ${Object.entries(PLANTILLAS_RUTINA).map(([id, p]) => `<button data-nivel="${id}" class="${id === nivel ? "on" : ""}">${esc(p.titulo.split("·")[1].trim())}</button>`).join("")}
@@ -493,7 +493,7 @@ async function rutinas(root, ctx) {
         </article>
 
         <article class="tarjeta">
-          <header class="tarjeta__cab"><h3><span class="led"></span> MIS RUTINAS</h3><span class="etiqueta-mini">${guardadas.length}</span></header>
+          <header class="tarjeta__cab"><h3>Mis rutinas</h3><span class="etiqueta-mini">${guardadas.length}</span></header>
           <div class="tarjeta__cuerpo">
             ${guardadas.length ? guardadas.map((r) => {
               const items = r.items || [];

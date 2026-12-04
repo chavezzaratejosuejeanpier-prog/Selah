@@ -19,7 +19,7 @@ const PASOS = [
 ];
 
 export async function feria(root, ctx) {
-  ctx.acciones(`<span class="chip chip--oro">${icono("spark", 12)} MODO JURADO</span> ${badgeFuente("demo")}`);
+  ctx.acciones(`<span class="chip chip--oro">${icono("spark", 12)} Modo jurado</span> ${badgeFuente("demo")}`);
 
   root.innerHTML = cargando("Preparando la sala de crisis…");
 
@@ -38,16 +38,16 @@ export async function feria(root, ctx) {
     <section class="feria">
       <header class="feria__cab">
         <div>
-          <span class="eyebrow">SELAH · SALA DE CRISIS</span>
-          <h3>DEMO EN VIVO · 90 SEGUNDOS</h3>
-          <span class="chip chip--alerta">SIMULACIÓN — EJERCICIO DEMOSTRATIVO</span>
+          <span class="eyebrow">Sala de Crisis</span>
+          <h3>Demostración de 90 segundos</h3>
+          <span class="chip chip--alerta">Simulación: ejercicio demostrativo</span>
         </div>
         <div class="fila">
-          <span class="chip chip--cel" id="feriaEstado">LISTO</span>
+          <span class="chip chip--cel" id="feriaEstado">Listo</span>
           <button class="btn btn--oro" id="feriaProtocolo">${icono("spark", 15)} Protocolo de presentación</button>
           <button class="btn" id="feriaIniciar">${icono("play", 15)} Iniciar demo</button>
           <button class="btn btn--fantasma" id="feriaDetener" disabled>${icono("pause", 15)} Detener</button>
-          <button class="btn btn--fantasma" id="feriaPantalla">${icono("grid", 15)} Pantalla completa</button>
+          <button class="btn btn--fantasma" id="feriaPantalla">${icono("expandir", 15)} Pantalla completa</button>
         </div>
       </header>
 
@@ -98,21 +98,21 @@ export async function feria(root, ctx) {
 
     <div class="grid-3 mt-16">
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3><span class="led"></span> ${clima ? "DATO REAL · LLUVIA" : "LLUVIA · SIN DATO"}</h3></header>
+        <header class="tarjeta__cab"><h3>${clima ? "DATO REAL · LLUVIA" : "LLUVIA · SIN DATO"}</h3></header>
         <div class="tarjeta__cuerpo">
           <p class="texto-suave" style="font-size:.78rem">${lluvia === null ? "Open-Meteo no devolvió datos; la demo no inventa cifras." : `${lluvia}% de probabilidad máxima para ${esc(estado.prefs.ciudad || "tu zona")}. ${lluvia >= 70 ? "Escenario ideal para el aviso de la demo." : "Puedes usar el escenario simulado si el clima está seco."}`}</p>
           <button class="btn btn--fantasma btn--bloque mt-8" data-ir="territorio/clima">Ver detalle del clima ›</button>
         </div>
       </article>
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3><span class="led"></span> ${sismo ? "DATO REAL · SISMO" : "SISMO · SIN DATO"}</h3></header>
+        <header class="tarjeta__cab"><h3>${sismo ? "DATO REAL · SISMO" : "SISMO · SIN DATO"}</h3></header>
         <div class="tarjeta__cuerpo">
           <p class="texto-suave" style="font-size:.78rem">${sismo ? `M${Number(sismo.magnitud).toFixed(1)} · ${esc(sismo.lugar)} · ${hace(sismo.hora)}` : "USGS no devolvió eventos ahora."}</p>
           <button class="btn btn--fantasma btn--bloque mt-8" data-ir="territorio/sismos">Abrir monitor sísmico ›</button>
         </div>
       </article>
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3><span class="led"></span> QUÉ DEMUESTRA</h3></header>
+        <header class="tarjeta__cab"><h3>Qué demuestra</h3></header>
         <div class="tarjeta__cuerpo">
           <ul class="lista lista--plana">
             <li>${icono("check", 13)} <span class="crece">Voz e IA local, sin depender de la nube</span></li>
@@ -311,7 +311,7 @@ export async function feria(root, ctx) {
     fase = -1;
     $("#feriaIniciar", root).disabled = true;
     $("#feriaDetener", root).disabled = false;
-    $("#feriaEstado", root).textContent = "EN VIVO";
+    $("#feriaEstado", root).textContent = "En curso";
     $("#feriaEstado", root).className = "chip chip--peligro";
     $("#feriaReloj", root).textContent = "01:30";
     pintarPaso(0);
@@ -324,7 +324,7 @@ export async function feria(root, ctx) {
     intervalo = null;
     $("#feriaIniciar", root).disabled = false;
     $("#feriaDetener", root).disabled = true;
-    $("#feriaEstado", root).textContent = "COMPLETADO";
+    $("#feriaEstado", root).textContent = "Completado";
     $("#feriaEstado", root).className = "chip chip--ok";
     $("#feriaReloj", root).textContent = "00:00";
     pintarPaso(4);
@@ -337,7 +337,7 @@ export async function feria(root, ctx) {
     intervalo = null;
     $("#feriaIniciar", root).disabled = false;
     $("#feriaDetener", root).disabled = true;
-    $("#feriaEstado", root).textContent = "DETENIDO";
+    $("#feriaEstado", root).textContent = "Detenido";
     $("#feriaEstado", root).className = "chip chip--alerta";
     estado.vozApi?.detener();
   }
@@ -349,7 +349,7 @@ export async function feria(root, ctx) {
     restante = 90;
     $("#feriaReloj", root).textContent = "01:30";
     pintarPaso(0);
-    $("#feriaEstado", root).textContent = "LISTO";
+    $("#feriaEstado", root).textContent = "Listo";
     $("#feriaEstado", root).className = "chip chip--cel";
   });
 

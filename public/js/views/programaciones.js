@@ -22,7 +22,7 @@ function pintar(root, lista) {
   root.innerHTML = `
     <div class="grid-2">
       <article class="tarjeta tarjeta--hud">
-        <header class="tarjeta__cab"><h3><span class="led"></span> NUEVA PROGRAMACIÓN</h3><span class="etiqueta-mini">24 H</span></header>
+        <header class="tarjeta__cab"><h3>Nueva programación</h3><span class="etiqueta-mini">24 H</span></header>
         <div class="tarjeta__cuerpo">
           <div class="campo"><label for="progNombre">Nombre</label><input id="progNombre" maxlength="80" placeholder="Ej. Resumen de la mañana"></div>
           <div class="campo mt-8"><label for="progHora">Hora</label><input id="progHora" type="time" value="08:00"></div>
@@ -41,7 +41,7 @@ function pintar(root, lista) {
       </article>
 
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3><span class="led"></span> CÓMO FUNCIONA</h3></header>
+        <header class="tarjeta__cab"><h3>Cómo funciona</h3></header>
         <div class="tarjeta__cuerpo">
           <ol class="pasos">
             <li>SELAH revisa las programaciones cada 30 segundos.</li>
@@ -55,7 +55,7 @@ function pintar(root, lista) {
     </div>
 
     <article class="tarjeta mt-16">
-      <header class="tarjeta__cab"><h3><span class="led"></span> TUS PROGRAMACIONES</h3><span class="etiqueta-mini">${lista.length}</span></header>
+      <header class="tarjeta__cab"><h3>Tus programaciones</h3><span class="etiqueta-mini">${lista.length}</span></header>
       <div class="tarjeta__cuerpo" id="progLista">${listaHtml(lista)}</div>
     </article>`;
 

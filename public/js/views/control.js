@@ -8,7 +8,7 @@ import { $, $$, esc, api, estado, icono, toast, confirmar, modal, cerrarModal } 
 const ICONO_APP = { notepad: "doc", calc: "grid", explorer: "database", chrome: "globo", edge: "globo", vscode: "code", pintar: "hoja" };
 
 export async function control(root, ctx) {
-  ctx.acciones(`<span class="chip chip--cel">${icono("escudo", 12)} LISTA BLANQUEADA</span>`);
+  ctx.acciones(`<span class="chip chip--cel">${icono("escudo", 12)} Aplicaciones permitidas</span>`);
   if (ctx.tab.id === "documentos") return documentos(root, ctx);
   if (ctx.tab.id === "conectores") return conectores(root, ctx);
   return apps(root, ctx);
@@ -20,7 +20,7 @@ async function apps(root, ctx) {
   root.innerHTML = `
     <article class="tarjeta mb-16">
       <header class="tarjeta__cab">
-        <h3><span class="led"></span> RESUMEN DEL SISTEMA</h3>
+        <h3>Resumen del sistema</h3>
         <button class="btn btn--chico" id="sysConsultar">${icono("pulso", 14)} Consultar ahora</button>
       </header>
       <div class="tarjeta__cuerpo">
@@ -34,14 +34,14 @@ async function apps(root, ctx) {
     </article>
     <div class="grid-2">
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3><span class="led"></span> ABRIR APLICACIONES</h3><span class="etiqueta-mini">PERMISO LOCAL</span></header>
+        <header class="tarjeta__cab"><h3>Abrir aplicaciones</h3><span class="etiqueta-mini">PERMISO LOCAL</span></header>
         <div class="tarjeta__cuerpo">
           <p class="texto-suave" style="font-size:.8rem">Solo se pueden abrir programas de una lista permitida. Nunca se ejecutan comandos libres. Cada apertura pide confirmación.</p>
           <div class="mt-12" id="appsLista"><p class="texto-tenue">Buscando aplicaciones…</p></div>
         </div>
       </article>
       <article class="tarjeta tarjeta--hud">
-        <header class="tarjeta__cab"><h3><span class="led"></span> SEGURIDAD</h3></header>
+        <header class="tarjeta__cab"><h3>Seguridad</h3></header>
         <div class="tarjeta__cuerpo">
           <ol class="pasos">
             <li>La lista sale de rutas fijas del sistema.</li>
@@ -49,7 +49,7 @@ async function apps(root, ctx) {
             <li>Se audita cada apertura en Seguridad.</li>
             <li>Puedes cerrar la app con Alt + F4 como siempre.</li>
           </ol>
-          <div class="alerta mt-12"><span>${icono("escudo", 15)}</span><div>Si no ves un programa, agrégalo a la lista blanca en <b>lib/automation.mjs</b> y reinicia.</div></div>
+          <div class="alerta mt-12"><span>${icono("escudo", 15)}</span><div>Solo aparecen los programas aprobados en este equipo. Para sumar otro, pídeselo a quien administra SELAH.</div></div>
         </div>
       </article>
     </div>`;
@@ -99,7 +99,7 @@ async function documentos(root, ctx) {
   root.innerHTML = `
     <div class="grid-2">
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3><span class="led"></span> GENERAR DOCUMENTO</h3><span class="etiqueta-mini">SIN LIBRERÍAS</span></header>
+        <header class="tarjeta__cab"><h3>Generar documento</h3><span class="etiqueta-mini">SIN LIBRERÍAS</span></header>
         <div class="tarjeta__cuerpo">
           <div class="campo"><label for="docTitulo">Título</label><input id="docTitulo" maxlength="80" placeholder="Ej. Mi proyecto SELAH"></div>
           <div class="campo mt-8"><label for="docLineas">Contenido (una línea por renglón)</label><textarea id="docLineas" rows="8" placeholder="Objetivo general&#10;Módulos&#10;Conclusión"></textarea></div>
@@ -115,7 +115,7 @@ async function documentos(root, ctx) {
         </div>
       </article>
       <article class="tarjeta tarjeta--hud">
-        <header class="tarjeta__cab"><h3><span class="led"></span> ARCHIVOS REALES</h3><span class="etiqueta-mini">OFFICE</span></header>
+        <header class="tarjeta__cab"><h3>Archivos reales</h3><span class="etiqueta-mini">OFFICE</span></header>
         <div class="tarjeta__cuerpo">
           <p class="texto-suave">Se generan archivos OOXML válidos que abren en Word, Excel y PowerPoint. Todo ocurre en tu computadora; el archivo no se sube a ningún servicio.</p>
           <ol class="pasos mt-12">
@@ -162,7 +162,7 @@ async function conectores(root, ctx) {
   root.innerHTML = `
     <div class="grid-2">
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3><span class="led"></span> TELEGRAM</h3>${chip(estadoConn.telegram)}</header>
+        <header class="tarjeta__cab"><h3>Telegram</h3>${chip(estadoConn.telegram)}</header>
         <div class="tarjeta__cuerpo">
           <p class="texto-suave" style="font-size:.78rem">Crea un bot con BotFather, copia el token y ponlo en <b>.env</b> junto al chat id.</p>
           <div class="codigo mt-8">TELEGRAM_BOT_TOKEN=
@@ -173,7 +173,7 @@ TELEGRAM_CHAT_ID=</div>
       </article>
 
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3><span class="led"></span> GMAIL</h3>${chip(estadoConn.gmail)}</header>
+        <header class="tarjeta__cab"><h3>Gmail</h3>${chip(estadoConn.gmail)}</header>
         <div class="tarjeta__cuerpo">
           <p class="texto-suave" style="font-size:.78rem">Requiere un refresh token de Google. Nunca lo escribas aquí: va en <b>.env</b>.</p>
           <div class="codigo mt-8">GOOGLE_CLIENT_ID=
@@ -187,7 +187,7 @@ GOOGLE_REFRESH_TOKEN=</div>
       </article>
 
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3><span class="led"></span> CALENDARIO</h3>${chip(estadoConn.calendario)}</header>
+        <header class="tarjeta__cab"><h3>Calendario</h3>${chip(estadoConn.calendario)}</header>
         <div class="tarjeta__cuerpo">
           <div class="campo"><label for="calTitulo">Evento</label><input id="calTitulo" maxlength="120" placeholder="Reunión de proyecto"></div>
           <div class="campo mt-8"><label for="calInicio">Inicio</label><input id="calInicio" type="datetime-local"></div>
@@ -196,7 +196,7 @@ GOOGLE_REFRESH_TOKEN=</div>
       </article>
 
       <article class="tarjeta tarjeta--hud">
-        <header class="tarjeta__cab"><h3><span class="led"></span> PRIVACIDAD</h3><span class="etiqueta-mini">IMPORTANTE</span></header>
+        <header class="tarjeta__cab"><h3>Privacidad</h3><span class="etiqueta-mini">IMPORTANTE</span></header>
         <div class="tarjeta__cuerpo">
           <ol class="pasos">
             <li>Las claves viven solo en .env y nunca llegan al navegador.</li>

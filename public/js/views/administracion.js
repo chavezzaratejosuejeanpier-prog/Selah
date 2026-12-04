@@ -33,7 +33,7 @@ async function usuarios(root, ctx) {
 
   root.innerHTML = `
     <article class="tarjeta mb-16">
-        <header class="tarjeta__cab"><h3><span class="led"></span> USUARIOS LOCALES</h3><span class="etiqueta-mini">${lista.length}</span></header>
+        <header class="tarjeta__cab"><h3>Usuarios locales</h3><span class="etiqueta-mini">${lista.length}</span></header>
         <div class="tarjeta__cuerpo">
           <div class="tabla-envoltura">
             <table class="tabla">
@@ -57,7 +57,7 @@ async function usuarios(root, ctx) {
     </article>
     <div class="grid-2">
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3><span class="led"></span> NUEVA CUENTA</h3></header>
+        <header class="tarjeta__cab"><h3>Nueva cuenta</h3></header>
         <div class="tarjeta__cuerpo">
           <p class="texto-tenue">Solo el administrador crea cuentas. Cada cuenta entra con su nombre y su PIN (guardado con scrypt). Asignar un PIN cierra las sesiones abiertas de esa cuenta.</p>
           <form id="formNuevoUsuario" class="mt-12">
@@ -73,7 +73,7 @@ async function usuarios(root, ctx) {
 
       <aside class="columna">
         <article class="tarjeta">
-          <header class="tarjeta__cab"><h3><span class="led"></span> CÓMO FUNCIONA</h3></header>
+          <header class="tarjeta__cab"><h3>Cómo funciona</h3></header>
           <div class="tarjeta__cuerpo">
             <p class="texto-suave" style="font-size:.78rem">La primera cuenta es la administradora. Las demás las crea el administrador con un PIN. Cada persona tiene su propio historial, ánimo, metas y notas en la misma base local. El rol se cambia en ciclo: admin → usuario → invitado.</p>
             <div class="alerta alerta--oro mt-8"><span>${icono("ojo", 15)}</span><div><b>Invitado:</b> puede explorar los módulos y leer sus datos, pero no crear, modificar ni exportar nada. Para dar permisos completos, cámbialo a usuario.</div></div>
@@ -81,7 +81,7 @@ async function usuarios(root, ctx) {
           </div>
         </article>
         <article class="tarjeta">
-          <header class="tarjeta__cab"><h3><span class="led"></span> SESIÓN</h3></header>
+          <header class="tarjeta__cab"><h3>Sesión</h3></header>
           <div class="tarjeta__cuerpo">
             <div class="dato-linea"><span>Usuario</span><b>${esc(estado.usuario.nombre)}</b></div>
             <div class="dato-linea"><span>Rol</span><b>${esc(estado.usuario.rol)}</b></div>
@@ -159,7 +159,7 @@ async function datos(root, ctx) {
 
     <div class="grid-2 mt-16">
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3><span class="led"></span> TABLAS</h3><span class="etiqueta-mini">selah.db</span></header>
+        <header class="tarjeta__cab"><h3>Tablas</h3><span class="etiqueta-mini">selah.db</span></header>
         <div class="tarjeta__cuerpo">
           <div class="tabla-envoltura">
             <table class="tabla">
@@ -179,7 +179,7 @@ async function datos(root, ctx) {
 
       <aside class="columna">
         <article class="tarjeta">
-          <header class="tarjeta__cab"><h3><span class="led"></span> RELACIONES</h3></header>
+          <header class="tarjeta__cab"><h3>Relaciones</h3></header>
           <div class="tarjeta__cuerpo">
             <ul class="relaciones">
               ${esquema.relaciones.map((r) => `<li>${icono("arbol", 13)} ${esc(r)}</li>`).join("")}
@@ -188,7 +188,7 @@ async function datos(root, ctx) {
           </div>
         </article>
         <article class="tarjeta">
-          <header class="tarjeta__cab"><h3><span class="led"></span> MANTENIMIENTO</h3></header>
+          <header class="tarjeta__cab"><h3>Mantenimiento</h3></header>
           <div class="tarjeta__cuerpo">
             <div class="dato-linea"><span>Archivo</span><b>${esc(salud?.baseDatos?.archivo || "selah.db")}</b></div>
             <div class="dato-linea"><span>Motor</span><b>${esc(salud?.baseDatos?.motor || "SQLite")}</b></div>
@@ -197,7 +197,7 @@ async function datos(root, ctx) {
           </div>
         </article>
         <article class="tarjeta">
-          <header class="tarjeta__cab"><h3><span class="led"></span> RESPALDO CIFRADO</h3><span class="etiqueta-mini">AES-256-GCM</span></header>
+          <header class="tarjeta__cab"><h3>Respaldo cifrado</h3><span class="etiqueta-mini">AES-256-GCM</span></header>
           <div class="tarjeta__cuerpo">
             <p class="texto-suave" style="font-size:.78rem">Protege tus datos con una contraseña de al menos 8 caracteres. La contraseña no se guarda: sin ella no se puede abrir el archivo.</p>
             <div class="campo mt-8"><label for="backupPass">Contraseña</label>
@@ -261,7 +261,7 @@ async function notificaciones(root, ctx) {
   root.innerHTML = `
     <div class="grid-2">
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3><span class="led"></span> AVISOS INTERNOS</h3><span class="etiqueta-mini">${avisos.length}</span></header>
+        <header class="tarjeta__cab"><h3>Avisos internos</h3><span class="etiqueta-mini">${avisos.length}</span></header>
         <div class="tarjeta__cuerpo">
           <div id="adminAvisos">
             ${avisos.length ? avisos.map((a) => `
@@ -277,7 +277,7 @@ async function notificaciones(root, ctx) {
 
       <aside class="columna">
         <article class="tarjeta">
-          <header class="tarjeta__cab"><h3><span class="led"></span> CREAR AVISO</h3></header>
+          <header class="tarjeta__cab"><h3>Crear aviso</h3></header>
           <div class="tarjeta__cuerpo">
             <div class="campo"><label for="avisoTitulo">Título</label><input id="avisoTitulo" maxlength="120" placeholder="Ej. Revisar el proyecto el viernes"></div>
             <div class="campo"><label for="avisoCuerpo">Mensaje</label><textarea id="avisoCuerpo" maxlength="400" style="min-height:80px"></textarea></div>
@@ -287,7 +287,7 @@ async function notificaciones(root, ctx) {
         </article>
 
         <article class="tarjeta">
-          <header class="tarjeta__cab"><h3><span class="led"></span> AVISOS DEL NAVEGADOR</h3></header>
+          <header class="tarjeta__cab"><h3>Avisos del navegador</h3></header>
           <div class="tarjeta__cuerpo">
             <p class="texto-suave" style="font-size:.76rem">SELAH puede avisarte aunque esté en otra pestaña, si das permiso. El navegador nunca avisa sin tu clic.</p>
             <button class="btn btn--bloque mt-8" id="notifPermiso">${icono("bell", 14)} Pedir permiso</button>
@@ -350,7 +350,7 @@ async function sistema(root, ctx) {
   root.innerHTML = `
     <div class="grid-2">
       <article class="tarjeta tarjeta--hud">
-        <header class="tarjeta__cab"><h3><span class="led"></span> MI PERFIL</h3><span class="etiqueta-mini">${esc(estado.usuario.rol.toUpperCase())}</span></header>
+        <header class="tarjeta__cab"><h3>Mi perfil</h3><span class="etiqueta-mini">${esc(estado.usuario.rol.toUpperCase())}</span></header>
         <div class="tarjeta__cuerpo">
           <div class="fila">
             <span class="avatar" style="width:52px;height:52px;font-size:1rem">${esc((estado.usuario.nombre || "S").split(" ").map((x) => x[0]).slice(0, 2).join("").toUpperCase())}</span>
@@ -370,7 +370,7 @@ async function sistema(root, ctx) {
       </article>
 
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3><span class="led"></span> APARIENCIA Y VOZ</h3></header>
+        <header class="tarjeta__cab"><h3>Apariencia y voz</h3></header>
         <div class="tarjeta__cuerpo">
           <div class="campo">
             <label>Tema</label>
@@ -398,7 +398,7 @@ async function sistema(root, ctx) {
 
     <div class="grid-2 mt-16">
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3><span class="led"></span> UBICACIÓN Y CLIMA</h3></header>
+        <header class="tarjeta__cab"><h3>Ubicación y clima</h3></header>
         <div class="tarjeta__cuerpo">
           <div class="campo"><label for="sysCiudad">Ciudad</label><input id="sysCiudad" value="${esc(p.ciudad || "Piura")}" maxlength="40"></div>
           <div class="fila-campos">
@@ -410,7 +410,7 @@ async function sistema(root, ctx) {
       </article>
 
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3><span class="led"></span> AYUDA Y DOCUMENTACIÓN</h3></header>
+        <header class="tarjeta__cab"><h3>Ayuda y documentación</h3></header>
         <div class="tarjeta__cuerpo">
           <details>
             <summary class="enlace">¿Cómo enciendo SELAH?</summary>
@@ -439,7 +439,7 @@ async function sistema(root, ctx) {
     ${ctx.esAdmin ? `
     <article class="tarjeta mt-16">
       <header class="tarjeta__cab">
-        <h3><span class="led"></span> DIAGNÓSTICO PREVIO A LA DEMO</h3>
+        <h3>Diagnóstico previo a la demo</h3>
         <button class="btn btn--chico" id="diagCargar">${icono("refresh", 14)} Comprobar estado</button>
       </header>
       <div class="tarjeta__cuerpo">
@@ -449,7 +449,7 @@ async function sistema(root, ctx) {
 
     <article class="tarjeta mt-16">
       <header class="tarjeta__cab">
-        <h3><span class="led"></span> DIAGNÓSTICO DE VOZ</h3>
+        <h3>Diagnóstico de voz</h3>
         <button class="btn btn--chico" id="diagVoz">${icono("micro", 14)} Comprobar voz</button>
       </header>
       <div class="tarjeta__cuerpo">
@@ -459,7 +459,7 @@ async function sistema(root, ctx) {
 
     <article class="tarjeta mt-16">
       <header class="tarjeta__cab">
-        <h3><span class="led"></span> DIAGNÓSTICO DE MEMORIA</h3>
+        <h3>Diagnóstico de memoria</h3>
         <button class="btn btn--chico" id="diagMemoria">${icono("cerebro", 14)} Comprobar memoria</button>
       </header>
       <div class="tarjeta__cuerpo">
@@ -469,7 +469,7 @@ async function sistema(root, ctx) {
 
     <article class="tarjeta mt-16">
       <header class="tarjeta__cab">
-        <h3><span class="led"></span> DIAGNÓSTICO DE VISIÓN</h3>
+        <h3>Diagnóstico de visión</h3>
         <button class="btn btn--chico" id="diagVision">${icono("camera", 14)} Comprobar visión</button>
       </header>
       <div class="tarjeta__cuerpo">
@@ -479,7 +479,7 @@ async function sistema(root, ctx) {
 
     <article class="tarjeta mt-16">
       <header class="tarjeta__cab">
-        <h3><span class="led"></span> DIAGNÓSTICO DEL SISTEMA</h3>
+        <h3>Diagnóstico del sistema</h3>
         <button class="btn btn--chico" id="diagSistema">${icono("database", 14)} Comprobar sistema</button>
       </header>
       <div class="tarjeta__cuerpo">
@@ -489,7 +489,7 @@ async function sistema(root, ctx) {
 
     <article class="tarjeta mt-16">
       <header class="tarjeta__cab">
-        <h3><span class="led"></span> DIAGNÓSTICO DE PRODUCTIVIDAD</h3>
+        <h3>Diagnóstico de productividad</h3>
         <button class="btn btn--chico" id="diagProductividad">${icono("check", 14)} Comprobar productividad</button>
       </header>
       <div class="tarjeta__cuerpo">

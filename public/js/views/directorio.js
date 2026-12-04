@@ -42,7 +42,7 @@ function pintar(root, contactos, admin) {
     ${admin ? `
     <div class="grid-2 mt-16">
       <article class="tarjeta tarjeta--hud">
-        <header class="tarjeta__cab"><h3><span class="led"></span> NUEVO CONTACTO</h3><span class="etiqueta-mini">ADMIN</span></header>
+        <header class="tarjeta__cab"><h3>Nuevo contacto</h3><span class="etiqueta-mini">ADMIN</span></header>
         <div class="tarjeta__cuerpo">
           <div class="campo"><label for="dirNombre">Nombre del centro o servicio</label>
             <input id="dirNombre" maxlength="120" placeholder="Ej. Hospital regional"></div>
@@ -59,7 +59,7 @@ function pintar(root, contactos, admin) {
         </div>
       </article>
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3><span class="led"></span> plantilla</h3></header>
+        <header class="tarjeta__cab"><h3>plantilla</h3></header>
         <div class="tarjeta__cuerpo">
           <p class="texto-suave" style="font-size:.78rem">La plantilla crea una entrada vacía por categoría para que la completes con datos verificados. No incluye teléfonos.</p>
           <button class="btn btn--fantasma btn--bloque mt-8" id="dirPlantilla">${icono("doc", 14)} Crear plantilla</button>
@@ -68,7 +68,7 @@ function pintar(root, contactos, admin) {
     </div>` : ""}
 
     <article class="tarjeta mt-16">
-      <header class="tarjeta__cab"><h3><span class="led"></span> CONTACTOS LOCALES</h3><span class="etiqueta-mini">${contactos.length}</span></header>
+      <header class="tarjeta__cab"><h3>Contactos locales</h3><span class="etiqueta-mini">${contactos.length}</span></header>
       <div class="tarjeta__cuerpo" id="dirLista">${listaHtml(contactos, admin)}</div>
     </article>`;
 

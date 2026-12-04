@@ -32,12 +32,12 @@ async function academico(root, ctx) {
 
     <div class="grid-2 mt-16">
       <article class="tarjeta tarjeta--hud">
-        <header class="tarjeta__cab"><h3><span class="led"></span> MÉTODO PARA <span id="nivelNombre">${esc(nivel.toUpperCase())}</span></h3><span class="etiqueta-mini">PASO A PASO</span></header>
+        <header class="tarjeta__cab"><h3>Método para <span id="nivelNombre">${esc(nivel.toUpperCase())}</span></h3><span class="etiqueta-mini">PASO A PASO</span></header>
         <div class="tarjeta__cuerpo" id="metodoNivel"></div>
       </article>
 
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3><span class="led"></span> GENERAR PLAN DE ESTUDIO</h3></header>
+        <header class="tarjeta__cab"><h3>Generar plan de estudio</h3></header>
         <div class="tarjeta__cuerpo">
           <div class="campo"><label for="planTema">Tema o examen</label><input id="planTema" maxlength="120" placeholder="Ej. Derivadas parciales / Entrevista técnica"></div>
           <div class="fila-campos">
@@ -52,7 +52,7 @@ async function academico(root, ctx) {
 
     <div class="grid-2 mt-16">
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3><span class="led"></span> POMODORO · 25 / 5</h3><span class="etiqueta-mini" id="pomoCiclos">0 CICLOS</span></header>
+        <header class="tarjeta__cab"><h3>Pomodoro · 25 / 5</h3><span class="etiqueta-mini" id="pomoCiclos">0 CICLOS</span></header>
         <div class="tarjeta__cuerpo pomodoro">
           <div class="pomo-tiempo" id="pomoTiempo">25:00</div>
           <p class="texto-suave" style="font-size:.76rem" id="pomoFase">Enfócate en una sola tarea. El descanso también cuenta.</p>
@@ -69,7 +69,7 @@ async function academico(root, ctx) {
       </article>
 
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3><span class="led"></span> PREGUNTAS A SELAH</h3></header>
+        <header class="tarjeta__cab"><h3>Preguntas a SELAH</h3></header>
         <div class="tarjeta__cuerpo">
           <div class="columna">
             <button class="comando" data-preguntar="Explícame este tema paso a paso, con un ejemplo y una pregunta de repaso: ">${icono("cerebro", 14)} Explícame un tema paso a paso</button>
@@ -244,7 +244,7 @@ async function plagio(root, ctx) {
   root.innerHTML = `
     <div class="grid-2">
       <article class="tarjeta tarjeta--hud">
-        <header class="tarjeta__cab"><h3><span class="led"></span> TEXTO A REVISAR</h3><span class="etiqueta-mini" id="plagioCuenta">0 PALABRAS</span></header>
+        <header class="tarjeta__cab"><h3>Texto a revisar</h3><span class="etiqueta-mini" id="plagioCuenta">0 PALABRAS</span></header>
         <div class="tarjeta__cuerpo">
           <div class="campo">
             <textarea id="plagioTexto" style="min-height:200px" placeholder="Pega aquí tu párrafo o sección (mínimo 10 palabras)…" aria-label="Texto a revisar"></textarea>
@@ -265,13 +265,13 @@ async function plagio(root, ctx) {
 
       <aside class="columna">
         <article class="tarjeta">
-          <header class="tarjeta__cab"><h3><span class="led"></span> RESULTADO</h3><span class="etiqueta-mini" id="plagioNivel">—</span></header>
+          <header class="tarjeta__cab"><h3>Resultado</h3><span class="etiqueta-mini" id="plagioNivel">—</span></header>
           <div class="tarjeta__cuerpo">
             <div id="plagioResultado">${vacio("search", "Sin análisis", "Pega tu texto y al menos una fuente, y pulsa Analizar.")}</div>
           </div>
         </article>
         <article class="tarjeta">
-          <header class="tarjeta__cab"><h3><span class="led"></span> HISTORIAL</h3></header>
+          <header class="tarjeta__cab"><h3>Historial</h3></header>
           <div class="tarjeta__cuerpo" id="plagioHistorial">${cargando()}</div>
         </article>
       </aside>
@@ -395,7 +395,7 @@ async function juegos(root, ctx) {
     area.innerHTML = `
       <article class="tarjeta">
         <header class="tarjeta__cab">
-          <h3><span class="led"></span> PREGUNTA ${indice + 1} / ${PREGUNTAS_JUEGO.length}</h3>
+          <h3>Pregunta ${indice + 1} / ${PREGUNTAS_JUEGO.length}</h3>
           <span class="etiqueta-mini">${aciertos} ACIERTOS</span>
         </header>
         <div class="tarjeta__cuerpo">
@@ -448,7 +448,7 @@ async function juegos(root, ctx) {
     const area = $("#juegoArea", root);
     area.innerHTML = `
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3><span class="led"></span> ENCUENTRA LOS PARES</h3><span class="etiqueta-mini" id="memoriaMov">0 MOVIMIENTOS</span></header>
+        <header class="tarjeta__cab"><h3>Encuentra los pares</h3><span class="etiqueta-mini" id="memoriaMov">0 MOVIMIENTOS</span></header>
         <div class="tarjeta__cuerpo">
           <p class="texto-suave" style="font-size:.78rem">Voltea dos cartas. Si coinciden, se quedan. Encuentra los cuatro pares con la menor cantidad de movimientos.</p>
           <div class="memoria-grid" id="memoriaGrid">
@@ -506,7 +506,7 @@ async function juegos(root, ctx) {
     const area = $("#juegoArea", root);
     area.innerHTML = `
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3><span class="led"></span> MATEMÁTICA RÁPIDA</h3><span class="etiqueta-mini" id="mateReloj">30 s</span></header>
+        <header class="tarjeta__cab"><h3>Matemática rápida</h3><span class="etiqueta-mini" id="mateReloj">30 s</span></header>
         <div class="tarjeta__cuerpo centro">
           <p class="texto-suave">Resuelve la operación antes de que se acabe el tiempo.</p>
           <div class="mate-operacion" id="mateOperacion">${esc(matematica.texto)}</div>

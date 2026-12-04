@@ -46,7 +46,7 @@ async function conversacion(root, ctx) {
     <div class="nucleo-layout">
       <article class="tarjeta chat-grande nucleo-chat">
         <header class="tarjeta__cab">
-          <h3><span class="led"></span> CONVERSACIÓN ABIERTA</h3>
+          <h3>Conversación abierta</h3>
         </header>
         <div class="tarjeta__cuerpo">
           <div class="chat-log js-chat-log chat-log--alto" id="chatNucleo" aria-live="polite"></div>
@@ -63,17 +63,17 @@ async function conversacion(root, ctx) {
 
       <aside class="nucleo-columna">
         <article class="tarjeta tarjeta--hud">
-          <header class="tarjeta__cab"><h3><span class="led"></span> ESTADO DEL NÚCLEO</h3></header>
+          <header class="tarjeta__cab"><h3>Estado del núcleo</h3></header>
           <div class="tarjeta__cuerpo">
             <div class="hud-panel__esfera"><canvas id="esferaNucleo" aria-label="Esfera de estado del núcleo"></canvas></div>
             <div class="hud-linea"><span>Estado</span><b id="hudEstadoNucleo" class="ok">En espera</b></div>
             <div class="hud-linea"><span>Voz</span><b>${esc(proveedor)}</b></div>
-            <div class="hud-linea"><span>Memoria</span><b id="hudMemoria">${(estado.historial || []).length} mensajes</b></div>
+            <div class="hud-linea"><span>Mensajes</span><b id="hudMemoria">${(estado.historial || []).length} mensajes</b></div>
             <p class="hud-aviso mt-8">La esfera reacciona al estado real de SELAH: escucha, procesa, habla o espera.</p>
           </div>
         </article>
         <article class="tarjeta">
-          <header class="tarjeta__cab"><h3><span class="led"></span> VOZ</h3><span class="etiqueta-mini">${esc(proveedor.toUpperCase())}</span></header>
+          <header class="tarjeta__cab"><h3>Voz</h3><span class="etiqueta-mini">${esc(proveedor.toUpperCase())}</span></header>
           <div class="tarjeta__cuerpo">
             <p class="texto-suave" style="font-size:.76rem">Toca el micrófono y habla. SELAH transcribe, responde y puede leerte la respuesta.</p>
             <div class="fila mt-12">
@@ -92,7 +92,7 @@ async function conversacion(root, ctx) {
         </article>
 
         <article class="tarjeta tarjeta--contexto">
-          <header class="tarjeta__cab"><h3><span class="led"></span> PARÁMETROS ACTIVOS</h3></header>
+          <header class="tarjeta__cab"><h3>Parámetros activos</h3></header>
           <div class="tarjeta__cuerpo">
             <div class="dato-linea"><span>Módulo</span><b>${esc(estado.moduloDef?.nombre || "Panel")}</b></div>
             <div class="dato-linea"><span>Idioma</span><b>Español (PE)</b></div>
@@ -106,7 +106,7 @@ async function conversacion(root, ctx) {
         </article>
 
         <article class="tarjeta">
-          <header class="tarjeta__cab"><h3><span class="led"></span> SUGERENCIAS</h3></header>
+          <header class="tarjeta__cab"><h3>Sugerencias</h3></header>
           <div class="tarjeta__cuerpo">
             <div class="columna">
               ${SUGERENCIAS.map((s) => `<button class="comando" data-sugerencia="${esc(s)}">${icono("spark", 13)} ${esc(s)}</button>`).join("")}
@@ -200,7 +200,7 @@ async function integracionWindows(root, ctx) {
   root.innerHTML = `
     <div class="grid-2">
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3><span class="led"></span> ESTADO EN WINDOWS</h3></header>
+        <header class="tarjeta__cab"><h3>Estado en Windows</h3></header>
         <div class="tarjeta__cuerpo">
           ${w.error ? `<p class="error-campo">${esc(w.error)}</p>` : `
           <p>Inicio automático: ${chip(w.autoarranque === "bandeja", "EN LA BANDEJA", w.autoarranque === "consola" ? "CON VENTANA CMD (ANTERIOR)" : "NO INSTALADO")}</p>
@@ -211,7 +211,7 @@ async function integracionWindows(root, ctx) {
         </div>
       </article>
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3><span class="led"></span> AVISOS Y APERTURA</h3></header>
+        <header class="tarjeta__cab"><h3>Avisos y apertura</h3></header>
         <div class="tarjeta__cuerpo">
           <label class="campo"><span><input type="checkbox" id="winAvisos" ${p.notificacionesNativas !== false ? "checked" : ""}> Avisos nativos de Windows</span>
             <span class="campo__ayuda">Solo conteos («Tienes 2 avisos nuevos»), nunca el contenido: pueden verse con la pantalla bloqueada.</span></label>
@@ -251,7 +251,7 @@ async function configuracionVoz(root, ctx) {
     <div class="grid-2">
       <article class="tarjeta">
         <header class="tarjeta__cab">
-          <h3><span class="led"></span> ELEVENLABS</h3>
+          <h3>ElevenLabs</h3>
           <span class="chip ${estadoVoz.configurada ? "chip--ok" : "chip--alerta"}">${estadoVoz.configurada ? "CLAVE DETECTADA" : "SIN CLAVE"}</span>
         </header>
         <div class="tarjeta__cuerpo">
@@ -329,7 +329,7 @@ ELEVENLABS_VOICE_ID=tu_voice_id</div>
       </article>
 
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3><span class="led"></span> MICRÓFONO Y ACTIVACIÓN</h3><span class="chip ${soportado ? "chip--ok" : "chip--alerta"}">${soportado ? "COMPATIBLE" : "NO DISPONIBLE"}</span></header>
+        <header class="tarjeta__cab"><h3>Micrófono y activación</h3><span class="chip ${soportado ? "chip--ok" : "chip--alerta"}">${soportado ? "COMPATIBLE" : "NO DISPONIBLE"}</span></header>
         <div class="tarjeta__cuerpo">
           ${soportado ? "" : `<div class="alerta alerta--rojo mb-12"><span>${icono("alerta", 15)}</span><div>Este navegador no escucha por voz. Usa Chrome o Edge actualizado; el resto de SELAH sigue funcionando.</div></div>`}
           <div class="campo">
@@ -403,7 +403,7 @@ ELEVENLABS_VOICE_ID=tu_voice_id</div>
     </div>
 
     <article class="tarjeta mt-16">
-      <header class="tarjeta__cab"><h3><span class="led"></span> CÓMO DEJAR LA CLAVE (SIN ESCRIBIRLA EN EL CHAT)</h3></header>
+      <header class="tarjeta__cab"><h3>Cómo dejar la clave (sin escribirla en el chat)</h3></header>
       <div class="tarjeta__cuerpo">
         <ol class="pasos">
           <li>Entra a <a href="https://elevenlabs.io" target="_blank" rel="noopener noreferrer">elevenlabs.io</a> y crea una cuenta.</li>
@@ -538,7 +538,7 @@ async function pausa(root, ctx) {
     <div class="pausa-layout">
       <article class="tarjeta tarjeta--hud">
         <header class="tarjeta__cab">
-          <h3><span class="led"></span> PAUSA SELAH · 4-4-4</h3>
+          <h3>Pausa SELAH · 4-4-4</h3>
           <span class="etiqueta-mini" id="pausaCiclo">CICLO 0 / 4</span>
         </header>
         <div class="tarjeta__cuerpo">
@@ -562,7 +562,7 @@ async function pausa(root, ctx) {
 
       <aside class="columna">
         <article class="tarjeta">
-          <header class="tarjeta__cab"><h3><span class="led"></span> POR QUÉ FUNCIONA</h3></header>
+          <header class="tarjeta__cab"><h3>Por qué funciona</h3></header>
           <div class="tarjeta__cuerpo">
             <p class="texto-suave" style="font-size:.78rem">Respirar con ritmo y sin prisa activa el sistema parasimpático: baja el pulso, afloja la mandíbula y devuelve el foco. No es magia; es fisiología.</p>
             <div class="dato-linea mt-12"><span>Inhala</span><b>4 s</b></div>
@@ -572,7 +572,7 @@ async function pausa(root, ctx) {
           </div>
         </article>
         <article class="tarjeta">
-          <header class="tarjeta__cab"><h3><span class="led"></span> DESPUÉS DE LA PAUSA</h3></header>
+          <header class="tarjeta__cab"><h3>Después de la pausa</h3></header>
           <div class="tarjeta__cuerpo">
             <div class="columna">
               <button class="comando" data-ir="acompanamiento/animo">${icono("corazon", 14)} Registrar cómo me siento</button>
@@ -582,7 +582,7 @@ async function pausa(root, ctx) {
           </div>
         </article>
         <article class="tarjeta">
-          <header class="tarjeta__cab"><h3><span class="led"></span> FRASE DE HOY</h3></header>
+          <header class="tarjeta__cab"><h3>Frase de hoy</h3></header>
           <div class="tarjeta__cuerpo">
             <blockquote class="versiculo" style="border:0;margin:0">“Haz silencio un momento y reconoce que Dios es Dios.”<cite>Salmo 46:10 · paráfrasis</cite></blockquote>
           </div>

@@ -257,7 +257,7 @@ function plantilla(esPantalla) {
   return `
     <div class="vision-layout">
       <article class="tarjeta tarjeta--hud">
-        <header class="tarjeta__cab"><h3><span class="led"></span> ${esPantalla ? "VER PANTALLA" : "MODO VISIÓN"}</h3></header>
+        <header class="tarjeta__cab"><h3>${esPantalla ? "VER PANTALLA" : "MODO VISIÓN"}</h3></header>
         <div class="tarjeta__cuerpo">
           <div class="visor">
             <video id="visorVideo" playsinline muted aria-label="Vista previa"></video>
@@ -275,7 +275,7 @@ function plantilla(esPantalla) {
         </div>
       </article>
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3><span class="led"></span> ANÁLISIS VISUAL</h3></header>
+        <header class="tarjeta__cab"><h3>Análisis visual</h3></header>
         <div class="tarjeta__cuerpo">
           <div class="campo"><label for="visorModo">Modo de análisis</label>
             <select id="visorModo">${MODOS.map((m) => `<option value="${m}">${m}</option>`).join("")}</select>

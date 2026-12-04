@@ -20,7 +20,7 @@ export async function conexiones(root, ctx) {
 }
 
 // ==========================================================
-// 1. CEREBROS DE IA
+// 1. PROVEEDORES DE IA
 // ==========================================================
 async function ia(root, ctx) {
   ctx.acciones(`<button class="btn btn--chico" id="iaRefrescar">${icono("refresh", 14)} Actualizar</button>`);
@@ -48,23 +48,23 @@ async function ia(root, ctx) {
   root.innerHTML = `
     <article class="tarjeta mb-16">
       <header class="tarjeta__cab">
-        <h3><span class="led"></span> CENTRO DE CONEXIONES</h3>
+        <h3>Centro de conexiones</h3>
         <span class="etiqueta-mini">${registro ? Number(registro.resumen?.total || 0) : "—"} REGISTRADOS</span>
       </header>
       <div class="tarjeta__cuerpo">
         <div class="grid-3">
           <div class="dato-linea"><span>Configurados</span><b>${registro ? Number(registro.resumen?.configureLas?.length || 0) : "—"}</b></div>
           <div class="dato-linea"><span>Verificados</span><b>${registro ? Number(registro.resumen?.verificadas?.length || 0) : "—"}</b></div>
-          <div class="dato-linea"><span>Modo IA</span><b>${esc(estado.prefs.aiMode || "AUTOMATICO")}</b></div>
+          <div class="dato-linea"><span>Modo IA</span><b>${esc(({ AUTOMATICO: "Automático" })[estado.prefs.aiMode || "AUTOMATICO"] || estado.prefs.aiMode)}</b></div>
         </div>
         <p class="texto-tenue mt-8">${esc(registro?.resumen?.nota || "Configurado no significa verificado. No se realizan pruebas externas automáticas.")}</p>
       </div>
     </article>
     <div class="grid-2">
       <article class="tarjeta tarjeta--hud">
-        <header class="tarjeta__cab"><h3><span class="led"></span> ENRUTAMIENTO DE IA</h3><span class="etiqueta-mini">${esc((salud?.ia?.proveedor || "local").toUpperCase())}</span></header>
+        <header class="tarjeta__cab"><h3>Enrutamiento de IA</h3><span class="etiqueta-mini">${esc((salud?.ia?.proveedor || "local").toUpperCase())}</span></header>
         <div class="tarjeta__cuerpo">
-          <p class="texto-suave" style="font-size:.8rem">SELAH usa la primera clave disponible en este orden: <b>Anthropic → OpenAI → Gemini → GitHub Models</b>. Si no hay ninguna, responde su núcleo local de reglas. Tú decides qué conectar.</p>
+          <p class="texto-suave" style="font-size:.8rem">En modo automático, SELAH usa la primera clave configurada en este orden: <b>Anthropic, OpenAI, Gemini, GitHub Models</b>. Si ese proveedor falla, prueba los demás configurados (OpenAI nunca se usa como respaldo) y, al final, su núcleo local de reglas. Si fijas un proveedor, solo usa ese.</p>
           <div class="dato-linea mt-12"><span>Proveedor activo</span><b>${esc(salud?.ia?.proveedor || "local")}</b></div>
           <div class="dato-linea"><span>Modelo</span><b>${esc(salud?.ia?.modelos?.[salud?.ia?.proveedor] || "SELAH Core")}</b></div>
           <div class="dato-linea"><span>Voz</span><b>${voz?.configurado ? "ElevenLabs" : "Navegador"}</b></div>
@@ -73,7 +73,7 @@ async function ia(root, ctx) {
       </article>
 
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3><span class="led"></span> CÓMO CONECTAR</h3><span class="etiqueta-mini">.ENV</span></header>
+        <header class="tarjeta__cab"><h3>Cómo conectar</h3><span class="etiqueta-mini">.ENV</span></header>
         <div class="tarjeta__cuerpo">
           <div class="codigo">ANTHROPIC_API_KEY=
 OPENAI_API_KEY=
@@ -111,7 +111,7 @@ AI_PROVIDER=auto</div>
     </div>
 
     <article class="tarjeta mt-16">
-      <header class="tarjeta__cab"><h3><span class="led"></span> IMPORTAR CONVERSACIONES</h3></header>
+      <header class="tarjeta__cab"><h3>Importar conversaciones</h3></header>
       <div class="tarjeta__cuerpo">
         <p class="texto-suave" style="font-size:.78rem">Puedes traer un historial exportado de Claude, ChatGPT o Copilot. Se guarda como una nota en <b>Mis conocimientos</b> (no se envía a ningún servidor).</p>
         <div class="fila mt-12">
@@ -193,7 +193,7 @@ async function musica(root, ctx) {
   root.innerHTML = `
     <div class="grid-2">
       <article class="tarjeta tarjeta--hud">
-        <header class="tarjeta__cab"><h3><span class="led"></span> YOUTUBE MUSIC</h3></header>
+        <header class="tarjeta__cab"><h3>YouTube Music</h3></header>
         <div class="tarjeta__cuerpo">
           <div class="campo"><label for="musicaBuscar">Buscar música o ambiente</label><input id="musicaBuscar" placeholder="Ej. piano para estudiar, lluvia suave, lo-fi"></div>
           <button class="btn btn--oro btn--bloque" id="musicaAbrir">${icono("music", 15)} Abrir búsqueda en YouTube Music</button>
@@ -208,7 +208,7 @@ async function musica(root, ctx) {
       </article>
 
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3><span class="led"></span> TONO DE ENFOQUE · 432 HZ</h3><span class="etiqueta-mini">GENERADO AQUÍ</span></header>
+        <header class="tarjeta__cab"><h3>Tono de enfoque · 432 Hz</h3><span class="etiqueta-mini">GENERADO AQUÍ</span></header>
         <div class="tarjeta__cuerpo">
           <p class="texto-suave" style="font-size:.78rem">Un tono suave generado en tu navegador con Web Audio. Sirve como fondo para respirar o escribir; no es música ni reemplaza un audífono.</p>
           <div class="fila mt-12">
@@ -277,7 +277,7 @@ async function oficina(root, ctx) {
   root.innerHTML = `
     <div class="grid-2">
       <article class="tarjeta tarjeta--hud">
-        <header class="tarjeta__cab"><h3><span class="led"></span> MICROSOFT 365 y CANVA</h3><span class="etiqueta-mini">ACCESO WEB</span></header>
+        <header class="tarjeta__cab"><h3>Microsoft 365 y Canva</h3><span class="etiqueta-mini">Acceso web</span></header>
         <div class="tarjeta__cuerpo">
           <div class="oficina-grid">
             ${SITIOS_OFICINA.map((s) => `
@@ -291,7 +291,7 @@ async function oficina(root, ctx) {
       </article>
 
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3><span class="led"></span> LO QUE SÍ HACE SELAH</h3></header>
+        <header class="tarjeta__cab"><h3>Lo que sí hace SELAH</h3></header>
         <div class="tarjeta__cuerpo">
           <ul class="lista lista--plana">
             <li>${icono("check", 14)} <span class="crece">Diseñar infografías y afiches PNG/PDF aquí mismo</span></li>
@@ -318,7 +318,7 @@ async function mensajeria(root, ctx) {
   root.innerHTML = `
     <div class="grid-2">
       <article class="tarjeta tarjeta--hud">
-        <header class="tarjeta__cab"><h3><span class="led"></span> WHATSAPP</h3><span class="etiqueta-mini">ENLACE MANUAL</span></header>
+        <header class="tarjeta__cab"><h3>WhatsApp</h3><span class="etiqueta-mini">ENLACE MANUAL</span></header>
         <div class="tarjeta__cuerpo">
           <div class="campo"><label for="waTelefono">Número con código de país</label><input id="waTelefono" placeholder="51 999 999 999" inputmode="tel"></div>
           <div class="campo"><label for="waMensaje">Mensaje</label><textarea id="waMensaje" maxlength="500" placeholder="Hola, te comparto el resumen de mi proyecto…"></textarea></div>
@@ -333,7 +333,7 @@ async function mensajeria(root, ctx) {
       </article>
 
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3><span class="led"></span> TIKTOK Y DIFUSIÓN</h3><span class="etiqueta-mini">CREADOR</span></header>
+        <header class="tarjeta__cab"><h3>TikTok y difusión</h3><span class="etiqueta-mini">CREADOR</span></header>
         <div class="tarjeta__cuerpo">
           <div class="columna">
             <a class="comando" href="https://www.tiktok.com/upload" target="_blank" rel="noopener noreferrer">${icono("spark", 14)} Subir un video a TikTok</a>
@@ -375,7 +375,7 @@ async function desarrollo(root, ctx) {
   root.innerHTML = `
     <div class="grid-2">
       <article class="tarjeta tarjeta--hud">
-        <header class="tarjeta__cab"><h3><span class="led"></span> HERRAMIENTAS DE DESARROLLO</h3></header>
+        <header class="tarjeta__cab"><h3>Herramientas de desarrollo</h3></header>
         <div class="tarjeta__cuerpo">
           <div class="columna">
             ${ENLACES_DEV.map((e) => `<a class="comando" href="${e.url}" target="_blank" rel="noopener noreferrer">${icono("code", 14)} <span><b>${esc(e.nombre)}</b><small style="display:block;color:var(--tenue);font-size:.58rem">${esc(e.desc)}</small></span></a>`).join("")}
@@ -385,15 +385,13 @@ async function desarrollo(root, ctx) {
       </article>
 
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3><span class="led"></span> CÓMO ARRANCAR SELAH</h3></header>
+        <header class="tarjeta__cab"><h3>Cómo arrancar SELAH</h3></header>
         <div class="tarjeta__cuerpo">
-          <div class="codigo">cd C:\\Users\\USUARIO\\Documents\\SELAH
-node server.mjs</div>
-          <p class="texto-suave mt-12" style="font-size:.76rem">Abre <b>http://127.0.0.1:4173</b>. Para reiniciar: <b>Reiniciar SELAH</b> en el icono de la bandeja.</p>
+          <p class="texto-suave" style="font-size:.8rem">SELAH arranca solo con Windows y queda en la bandeja del sistema, sin ventanas abiertas. Ábrelo en <b>http://127.0.0.1:4173</b>. Para reiniciarlo o detenerlo, usa el icono de la bandeja.</p>
           <div class="codigo mt-12">node --version
 # requiere Node 22.5 o superior</div>
           <div class="fila mt-12">
-            <button class="btn btn--fantasma" id="devCopiar">${icono("doc", 14)} Copiar comandos</button>
+            <button class="btn btn--fantasma" id="devCopiar">${icono("doc", 14)} Copiar comando</button>
             <button class="btn btn--fantasma" id="devImportar">${icono("doc", 14)} Importar historial</button>
           </div>
           <input type="file" id="devArchivo" accept=".json,.txt,.md" hidden>
@@ -402,7 +400,7 @@ node server.mjs</div>
     </div>
 
     <article class="tarjeta mt-16">
-      <header class="tarjeta__cab"><h3><span class="led"></span> IMPORTAR HISTORIAL DE CLAUDE CODE / COPILOT</h3></header>
+      <header class="tarjeta__cab"><h3>Importar historial de Claude Code / Copilot</h3></header>
       <div class="tarjeta__cuerpo">
         <p class="texto-suave" style="font-size:.78rem">Exporta la conversación desde tu herramienta (JSON o texto) y tráela aquí. Se guarda como nota buscable y SELAH puede usarla como memoria en tus prompts. No se ejecuta código ni se envían archivos.</p>
         <div class="fila mt-12">
@@ -412,7 +410,7 @@ node server.mjs</div>
     </article>
   `;
 
-  $("#devCopiar", root).addEventListener("click", () => copiar("cd C:\\Users\\USUARIO\\Documents\\SELAH\nnode server.mjs"));
+  $("#devCopiar", root).addEventListener("click", () => copiar("node --version"));
   $("#devImportar", root).addEventListener("click", () => $("#devArchivo", root).click());
   $("#devArchivo", root).addEventListener("change", async (e) => {
     const archivo = e.target.files?.[0];

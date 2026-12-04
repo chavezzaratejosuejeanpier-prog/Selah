@@ -223,6 +223,14 @@ test("repaso SM-2 aumenta intervalos y reinicia al olvidar", () => {
   assert.equal(esDominada({ fase: 3 }), true);
 });
 
+test("núcleo local: la demo tiene respuesta propia y lo desconocido admite el límite del motor local", async () => {
+  const { responderLocal } = await import("../lib/local-ai.mjs");
+  const demo = responderLocal({ mensaje: "Hola SELAH, estoy listo para la demostración", nombre: "Ana" });
+  assert.equal(demo.intencion, "demo");
+  assert.match(demo.texto, /Sala de Crisis/);
+  assert.match(responderLocal({ mensaje: "zzz qwerty" }).texto, /motor local/);
+});
+
 test("núcleo local: saludo con «¿cómo estás?» y fecha/hora reales, sin «no puedo responder»", async () => {
   const { responderLocal } = await import("../lib/local-ai.mjs");
   for (const m of ["Hola cela, ¿cómo estás?", "hola selah", "Buenas noches"]) assert.equal(responderLocal({ mensaje: m }).intencion, "saludo", m);

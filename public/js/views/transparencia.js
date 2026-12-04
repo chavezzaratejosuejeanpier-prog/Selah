@@ -5,9 +5,9 @@
 import { esc, icono, api, cargando } from "../core.js";
 
 const GRUPOS = [
-  { tipo: "real", titulo: "DATOS REALES", texto: "Vienen de una fuente pública verificable. Pueden fallar si no hay internet." },
-  { tipo: "estimado", titulo: "ESTIMACIONES", texto: "Se calculan en tu equipo con reglas simples. Orientan, no diagnostican." },
-  { tipo: "simulado", titulo: "SIMULADOS", texto: "Se generan para demostración. Nunca se presentan como medición real." }
+  { tipo: "real", titulo: "Datos reales", texto: "Vienen de una fuente pública verificable. Pueden fallar si no hay internet." },
+  { tipo: "estimado", titulo: "Estimaciones", texto: "Se calculan en tu equipo con reglas simples. Orientan, no diagnostican." },
+  { tipo: "simulado", titulo: "Simulados", texto: "Se generan para demostración. Nunca se presentan como medición real." }
 ];
 
 export async function transparencia(root, ctx) {
@@ -25,7 +25,7 @@ export async function transparencia(root, ctx) {
           const items = (datos.fuentes || []).filter((f) => f.tipo === grupo.tipo);
           return `
             <article class="tarjeta">
-              <header class="tarjeta__cab"><h3><span class="led"></span> ${grupo.titulo}</h3><span class="etiqueta-mini">${items.length}</span></header>
+              <header class="tarjeta__cab"><h3>${grupo.titulo}</h3><span class="etiqueta-mini">${items.length}</span></header>
               <div class="tarjeta__cuerpo">
                 <p class="texto-suave" style="font-size:.78rem">${esc(grupo.texto)}</p>
                 <div class="mt-12" style="display:grid;gap:10px">
@@ -39,7 +39,7 @@ export async function transparencia(root, ctx) {
         }).join("")}
       </div>
       <article class="tarjeta mt-16">
-        <header class="tarjeta__cab"><h3><span class="led"></span> CÓMO LEER SELAH</h3><span class="etiqueta-mini">${datos.resumen?.total || 0} FUENTES</span></header>
+        <header class="tarjeta__cab"><h3>Cómo leer SELAH</h3><span class="etiqueta-mini">${datos.resumen?.total || 0} FUENTES</span></header>
         <div class="tarjeta__cuerpo">
           <ol class="pasos">
             <li>Si ves una etiqueta verde, el dato viene de una API pública y tiene fecha de actualización.</li>

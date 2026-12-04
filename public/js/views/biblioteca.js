@@ -30,7 +30,7 @@ function pintar(root, entradas) {
     </article>
 
     <article class="tarjeta mt-16">
-      <header class="tarjeta__cab"><h3><span class="led"></span> TUS RESÚMENES</h3><span class="etiqueta-mini" id="bibCuenta">${entradas.length}</span></header>
+      <header class="tarjeta__cab"><h3>Tus resúmenes</h3><span class="etiqueta-mini" id="bibCuenta">${entradas.length}</span></header>
       <div class="tarjeta__cuerpo">
         ${entradas.length > 1 ? `<div class="bib-filtros">
           <input class="entrada" id="bibFiltro" type="search" placeholder="Buscar en tus resúmenes" aria-label="Buscar en tus resúmenes">

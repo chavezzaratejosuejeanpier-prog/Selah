@@ -69,7 +69,7 @@ async function clima(root, ctx) {
     <div class="clima-grid">
       <article class="tarjeta tarjeta--hud clima-actual">
         <header class="tarjeta__cab">
-          <h3><span class="led"></span> AHORA EN ${esc(estado.prefs.ciudad || "TU ZONA").toUpperCase()}</h3>
+          <h3>Ahora en ${esc(estado.prefs.ciudad || "TU ZONA").toUpperCase()}</h3>
           <span class="etiqueta-mini">${esc(datos.zona || "LOCAL")}</span>
         </header>
         <div class="tarjeta__cuerpo">
@@ -90,7 +90,7 @@ async function clima(root, ctx) {
       </article>
 
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3><span class="led"></span> AVISO DE LLUVIA</h3><span class="chip chip--${alerta === "rojo" ? "peligro" : alerta === "oro" ? "alerta" : "ok"}">${lluviaHoy >= 50 ? "PRECAUCIÓN" : "ESTABLE"}</span></header>
+        <header class="tarjeta__cab"><h3>Aviso de lluvia</h3><span class="chip chip--${alerta === "rojo" ? "peligro" : alerta === "oro" ? "alerta" : "ok"}">${lluviaHoy >= 50 ? "PRECAUCIÓN" : "ESTABLE"}</span></header>
         <div class="tarjeta__cuerpo">
           <div class="alerta alerta--${alerta === "rojo" ? "rojo" : alerta === "oro" ? "oro" : "ok"}">
             <span>${icono(lluviaHoy >= 50 ? "alerta" : "check", 16)}</span>
@@ -109,7 +109,7 @@ async function clima(root, ctx) {
     </div>
 
     <article class="tarjeta mt-16">
-      <header class="tarjeta__cab"><h3><span class="led"></span> PRÓXIMAS 24 HORAS · PROBABILIDAD DE LLUVIA</h3><span class="etiqueta-mini">%</span></header>
+      <header class="tarjeta__cab"><h3>Próximas 24 horas · probabilidad de lluvia</h3><span class="etiqueta-mini">%</span></header>
       <div class="tarjeta__cuerpo">
         <canvas id="climaHoras"></canvas>
       </div>
@@ -117,7 +117,7 @@ async function clima(root, ctx) {
 
     <div class="grid-2 mt-16">
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3><span class="led"></span> PRÓXIMOS 7 DÍAS</h3></header>
+        <header class="tarjeta__cab"><h3>Próximos 7 días</h3></header>
         <div class="tarjeta__cuerpo">
           <div class="dias-lista">
             ${(diario.time || []).map((dia, i) => {
@@ -136,7 +136,7 @@ async function clima(root, ctx) {
       </article>
 
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3><span class="led"></span> UBICACIÓN</h3></header>
+        <header class="tarjeta__cab"><h3>Ubicación</h3></header>
         <div class="tarjeta__cuerpo">
           <div class="campo"><label for="ciudadInput">Ciudad</label><input id="ciudadInput" value="${esc(estado.prefs.ciudad || "Piura")}" maxlength="40"></div>
           <div class="fila-campos">
@@ -180,7 +180,7 @@ function horaTexto(iso) {
 
 function ubicacionHtml() {
   return `<article class="tarjeta mt-16">
-    <header class="tarjeta__cab"><h3><span class="led"></span> UBICACIÓN</h3></header>
+    <header class="tarjeta__cab"><h3>Ubicación</h3></header>
     <div class="tarjeta__cuerpo ubicacion-form">
       <div class="campo"><label for="ciudadInput">Ciudad</label><input id="ciudadInput" maxlength="40" value="${esc(estado.prefs.ciudad || "Piura")}"></div>
       <div class="campo"><label for="latInput">Latitud</label><input id="latInput" type="number" step="0.0001" value="${estado.prefs.lat}"></div>
@@ -242,7 +242,7 @@ async function sismos(root, ctx) {
   root.innerHTML = `
     <div class="grid-2">
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3><span class="led"></span> MAPA MUNDIAL · USGS</h3><span class="etiqueta-mini">${lista.length} EVENTOS</span></header>
+        <header class="tarjeta__cab"><h3>Mapa mundial · USGS</h3><span class="etiqueta-mini">${lista.length} EVENTOS</span></header>
         <div class="tarjeta__cuerpo">
           <div class="mapa">
             <canvas id="mapaSismos"></canvas>
@@ -263,7 +263,7 @@ async function sismos(root, ctx) {
 
       <aside class="columna">
         <article class="tarjeta">
-          <header class="tarjeta__cab"><h3><span class="led"></span> TSUNAMI</h3><span class="chip chip--${tsunami?.alertaActiva ? "peligro" : "ok"}">${tsunami?.alertaActiva ? "ALERTA ACTIVA" : "SIN ALERTA"}</span></header>
+          <header class="tarjeta__cab"><h3>Tsunami</h3><span class="chip chip--${tsunami?.alertaActiva ? "peligro" : "ok"}">${tsunami?.alertaActiva ? "ALERTA ACTIVA" : "SIN ALERTA"}</span></header>
           <div class="tarjeta__cuerpo">
             <p class="texto-suave" style="font-size:.78rem">${esc(tsunami?.resumen || "No se pudo consultar el boletín.")}</p>
             ${(tsunami?.eventos || []).slice(0, 3).map((e) => `
@@ -274,7 +274,7 @@ async function sismos(root, ctx) {
         </article>
 
         <article class="tarjeta">
-          <header class="tarjeta__cab"><h3><span class="led"></span> PROTOCOLO</h3></header>
+          <header class="tarjeta__cab"><h3>Protocolo</h3></header>
           <div class="tarjeta__cuerpo">
             <ol class="pasos">
               <li>Agáchate, cúbrete y sujétate. Aléjate de ventanas.</li>
@@ -288,7 +288,7 @@ async function sismos(root, ctx) {
     </div>
 
     <article class="tarjeta mt-16">
-      <header class="tarjeta__cab"><h3><span class="led"></span> ÚLTIMOS SISMOS</h3><span class="etiqueta-mini">USGS · MUNDO</span></header>
+      <header class="tarjeta__cab"><h3>Últimos sismos</h3><span class="etiqueta-mini">USGS · MUNDO</span></header>
       <div class="tarjeta__cuerpo">
         <div class="tabla-envoltura">
           <table class="tabla">
@@ -354,7 +354,7 @@ async function mineria(root, ctx) {
     <div class="mineria-grid">
       <article class="tarjeta mineria-mapa">
         <header class="tarjeta__cab">
-          <h3><span class="led"></span> OPERACIONES · PERÚ</h3>
+          <h3>Operaciones · Perú</h3>
           <span class="etiqueta-mini" id="mineriaHora">AHORA</span>
         </header>
         <div class="tarjeta__cuerpo">
@@ -376,13 +376,13 @@ async function mineria(root, ctx) {
       </article>
 
       <aside class="tarjeta mineria-detalle">
-        <header class="tarjeta__cab"><h3><span class="led"></span> SENSORES</h3><span class="chip" id="mineriaAlerta">—</span></header>
+        <header class="tarjeta__cab"><h3>Sensores</h3><span class="chip" id="mineriaAlerta">—</span></header>
         <div class="tarjeta__cuerpo" id="mineriaPanel">${panelSitio(seleccionado)}</div>
       </aside>
     </div>
 
     <article class="tarjeta mt-16">
-      <header class="tarjeta__cab"><h3><span class="led"></span> OPERACIONES MONITOREADAS</h3><span class="etiqueta-mini">${sitios.length}</span></header>
+      <header class="tarjeta__cab"><h3>Operaciones monitoreadas</h3><span class="etiqueta-mini">${sitios.length}</span></header>
       <div class="tarjeta__cuerpo">
         <div class="mineria-lista">
           ${sitios.map((s) => `

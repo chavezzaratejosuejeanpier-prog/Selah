@@ -44,7 +44,7 @@
   --radio-chico: 8px;
   --lateral-ancho: 252px;
   --top-alto: 68px;
-  --dock-alto: 76px;
+  --dock-alto: 58px;
   --rejilla: rgba(143, 182, 232, .035);
   --scan: rgba(95, 211, 196, .05);
 }
@@ -2183,3 +2183,111 @@ body.asistente-pip [data-c="flotante"] { display: none; }
 @media (prefers-reduced-motion: reduce) { .asistente { animation: none; } }
 /* Protocolo de inicio: los diagnósticos son texto, no cifras; tamaño menor para que no desborden. */
 .briefing__datos + .briefing__datos b { font-size: .86rem; line-height: 1.25; }
+
+
+/* ==========================================================
+   19. ACABADO DEFINITIVO
+   Una sola capa final: sobriedad tipográfica, menos ornamento,
+   acentos con intención y un dock compacto que no tapa contenido.
+   ========================================================== */
+/* Fondos: sin rejilla decorativa. */
+body::before, .mando-hero::after { display: none; }
+
+/* Tipografía: tipo oración, sin espaciado exagerado; números tabulares en métricas. */
+.eyebrow { font-size: .78rem; letter-spacing: .01em; text-transform: none; font-weight: 500; }
+.eyebrow::before { display: none; }
+.tarjeta__cab h3 { font-size: .86rem; letter-spacing: 0; text-transform: none; color: var(--titulo); font-weight: 600; }
+.tarjeta__cab .led { display: none; }
+.tarjeta--hud { border-color: var(--borde); }
+.etiqueta-mini { font-family: inherit; font-size: .64rem; letter-spacing: .02em; font-weight: 500; text-transform: none; }
+.chip { text-transform: none; letter-spacing: .01em; }
+.vista__titulos h2 { letter-spacing: -.01em; }
+.reloj-hud b, .kpi b, .t-val, .dato b, .feria-metrica b { font-variant-numeric: tabular-nums; }
+
+/* Navegación lateral: más densa, activo sin brillo, grupos en tipo oración. */
+.menu { gap: 12px; }
+.menu__grupo { gap: 1px; }
+.menu__titulo { font-family: inherit; font-size: .68rem; letter-spacing: .01em; text-transform: none; font-weight: 500; padding: 0 11px 3px; opacity: 1; }
+.menu__item { padding: 7px 10px; font-size: .8rem; }
+.menu__item.on { background: rgba(var(--oro-rgb), .09); border-color: transparent; }
+.menu__item.on::before { box-shadow: none; }
+.menu__item--destacado, .menu__item--destacado .ico { color: inherit; }
+.menu__demo { font-size: .6rem; color: var(--tenue); letter-spacing: .02em; }
+.menu__sub { margin: 1px 0 4px 29px; }
+.menu__sub a { padding: 3px 6px; font-size: .72rem; }
+.lateral__scroll { scrollbar-color: transparent transparent; }
+.lateral__scroll:hover { scrollbar-color: rgba(148, 163, 184, .22) transparent; }
+.marca { padding: 16px 18px 14px; }
+
+/* Cabecera: el reloj acompaña, no domina. */
+.reloj-hud b { font-family: inherit; font-size: .98rem; letter-spacing: 0; color: var(--texto); font-weight: 600; }
+.reloj-hud small { display: block; font-size: .64rem; letter-spacing: .01em; text-transform: none; }
+.reloj-hud small::first-letter { text-transform: uppercase; }
+.miga { font-family: inherit; font-size: .76rem; }
+.miga__raiz { letter-spacing: .08em; }
+
+/* Barras de desplazamiento neutras. */
+* { scrollbar-color: rgba(148, 163, 184, .2) transparent; }
+*::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, .2); }
+*::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, .34); }
+
+/* Dock: cápsula compacta y centrada en el área de contenido; ondas solo con audio real. */
+.dock {
+  left: calc(var(--lateral-ancho) + (100vw - var(--lateral-ancho)) / 2); right: auto; transform: translateX(-50%);
+  grid-template-columns: auto auto; gap: 6px; min-height: 0; padding: 6px; border-radius: 14px;
+  box-shadow: 0 6px 20px rgba(0,0,0,.28);
+}
+.dock__centro { grid-column: auto; gap: 8px; }
+.dock-onda:not(.activa) { display: none; }
+.btn-voz { padding: 8px 16px; border-radius: 10px; font-family: inherit; font-size: .78rem; letter-spacing: 0; font-weight: 600; }
+.dock__acciones { gap: 4px; padding-left: 6px; border-left: 1px solid var(--borde); }
+.dock__acciones .btn-fantasma { border-color: transparent; padding: 7px 9px; font-size: .72rem; }
+@media (hover: hover) and (pointer: fine) { .dock__acciones .btn-fantasma:hover { background: rgba(var(--cel-rgb), .06); } }
+@media (max-width: 720px) {
+  .dock { left: 10px; right: 10px; transform: none; grid-template-columns: 1fr auto; }
+}
+
+/* Panel: una lectura de arriba abajo; lo técnico, plegado. */
+.mando-hero { min-height: 0; }
+.mando-bloque__cab h3 { font-family: inherit; font-size: .86rem; letter-spacing: 0; text-transform: none; color: var(--titulo); }
+.mando-bloque--prioridad { border-color: var(--borde); }
+@media (min-width: 1181px) { .mando-brief { grid-template-columns: minmax(0, 1.1fr) minmax(0, .95fr) minmax(0, .95fr); } .mando-brief > :last-child { grid-column: auto; } }
+.mando-sistema { border: 1px solid var(--borde); border-radius: var(--radio); background: var(--tarjeta); }
+.mando-sistema > summary { display: flex; align-items: center; gap: 8px; padding: 13px 16px; cursor: pointer; list-style: none; font-size: .86rem; font-weight: 600; color: var(--titulo); border-radius: inherit; transition: background var(--vel-rapida); }
+.mando-sistema > summary::-webkit-details-marker { display: none; }
+.mando-sistema > summary small { font-weight: 400; color: var(--tenue); font-size: .74rem; }
+.mando-sistema > summary::after { content: ""; margin-left: auto; width: 7px; height: 7px; border-right: 1.5px solid var(--suave); border-bottom: 1.5px solid var(--suave); transform: rotate(45deg); transition: transform var(--vel-media) var(--curva-entrada); }
+.mando-sistema[open] > summary::after { transform: rotate(-135deg); }
+@media (hover: hover) and (pointer: fine) { .mando-sistema > summary:hover { background: rgba(var(--cel-rgb), .04); } }
+.mando-sistema > summary:focus-visible { outline: 2px solid var(--cel); outline-offset: -2px; }
+.mando-sistema > .mando-detalle { padding: 0 12px 12px; }
+.mando-sistema > .mando-detalle > .mando-bloque { background: transparent; }
+.btn--icono { padding-inline: 10px; }
+
+.hud-linea b { font-family: inherit; font-size: .76rem; font-variant-numeric: tabular-nums; }
+/* Respuestas de SELAH sin burbuja también en el chat del panel: se leen como texto, no como tarjetas. */
+.mando-chat .msg:not(.msg--yo):not(.msg--accion):not(.msg--plan) .msg__burbuja { background: transparent; border-color: transparent; padding: 2px 2px 0; font-size: .84rem; }
+.mando-esfera { min-height: 0; }
+.mando-esfera__lienzo { width: min(100%, 236px); }
+.mando-esfera__estado b { letter-spacing: .08em; }
+
+/* Inmersivo: esfera, respuesta y controles como un solo bloque centrado; sin hueco entre esfera y texto. */
+.asistente:not(.asistente--compacta) { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.asistente:not(.asistente--compacta) > .asistente__cab { margin-bottom: auto; }
+.asistente:not(.asistente--compacta) > :last-child { margin-bottom: auto; }
+.asistente:not(.asistente--compacta) .asistente__esfera { width: min(100%, 50vh, 400px); flex: 0 0 auto; margin: -3vh 0 -9vh; }
+.asistente__transcripcion:empty { display: none; }
+.asistente__estado { font: 500 .76rem/1 Inter, system-ui, sans-serif; letter-spacing: .02em; text-transform: none; }
+.asistente__respuesta { font-size: 1.08rem; line-height: 1.6; text-wrap: pretty; }
+.asistente__historial > summary { cursor: pointer; color: var(--tenue); font-size: .78rem; }
+
+.tarea__txt small { font-size: .7rem; text-transform: none; }
+
+.feria__cab h3 { letter-spacing: .03em; font-size: 1.3rem; margin: 4px 0 8px; }
+
+@media (max-width: 720px) { .tarjeta__cab { flex-wrap: wrap; row-gap: 8px; } .tarjeta__cab > * { min-width: 0; } }
+.tareas-lista > .tarea { min-width: 0; }
+.tarea__txt { min-width: 0; flex: 1; }
+.tarea__txt b { overflow-wrap: anywhere; }
+/* En el teléfono la conversación va primero; el estado del núcleo queda debajo. */
+@media (max-width: 620px) { .nucleo-columna { order: 0; } .nucleo-chat .chat-log { height: 34vh; } }

@@ -34,7 +34,7 @@ async function auditoria(root, ctx) {
   } catch (error) {
     root.innerHTML = `
       <div class="alerta alerta--oro"><span>${icono("escudo", 16)}</span><div><b>Solo el administrador puede ver la auditoría.</b><br>${esc(error.message)}</div></div>
-      <article class="tarjeta mt-16"><header class="tarjeta__cab"><h3><span class="led"></span> POSTURA DE SEGURIDAD</h3></header>
+      <article class="tarjeta mt-16"><header class="tarjeta__cab"><h3>Estado de seguridad</h3></header>
       <div class="tarjeta__cuerpo">${postura(salud)}</div></article>
     `;
     return;
@@ -43,11 +43,11 @@ async function auditoria(root, ctx) {
   root.innerHTML = `
     <div class="grid-2">
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3><span class="led"></span> POSTURA DE SEGURIDAD</h3><span class="chip chip--ok">ACTIVA</span></header>
+        <header class="tarjeta__cab"><h3>Estado de seguridad</h3><span class="chip chip--ok">ACTIVA</span></header>
         <div class="tarjeta__cuerpo">${postura(salud)}</div>
       </article>
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3><span class="led"></span> RECOMENDACIONES</h3></header>
+        <header class="tarjeta__cab"><h3>Recomendaciones</h3></header>
         <div class="tarjeta__cuerpo">
           <ul class="lista lista--plana">
             <li>${icono("candado", 14)} <span class="crece">Activa un PIN local desde Contraseñas</span></li>
@@ -60,7 +60,7 @@ async function auditoria(root, ctx) {
     </div>
 
     <article class="tarjeta mt-16">
-      <header class="tarjeta__cab"><h3><span class="led"></span> BITÁCORA DE ACCIONES</h3>
+      <header class="tarjeta__cab"><h3>Bitácora de acciones</h3>
         <div class="fila" role="group" aria-label="Filtrar por nivel">
           ${[["todas", "Todas"], ["alerta", "Advertencias"], ["error", "Errores"]].map(([id, n], i) => `<button class="chip ${i ? "" : "chip--cel"}" data-nivel="${id}" aria-pressed="${!i}">${n} · ${id === "todas" ? registros.length : registros.filter((r) => tonoAccion(r.action) === id).length}</button>`).join("")}
         </div></header>
@@ -99,7 +99,7 @@ function postura(salud) {
     <div class="dato-linea"><span>Límites</span><b>${esc(d.limites || "sin verificar")}</b></div>
     <div class="dato-linea"><span>Origen</span><b>${esc(d.origen || "sin verificar")}</b></div>
     <div class="dato-linea"><span>Servidor</span><b>${esc(salud?.baseDatos?.motor || "sin verificar")}</b></div>
-    <div class="dato-linea"><span>Uptime</span><b>${salud?.uptimeSeg ? `${Math.round(salud.uptimeSeg / 60)} min` : "—"}</b></div>
+    <div class="dato-linea"><span>Tiempo activo</span><b>${salud?.uptimeSeg ? `${Math.round(salud.uptimeSeg / 60)} min` : "—"}</b></div>
   `;
 }
 
@@ -111,7 +111,7 @@ async function contrasenas(root, ctx) {
   root.innerHTML = `
     <div class="grid-2">
       <article class="tarjeta tarjeta--hud">
-        <header class="tarjeta__cab"><h3><span class="led"></span> AUDITOR DE CONTRASEÑA</h3><span class="etiqueta-mini" id="pwNivel">—</span></header>
+        <header class="tarjeta__cab"><h3>Auditor de contraseña</h3><span class="etiqueta-mini" id="pwNivel">—</span></header>
         <div class="tarjeta__cuerpo">
           <div class="campo">
             <label for="pwInput">Prueba una contraseña (no se envía ni se guarda)</label>
@@ -132,7 +132,7 @@ async function contrasenas(root, ctx) {
 
       <aside class="columna">
         <article class="tarjeta">
-          <header class="tarjeta__cab"><h3><span class="led"></span> GENERADOR</h3></header>
+          <header class="tarjeta__cab"><h3>Generador</h3></header>
           <div class="tarjeta__cuerpo">
             <div class="fila">
               <button class="btn btn--oro" id="pwGenerar">${icono("spark", 15)} Generar contraseña</button>
@@ -147,7 +147,7 @@ async function contrasenas(root, ctx) {
         </article>
 
         <article class="tarjeta">
-          <header class="tarjeta__cab"><h3><span class="led"></span> PIN LOCAL</h3><span class="etiqueta-mini">OPCIONAL</span></header>
+          <header class="tarjeta__cab"><h3>PIN local</h3><span class="etiqueta-mini">OPCIONAL</span></header>
           <div class="tarjeta__cuerpo">
             <p class="texto-suave" style="font-size:.76rem">Protege la sesión de SELAH en esta computadora. Se guarda con scrypt (sal + hash), nunca en texto plano.</p>
             <div class="campo"><label for="pinActual">PIN actual (si ya tienes)</label><input id="pinActual" type="password" inputmode="numeric" maxlength="8" placeholder="••••"></div>
@@ -302,7 +302,7 @@ async function amenazas(root, ctx) {
 
     <article class="tarjeta mt-16">
       <header class="tarjeta__cab">
-        <h3><span class="led"></span> EXPLOTADAS REALMENTE · CISA</h3>
+        <h3>Explotadas realmente · CISA</h3>
         <span class="etiqueta-mini">USD ${esc(datos.version || "")}</span>
       </header>
       <div class="tarjeta__cuerpo">
@@ -348,7 +348,7 @@ async function privacidad(root, ctx) {
   root.innerHTML = `
     <div class="grid-2">
       <article class="tarjeta tarjeta--hud">
-        <header class="tarjeta__cab"><h3><span class="led"></span> QUÉ SE QUEDA EN TU EQUIPO</h3><span class="chip chip--ok">LOCAL</span></header>
+        <header class="tarjeta__cab"><h3>Qué se queda en tu equipo</h3><span class="chip chip--ok">LOCAL</span></header>
         <div class="tarjeta__cuerpo">
           <ul class="lista lista--plana">
             <li>${icono("database", 14)} <span class="crece"><b>selah.db</b> · usuarios, mensajes, ánimo, metas, notas, rutinas, lecturas, avisos y auditoría</span></li>
@@ -360,7 +360,7 @@ async function privacidad(root, ctx) {
       </article>
 
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3><span class="led"></span> QUÉ SALE DEL EQUIPO</h3><span class="chip chip--alerta">SOLO SI USAS</span></header>
+        <header class="tarjeta__cab"><h3>Qué sale del equipo</h3><span class="chip chip--alerta">SOLO SI USAS</span></header>
         <div class="tarjeta__cuerpo">
           <div class="dato-linea"><span>Clima</span><b>Open-Meteo · coordenadas</b></div>
           <div class="dato-linea"><span>Sismos / tsunami</span><b>USGS · NOAA · CISA</b></div>
@@ -374,7 +374,7 @@ async function privacidad(root, ctx) {
     </div>
 
     <article class="tarjeta mt-16">
-      <header class="tarjeta__cab"><h3><span class="led"></span> CONTROL DE DATOS</h3></header>
+      <header class="tarjeta__cab"><h3>Control de datos</h3></header>
       <div class="tarjeta__cuerpo">
         <div class="barra-acciones">
           <button class="btn" id="privBackup">${icono("download", 14)} Respaldo JSON (sin cifrar)</button>

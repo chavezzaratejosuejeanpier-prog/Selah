@@ -81,7 +81,7 @@ async function arrancar() {
     const salud = await api("/api/health");
     const nodo = $("#estadoNucleo");
     if (nodo) {
-      nodo.innerHTML = `<i class="punto"></i> NÚCLEO LOCAL EN LÍNEA · v${salud.version || "3.0"}`;
+      nodo.innerHTML = `<i class="punto"></i> Núcleo local en línea · v${salud.version || "3.0"}`;
       nodo.classList.add("on");
       const srv = $("#estadoServidor");
       if (srv) { const b = srv.querySelector("b"); if (b) b.textContent = "Servidor local"; srv.dataset.tono = "ok"; }
@@ -463,7 +463,7 @@ function montarMenu() {
       boton.innerHTML = `
         ${icono(modulo.icono, 17)}
         <span class="menu__nombre">${esc(modulo.nombre)}</span>
-        ${modulo.destacado ? '<span class="chip chip--oro" style="padding:1px 5px;font-size:.48rem">DEMO</span>' : '<span class="menu__punto"></span>'}
+        ${modulo.destacado ? '<span class="menu__demo" title="Incluye datos de demostración">Demo</span>' : '<span class="menu__punto"></span>'}
       `;
       boton.addEventListener("click", () => ir(modulo.id, modulo.tabs[0]?.id));
       contenedor.append(boton);

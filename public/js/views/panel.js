@@ -4,7 +4,7 @@
 // en una sola pantalla. Los datos se cargan en paralelo y la
 // interfaz aparece al instante (no bloquea el resto).
 // ==========================================================
-import { FRASES, MODULOS, COMANDOS_RAPIDOS } from "../data.js";
+import { FRASES } from "../data.js";
 import {
   $, $$, esc, api, estado, icono, tarjeta, ir, hora, hace, fecha,
   toast, dona, colorAnimo, vacio, saludoHora, corto
@@ -28,14 +28,12 @@ export async function panel(root, ctx) {
     <section class="mando">
       <article class="mando-hero">
         <div class="mando-hero__texto">
-          <span class="eyebrow">${esc(saludoHora())} · NÚCLEO EN LÍNEA</span>
           <h1>${esc(saludoHora())}, <em>${esc(nombre)}.</em></h1>
           <p class="mando-hero__guia" id="panelGuia">${esc(guiaDelMomento())}</p>
           <div class="mando-hero__acciones">
-            <button class="btn btn--chico" id="panelRefrescar">${icono("refresh", 14)} Actualizar</button>
             <button class="btn btn--oro" data-ir="nucleo/conversacion">${icono("micro", 15)} Hablar con SELAH</button>
-            <button class="btn" data-ir="feria/crisis">${icono("spark", 15)} Abrir modo feria</button>
-            ${esAdmin ? `<button class="btn btn--fantasma" data-ir="administracion/datos">${icono("database", 15)} Base de datos</button>` : ""}
+            <button class="btn" data-ir="feria/crisis">${icono("spark", 15)} Demostración</button>
+            <button class="btn btn--fantasma btn--icono" id="panelRefrescar" aria-label="Actualizar panel" title="Actualizar">${icono("refresh", 15)}</button>
           </div>
         </div>
         <div class="mando-esfera">
@@ -107,6 +105,30 @@ export async function panel(root, ctx) {
         </article>
       </div>
 
+      <article class="mando-bloque mando-chat">
+        <div class="mando-bloque__cab">
+          <h3>${icono("spark", 13)} Conversación</h3>
+          <div class="tarjeta__acciones">
+            <span class="etiqueta-mini" id="panelProveedorChat">Núcleo local</span>
+            <button class="enlace" id="panelAbrirTerminal">Terminal ›</button>
+          </div>
+        </div>
+        <div class="mando-bloque__cuerpo">
+          <div class="chat-caja">
+            <div class="chat-log js-chat-log" id="chatPanelLog" aria-live="polite"></div>
+            <div class="fila mt-8">
+              ${["Resume mi día", "¿Cómo está el clima?", "Ayúdame a estudiar"].map((t) =>
+                `<button class="chip" data-sugerencia="${esc(t)}">${esc(t)}</button>`).join("")}
+            </div>
+            <form class="chat-form" id="chatPanelForm">
+              <input class="entrada" id="chatPanelTexto" placeholder="Escribe a SELAH…" autocomplete="off" aria-label="Mensaje">
+              <button class="btn btn--oro" type="submit" aria-label="Enviar">${icono("send", 15)}</button>
+            </form>
+          </div>
+        </div>
+      </article>
+      <details class="mando-sistema">
+        <summary>${icono("ajustes", 14)} Estado del sistema <small>telemetría, proveedores y registros</small></summary>
       <div class="mando-detalle">
         <!-- Telemetría + monitores -->
         <article class="mando-bloque">
@@ -140,7 +162,7 @@ export async function panel(root, ctx) {
         <article class="mando-bloque">
           <div class="mando-bloque__cab">
             <h3>${icono("pulso", 13)} Monitores</h3>
-            <span class="etiqueta-mini" title="Valores que registras tú o estimaciones; no son mediciones clínicas">AUTODECLARADO</span>
+            <span class="etiqueta-mini" title="Valores que registras tú o estimaciones; no son mediciones clínicas">Autodeclarado</span>
           </div>
           <div class="mando-bloque__cuerpo">
             <p class="texto-tenue" id="monitoresOrigen" style="font-size:.7rem;margin:0 0 8px">Sin registros todavía.</p>
@@ -167,75 +189,11 @@ export async function panel(root, ctx) {
               <div><b id="memPausas">0</b><small>Pausas</small></div>
               <div><b id="memLecturas">0</b><small>Lecturas</small></div>
             </div>
-            <div class="mando-mini mt-8">
-              <div title="Mensajes + notas + pausas + lecturas"><b id="memoriaNodos">0</b><small>Suma de los 4</small></div>
-              <div><canvas id="memoriaCanvas" height="44" aria-hidden="true"></canvas></div>
-            </div>
             <button class="enlace mt-8" data-ir="bienestar/pulso">Medir con la cámara ›</button>
           </div>
         </article>
       </div>
-
-      <div class="mando-herramientas">
-        <article class="mando-bloque">
-          <div class="mando-bloque__cab">
-            <h3>${icono("grid", 13)} Módulos activos</h3>
-          </div>
-          <div class="mando-bloque__cuerpo">
-            <div class="mando-modulos">
-              ${[
-                ["acompanamiento", "corazon", "Acompañamiento", "Ánimo y progreso"],
-                ["bienestar", "pulso", "Biometría", "Pulso y estrés"],
-                ["territorio", "globo", "Territorio", "Clima y sismos"],
-                ["aprendizaje", "libro", "Aprendizaje", "Estudio y plagio"],
-                ["productividad", "check", "Productividad", "Metas y reportes"],
-                ["conexiones", "link", "Conexiones", "IA y herramientas"]
-              ].map(([id, ico, titulo, sub]) => {
-                const modulo = MODULOS.find((m) => m.id === id);
-                return `<button class="modulo-tile" data-ir="${id}/${modulo.tabs[0].id}">
-                  ${icono(ico, 16)}<span><b>${titulo}</b><small>${sub}</small></span>
-                </button>`;
-              }).join("")}
-            </div>
-          </div>
-        </article>
-
-        <article class="mando-bloque">
-          <div class="mando-bloque__cab">
-            <h3>${icono("spark", 13)} Comandos rápidos</h3>
-          </div>
-          <div class="mando-bloque__cuerpo">
-            <div class="comandos">
-              ${COMANDOS_RAPIDOS.map((c) => `
-                <button class="comando" data-ir="${c.modulo}/${c.tab}">${icono(c.icono, 14)}${esc(c.nombre)}</button>
-              `).join("")}
-            </div>
-          </div>
-        </article>
-      </div>
-
-      <article class="mando-bloque mando-chat">
-        <div class="mando-bloque__cab">
-          <h3>${icono("spark", 13)} Conversación</h3>
-          <div class="tarjeta__acciones">
-            <span class="etiqueta-mini" id="panelProveedorChat">NÚCLEO LOCAL</span>
-            <button class="enlace" id="panelAbrirTerminal">Terminal ›</button>
-          </div>
-        </div>
-        <div class="mando-bloque__cuerpo">
-          <div class="chat-caja">
-            <div class="chat-log js-chat-log" id="chatPanelLog" aria-live="polite"></div>
-            <div class="fila mt-8">
-              ${["Resume mi día", "¿Cómo está el clima?", "Ayúdame a estudiar"].map((t) =>
-                `<button class="chip" data-sugerencia="${esc(t)}">${esc(t)}</button>`).join("")}
-            </div>
-            <form class="chat-form" id="chatPanelForm">
-              <input class="entrada" id="chatPanelTexto" placeholder="Pregunta con parámetros: «explícame…», «organiza…», «clima en…»" autocomplete="off" aria-label="Mensaje">
-              <button class="btn btn--oro" type="submit" aria-label="Enviar">${icono("send", 15)}</button>
-            </form>
-          </div>
-        </div>
-      </article>
+      </details>
     </section>
   `;
 
@@ -389,6 +347,11 @@ export async function panel(root, ctx) {
     const pct = tareasActuales.length ? Math.round((completadas / tareasActuales.length) * 100) : 0;
     if (barra) barra.style.width = `${pct}%`;
     if (resumen) resumen.textContent = tareasActuales.length ? `${completadas} de ${tareasActuales.length} completadas` : "Avance del día";
+    const guia = $("#panelGuia", root);
+    const pendientes = tareasActuales.length - completadas;
+    if (guia) guia.textContent = !tareasActuales.length ? "Aún no tienes prioridades para hoy. Anota la primera abajo."
+      : pendientes ? `Te ${pendientes === 1 ? "queda 1 prioridad" : `quedan ${pendientes} prioridades`} de ${tareasActuales.length} para hoy.`
+      : `Completaste las ${tareasActuales.length} prioridades de hoy.`;
 
     lista.querySelectorAll("[data-tarea]").forEach((casilla) => {
       casilla.addEventListener("change", async () => {
@@ -437,8 +400,6 @@ export async function panel(root, ctx) {
   $("#memPausas", root).textContent = pausas;
   $("#memLecturas", root).textContent = progreso?.totales?.lecturas ?? lecturas.lecturas?.length ?? 0;
   const nodos = (resumen.mensajes || 0) + (resumen.notas || 0) + pausas + (progreso?.totales?.lecturas || 0);
-  $("#memoriaNodos", root).textContent = nodos;
-  pintarMemoria($("#memoriaCanvas", root));
 
   // Proveedores
   const pintarProveedores = () => {
@@ -583,51 +544,6 @@ export async function panel(root, ctx) {
 }
 
 function guiaDelMomento() {
-  const h = new Date().getHours();
-  if (h < 12) return "Elige una sola cosa importante y empieza por 15 minutos. El resto puede esperar.";
-  if (h < 19) return "Baja el ritmo un momento: revisa qué falta y qué puede esperar hasta mañana.";
-  return "Cierra el día con una pausa. Mañana será otro comienzo; no necesitas terminarlo todo hoy.";
+  return "Revisando tu día…";
 }
 
-function pintarMemoria(canvas) {
-  if (!canvas) return;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const caja = canvas.parentElement.getBoundingClientRect();
-  const w = Math.max(120, caja.width || 200);
-  const h = 44;
-  canvas.width = w * dpr;
-  canvas.height = h * dpr;
-  canvas.style.width = "100%";
-  canvas.style.height = `${h}px`;
-  const ctx = canvas.getContext("2d");
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.clearRect(0, 0, w, h);
-
-  const puntos = [];
-  for (let i = 0; i < 22; i++) {
-    puntos.push({
-      x: 12 + ((i * 53) % (w - 24)),
-      y: 8 + ((i * 37 + i * i * 3) % (h - 16)),
-      r: 1 + (i % 3) * 0.7
-    });
-  }
-  ctx.strokeStyle = "rgba(95,211,196,0.2)";
-  ctx.lineWidth = 0.8;
-  for (let i = 0; i < puntos.length; i++) {
-    for (let j = i + 1; j < puntos.length; j++) {
-      const dx = puntos[i].x - puntos[j].x;
-      const dy = puntos[i].y - puntos[j].y;
-      if (dx * dx + dy * dy < 1600) {
-        ctx.beginPath(); ctx.moveTo(puntos[i].x, puntos[i].y); ctx.lineTo(puntos[j].x, puntos[j].y); ctx.stroke();
-      }
-    }
-  }
-  puntos.forEach((p, i) => {
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-    ctx.fillStyle = i % 4 === 0 ? "#E7C98F" : "#5FD3C4";
-    ctx.globalAlpha = 0.75;
-    ctx.fill();
-  });
-  ctx.globalAlpha = 1;
-}

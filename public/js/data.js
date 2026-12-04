@@ -16,12 +16,12 @@ export const GRUPOS = [
 
 export const MODULOS = [
   {
-    id: "panel", nombre: "Panel Principal", icono: "grid", grupo: "inicio", codigo: "SEC-01",
+    id: "panel", nombre: "Panel Principal", icono: "grid", grupo: "inicio",
     desc: "Tu centro de mando: estado del núcleo, metas, biometría y alertas.",
-    tabs: [{ id: "resumen", nombre: "Resumen", desc: "Todo lo importante en una pantalla." }]
+    tabs: [{ id: "resumen", nombre: "Resumen", desc: "Tu día de un vistazo." }]
   },
   {
-    id: "nucleo", nombre: "Núcleo SELAH", icono: "nucleo", grupo: "inicio", codigo: "SEC-02",
+    id: "nucleo", nombre: "Núcleo SELAH", icono: "nucleo", grupo: "inicio",
     desc: "Conversación, voz natural y pausa guiada.",
     tabs: [
       { id: "conversacion", nombre: "Conversación", desc: "Habla o escribe con SELAH." },
@@ -31,7 +31,7 @@ export const MODULOS = [
     ]
   },
   {
-    id: "acompanamiento", nombre: "Acompañamiento", icono: "corazon", grupo: "cuidado", codigo: "SEC-03",
+    id: "acompanamiento", nombre: "Acompañamiento", icono: "corazon", grupo: "cuidado",
     desc: "Cómo estás, qué avanzas, qué aprendes y qué repites.",
     tabs: [
       { id: "animo", nombre: "Chequeo de ánimo", desc: "Registra tu estado y recibe una orientación breve." },
@@ -42,7 +42,7 @@ export const MODULOS = [
     ]
   },
   {
-    id: "espiritual", nombre: "Guía Espiritual", icono: "cruz", grupo: "cuidado", codigo: "SEC-03B", destacado: true,
+    id: "espiritual", nombre: "Guía Espiritual", icono: "cruz", grupo: "cuidado", destacado: true,
     desc: "Devocional, lectura guiada, oración y principios aplicados a tu día.",
     tabs: [
       { id: "devocional", nombre: "Devocional", desc: "Una palabra de paz para hoy." },
@@ -53,7 +53,7 @@ export const MODULOS = [
     ]
   },
   {
-    id: "bienestar", nombre: "Bienestar & Biometría", icono: "pulso", grupo: "cuidado", codigo: "SEC-04",
+    id: "bienestar", nombre: "Bienestar & Biometría", icono: "pulso", grupo: "cuidado",
     desc: "Cámara, pulso, estrés, sueño y energía (estimaciones, no diagnóstico).",
     tabs: [
       { id: "escaner", nombre: "Escaneo 3D / RA", desc: "Escaneo facial con cámara y lectura de pulso." },
@@ -63,25 +63,25 @@ export const MODULOS = [
     ]
   },
   {
-    id: "vision", nombre: "Visión & Pantalla", icono: "ojo", grupo: "cuidado", codigo: "SEC-04B",
+    id: "vision", nombre: "Visión & Pantalla", icono: "ojo", grupo: "cuidado",
     desc: "Que SELAH vea lo que tienes delante o en la pantalla y te lo explique.",
     tabs: [
-      { id: "camara", nombre: "Modo visión", desc: "Cámara + IA para describir tu entorno." },
+      { id: "camara", nombre: "Modo visión", desc: "La cámara y la IA describen lo que tienes delante." },
       { id: "pantalla", nombre: "Ver pantalla", desc: "Comparte una ventana y SELAH la explica." }
     ]
   },
   {
-    id: "territorio", nombre: "Territorio & Riesgo", icono: "globo", grupo: "entorno", codigo: "SEC-05",
+    id: "territorio", nombre: "Territorio & Riesgo", icono: "globo", grupo: "entorno",
     desc: "Lluvia, sismos, tsunami y mapa minero en vivo.",
     tabs: [
       { id: "clima", nombre: "Clima y lluvia", desc: "Pronóstico por hora de tu zona." },
       { id: "sismos", nombre: "Sismos y tsunami", desc: "USGS + boletines oficiales." },
-      { id: "mineria", nombre: "Mapa minero", desc: "Operaciones reales y telemetría en vivo." },
+      { id: "mineria", nombre: "Mapa minero", desc: "Ubicaciones reales con telemetría simulada." },
       { id: "ayuda", nombre: "Directorio de ayuda", desc: "Contactos locales verificados y alertas oficiales." }
     ]
   },
   {
-    id: "actualidad", nombre: "Noticias & Búsqueda", icono: "globo", grupo: "entorno", codigo: "SEC-05B",
+    id: "actualidad", nombre: "Noticias & Búsqueda", icono: "globo", grupo: "entorno",
     desc: "Noticias al día y búsqueda con respuesta hablada.",
     tabs: [
       { id: "noticias", nombre: "Noticias al día", desc: "Titulares reales, listos para leer en voz." },
@@ -90,25 +90,25 @@ export const MODULOS = [
     ]
   },
   {
-    id: "feria", nombre: "Sala de Crisis", icono: "spark", grupo: "entorno", codigo: "SEC-06", destacado: true,
+    id: "feria", nombre: "Sala de Crisis", icono: "spark", grupo: "entorno", destacado: true,
     desc: "Modo feria: une lluvia, sismos, minería y voz en una demo de 90 segundos.",
-    tabs: [{ id: "crisis", nombre: "Demo en vivo", desc: "Una narrativa para jueces y docentes." }]
+    tabs: [{ id: "crisis", nombre: "Demostración", desc: "Recorrido de 90 segundos con datos reales y simulados." }]
   },
   {
-    id: "aprendizaje", nombre: "Aprendizaje", icono: "libro", grupo: "aprender", codigo: "SEC-07",
+    id: "aprendizaje", nombre: "Aprendizaje", icono: "libro", grupo: "aprender",
     desc: "Estudio por niveles, originalidad y juegos para aprender.",
     tabs: [
       { id: "academico", nombre: "Académico", desc: "Primaria, secundaria, universidad y programador." },
       { id: "repaso", nombre: "Repaso espaciado", desc: "Tarjetas con intervalos SM-2 y avisos diarios." },
       { id: "plagio", nombre: "Antiplagio", desc: "Similitud local y citas sugeridas." },
-      { id: "juegos", nombre: "Juegos", desc: "Tres retos cortos para activar la mente." }
+      { id: "juegos", nombre: "Juegos", desc: "Tres retos cortos de memoria y cálculo." }
     ]
   },
   {
-    id: "productividad", nombre: "Productividad", icono: "check", grupo: "crear", codigo: "SEC-08",
+    id: "productividad", nombre: "Productividad", icono: "check", grupo: "crear",
     desc: "Metas, infografías, reportes y agenda personal.",
     tabs: [
-      { id: "metas", nombre: "Metas del día", desc: "Una lista corta, sin ruido." },
+      { id: "metas", nombre: "Metas del día", desc: "Tareas de hoy, con prioridad y progreso." },
       { id: "documentos", nombre: "Documentos", desc: "Infografías PNG/PDF y accesos a Office/Canva." },
       { id: "reportes", nombre: "Reportes", desc: "Estadísticas y exportación CSV/JSON." },
       { id: "agenda", nombre: "Agenda y correo", desc: "Calendario .ics y borradores de correo." },
@@ -116,10 +116,10 @@ export const MODULOS = [
     ]
   },
   {
-    id: "conexiones", nombre: "Conexiones", icono: "link", grupo: "crear", codigo: "SEC-09",
+    id: "conexiones", nombre: "Conexiones", icono: "link", grupo: "crear",
     desc: "Claude, ChatGPT, Copilot, música, oficina y mensajería.",
     tabs: [
-      { id: "ia", nombre: "Cerebros de IA", desc: "Proveedores, historial y enrutamiento." },
+      { id: "ia", nombre: "Proveedores de IA", desc: "Qué proveedor responde y en qué orden." },
       { id: "musica", nombre: "Música", desc: "YouTube Music y sonido de enfoque." },
       { id: "oficina", nombre: "Oficina y diseño", desc: "Microsoft 365, Canva y PDF." },
       { id: "mensajeria", nombre: "Mensajería", desc: "WhatsApp y TikTok con enlace manual." },
@@ -127,7 +127,7 @@ export const MODULOS = [
     ]
   },
   {
-    id: "seguridad", nombre: "Seguridad", icono: "escudo", grupo: "sistema", codigo: "SEC-10",
+    id: "seguridad", nombre: "Seguridad", icono: "escudo", grupo: "sistema",
     desc: "Contraseñas, amenazas reales, auditoría y privacidad.",
     tabs: [
       { id: "auditoria", nombre: "Auditoría", desc: "Qué hizo SELAH y cuándo." },
@@ -138,7 +138,7 @@ export const MODULOS = [
     ]
   },
   {
-    id: "control", nombre: "Control & Documentos", icono: "code", grupo: "sistema", codigo: "SEC-10B",
+    id: "control", nombre: "Control & Documentos", icono: "code", grupo: "sistema",
     desc: "Abrir aplicaciones permitidas, generar documentos y enviar mensajes.",
     tabs: [
       { id: "apps", nombre: "Aplicaciones", desc: "Abre programas permitidos con confirmación." },
@@ -147,7 +147,7 @@ export const MODULOS = [
     ]
   },
   {
-    id: "administracion", nombre: "Administración", icono: "ajustes", grupo: "sistema", codigo: "SEC-11",
+    id: "administracion", nombre: "Administración", icono: "ajustes", grupo: "sistema",
     desc: "Usuarios, base de datos, avisos y configuración.",
     tabs: [
       { id: "usuarios", nombre: "Usuarios", desc: "Roles y actividad local." },

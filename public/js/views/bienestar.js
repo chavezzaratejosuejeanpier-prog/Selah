@@ -31,7 +31,7 @@ async function escaner(root, ctx) {
     <div class="grid-2">
       <article class="tarjeta tarjeta--hud">
         <header class="tarjeta__cab">
-          <h3><span class="led"></span> CÁMARA · ESCANEO FACIAL</h3>
+          <h3>Cámara · escaneo facial</h3>
           <span class="etiqueta-mini" id="scanEstado">EN ESPERA</span>
         </header>
         <div class="tarjeta__cuerpo">
@@ -61,7 +61,7 @@ async function escaner(root, ctx) {
 
       <aside class="columna">
         <article class="tarjeta">
-          <header class="tarjeta__cab"><h3><span class="led"></span> RESULTADO</h3><span class="etiqueta-mini" id="scanCalidad">—</span></header>
+          <header class="tarjeta__cab"><h3>Resultado</h3><span class="etiqueta-mini" id="scanCalidad">—</span></header>
           <div class="tarjeta__cuerpo">
             <div class="scan-resultados">
               <div class="scan-dato"><b id="scanBpm">—</b><small>BPM estimados</small></div>
@@ -75,7 +75,7 @@ async function escaner(root, ctx) {
         </article>
 
         <article class="tarjeta">
-          <header class="tarjeta__cab"><h3><span class="led"></span> CÓMO FUNCIONA</h3></header>
+          <header class="tarjeta__cab"><h3>Cómo funciona</h3></header>
           <div class="tarjeta__cuerpo">
             <ol class="pasos">
               <li>La cámara captura tu rostro; se dibuja una malla 3D de referencia.</li>
@@ -363,7 +363,7 @@ async function pulso(root, ctx) {
   root.innerHTML = `
     <div class="grid-2">
       <article class="tarjeta tarjeta--hud">
-        <header class="tarjeta__cab"><h3><span class="led"></span> REGISTRO MANUAL</h3><span class="etiqueta-mini">PULSO & ESTRÉS</span></header>
+        <header class="tarjeta__cab"><h3>Registro manual</h3><span class="etiqueta-mini">PULSO & ESTRÉS</span></header>
         <div class="tarjeta__cuerpo">
           <div class="fila-campos">
             <div class="campo"><label for="pulsoBpm">Pulso (lpm)</label><input id="pulsoBpm" type="number" min="30" max="220" placeholder="72"></div>
@@ -383,7 +383,7 @@ async function pulso(root, ctx) {
 
       <aside class="columna">
         <article class="tarjeta">
-          <header class="tarjeta__cab"><h3><span class="led"></span> ÚLTIMA LECTURA</h3><span class="etiqueta-mini">${ultima ? hora(ultima.created_at) : "—"}</span></header>
+          <header class="tarjeta__cab"><h3>Última lectura</h3><span class="etiqueta-mini">${ultima ? hora(ultima.created_at) : "—"}</span></header>
           <div class="tarjeta__cuerpo">
             <div class="scan-resultados">
               <div class="scan-dato"><b>${ultima?.bpm ?? "—"}</b><small>BPM</small></div>
@@ -398,7 +398,7 @@ async function pulso(root, ctx) {
           </div>
         </article>
         <article class="tarjeta">
-          <header class="tarjeta__cab"><h3><span class="led"></span> ¿CUÁNDO DESCANSAR?</h3></header>
+          <header class="tarjeta__cab"><h3>¿Cuándo descansar?</h3></header>
           <div class="tarjeta__cuerpo">
             <div class="dato-linea"><span>Estrés actual</span><b>${ultima?.stress ?? "—"}/100</b></div>
             <div class="dato-linea"><span>Recomendación</span><b>${ultima && ultima.stress >= 60 ? "Ahora: pausa de 5 min" : "En 50 min de trabajo"}</b></div>
@@ -410,7 +410,7 @@ async function pulso(root, ctx) {
     </div>
 
     <article class="tarjeta mt-16">
-      <header class="tarjeta__cab"><h3><span class="led"></span> HISTORIAL</h3><span class="etiqueta-mini">${lecturas.length} MEDICIONES</span></header>
+      <header class="tarjeta__cab"><h3>Historial</h3><span class="etiqueta-mini">${lecturas.length} MEDICIONES</span></header>
       <div class="tarjeta__cuerpo">
         <canvas id="pulsoGrafico"></canvas>
         <div class="tabla-envoltura mt-12">
@@ -489,7 +489,7 @@ async function sueno(root, ctx) {
   root.innerHTML = `
     <div class="grid-2">
       <article class="tarjeta tarjeta--hud">
-        <header class="tarjeta__cab"><h3><span class="led"></span> REGISTRO DE SUEÑO</h3><span class="etiqueta-mini">ÚLTIMAS 24 H</span></header>
+        <header class="tarjeta__cab"><h3>Registro de sueño</h3><span class="etiqueta-mini">ÚLTIMAS 24 H</span></header>
         <div class="tarjeta__cuerpo">
           <div class="fila-campos">
             <div class="campo"><label for="suenoHoras">Horas dormidas</label><input id="suenoHoras" type="number" min="0" max="16" step="0.5" placeholder="7.5"></div>
@@ -508,7 +508,7 @@ async function sueno(root, ctx) {
 
       <aside class="columna">
         <article class="tarjeta">
-          <header class="tarjeta__cab"><h3><span class="led"></span> LECTURA DE HOY</h3></header>
+          <header class="tarjeta__cab"><h3>Lectura de hoy</h3></header>
           <div class="tarjeta__cuerpo">
             <canvas id="suenoGauge"></canvas>
             <p class="texto-suave" style="font-size:.78rem" id="suenoConsejo">
@@ -520,7 +520,7 @@ async function sueno(root, ctx) {
           </div>
         </article>
         <article class="tarjeta">
-          <header class="tarjeta__cab"><h3><span class="led"></span> QUÉ HACER HOY</h3></header>
+          <header class="tarjeta__cab"><h3>Qué hacer hoy</h3></header>
           <div class="tarjeta__cuerpo">
             <ul class="lista lista--plana">
               <li>${icono("check", 14)} <span class="crece">Luz natural 10 min al despertar</span></li>
@@ -534,7 +534,7 @@ async function sueno(root, ctx) {
     </div>
 
     <article class="tarjeta mt-16">
-      <header class="tarjeta__cab"><h3><span class="led"></span> SUEÑO POR NOCHE</h3></header>
+      <header class="tarjeta__cab"><h3>Sueño por noche</h3></header>
       <div class="tarjeta__cuerpo"><canvas id="suenoGrafico"></canvas></div>
     </article>
   `;
@@ -590,7 +590,7 @@ async function temperatura(root, ctx) {
   root.innerHTML = `
     <div class="grid-2">
       <article class="tarjeta tarjeta--hud">
-        <header class="tarjeta__cab"><h3><span class="led"></span> AMBIENTE Y CALOR</h3><span class="etiqueta-mini">${esc(clima?.fuente || "SIN DATOS")}</span></header>
+        <header class="tarjeta__cab"><h3>Ambiente y calor</h3><span class="etiqueta-mini">${esc(clima?.fuente || "SIN DATOS")}</span></header>
         <div class="tarjeta__cuerpo">
           <div class="scan-resultados">
             <div class="scan-dato"><b>${temp != null ? `${Math.round(temp)}°` : "—"}</b><small>Aire</small></div>
@@ -607,7 +607,7 @@ async function temperatura(root, ctx) {
 
       <aside class="columna">
         <article class="tarjeta">
-          <header class="tarjeta__cab"><h3><span class="led"></span> TEMPERATURA CORPORAL</h3><span class="etiqueta-mini">MANUAL</span></header>
+          <header class="tarjeta__cab"><h3>Temperatura corporal</h3><span class="etiqueta-mini">MANUAL</span></header>
           <div class="tarjeta__cuerpo">
             <div class="campo"><label for="tempCorporal">Temperatura (°C)</label><input id="tempCorporal" type="number" min="34" max="42" step="0.1" placeholder="36.5"></div>
             <button class="btn btn--oro btn--bloque" id="tempGuardar">${icono("check", 15)} Guardar</button>
@@ -615,7 +615,7 @@ async function temperatura(root, ctx) {
           </div>
         </article>
         <article class="tarjeta">
-          <header class="tarjeta__cab"><h3><span class="led"></span> GOLPE DE CALOR</h3></header>
+          <header class="tarjeta__cab"><h3>Golpe de calor</h3></header>
           <div class="tarjeta__cuerpo">
             <p class="texto-suave" style="font-size:.78rem">Señales de alarma: piel caliente y seca, confusión, desmayo o pulso muy rápido. Ante esto, busca ayuda de inmediato y refresca el cuerpo.</p>
           </div>
