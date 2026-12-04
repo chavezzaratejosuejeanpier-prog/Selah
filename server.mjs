@@ -83,7 +83,7 @@ const RAIZ = path.dirname(fileURLToPath(import.meta.url));
 const ES_PRINCIPAL = path.resolve(process.argv[1] || "").toLowerCase() === fileURLToPath(import.meta.url).toLowerCase();
 // Importar server.mjs (p. ej. desde una prueba) no debe abrir ni tocar la base real: solo arranca como proceso principal.
 // SELAH_IMPORTABLE=1 lo habilita para el adaptador de Vercel (api/[...path].mjs).
-if (!ES_PRINCIPAL && process.env.SELAH_IMPORTABLE !== "1") {
+if (!ES_PRINCIPAL && process.env.SELAH_IMPORTABLE !== "1" && process.env.VERCEL !== "1") {
   throw new Error("server.mjs solo se ejecuta con «node server.mjs»; no se importa.");
 }
 const PUBLICO = path.join(RAIZ, "public");
@@ -92,11 +92,11 @@ const INICIO = Date.now();
 
 cargarEnv(RAIZ);
 const puerto = envNum("PORT", 4173);
-const host = env("HOST") || "127.0.0.1";
+const host = env("HOST") || (process.env.VERCEL === "1" ? "0.0.0.0" : "127.0.0.1");
 if (envBool("SELAH_DEV", false) && !["127.0.0.1", "localhost", "::1"].includes(host)) {
   throw new Error("SELAH_DEV solo puede escuchar en loopback.");
 }
-abrirDb(process.env.SELAH_DB_DIR || RAIZ);
+abrirDb(process.env.SELAH_DB_DIR || (process.env.VERCEL === "1" ? "/tmp" : RAIZ));
 
 // Memory Engine: comparte la misma base y el mismo aislamiento por usuario.
 const diagnosticoMemoria = crearDiagnosticoMemoria();
@@ -2993,7 +2993,7 @@ export default async function manejar(req, res) {
   }
 }
 
-if (ES_PRINCIPAL) {
+if (ES_PRINCIPAL || process.env.VERCEL === "1") {
 const servidor = http.createServer(manejar);
 servidor.requestTimeout = 120_000;
 servidor.headersTimeout = 20_000;
