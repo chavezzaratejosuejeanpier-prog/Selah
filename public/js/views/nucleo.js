@@ -73,7 +73,7 @@ async function conversacion(root, ctx) {
           </div>
         </article>
         <article class="tarjeta">
-          <header class="tarjeta__cab"><h3>Voz</h3><span class="etiqueta-mini">${esc(proveedor.toUpperCase())}</span></header>
+          <header class="tarjeta__cab"><h3>Voz</h3><span class="etiqueta-mini">${esc(proveedor)}</span></header>
           <div class="tarjeta__cuerpo">
             <p class="texto-suave" style="font-size:.76rem">Toca el micrófono y habla. SELAH transcribe, responde y puede leerte la respuesta.</p>
             <div class="fila mt-12">
@@ -163,7 +163,7 @@ async function conversacion(root, ctx) {
     esferaNucleo.setEstado(valor);
     const nodo = $("#hudEstadoNucleo", root);
     if (nodo) {
-      nodo.textContent = etiquetaEstadoSelah(valor).toUpperCase();
+      nodo.textContent = etiquetaEstadoSelah(valor);
       nodo.className = (valor === "error") ? "pendiente" : (valor === "idle" ? "" : "ok");
     }
   };

@@ -178,7 +178,7 @@ export function crearEsfera(canvas) {
       ctx.scale(1, 0.34 + i * 0.11);
       ctx.beginPath();
       ctx.arc(0, 0, R * (1.16 + i * 0.13), 0, Math.PI * 2);
-      ctx.strokeStyle = i === 0 ? tono(colA, 0.26 + energia * 0.12) : tono(colB, 0.13 + energia * 0.08);
+      ctx.strokeStyle = i === 0 ? tono(colA, 0.34 + energia * 0.12) : tono(colB, 0.16 + energia * 0.08);
       ctx.lineWidth = 1;
       ctx.setLineDash(i === 1 ? [3, 7] : i === 2 ? [1, 5] : []);
       ctx.stroke();
@@ -226,11 +226,12 @@ export function crearEsfera(canvas) {
     for (let i = 0; i < N; i++) {
       const p = nodos[i];
       const tam = (1 + p.pz) * 0.9 + 0.7;
-      const destello = paleta.apagado ? 0.6 : 0.55 + 0.45 * Math.sin(t * 2 + p.fase);
+      // Destello suave: menos parpadeo, puntos más nítidos (mismo número de trazos).
+      const destello = paleta.apagado ? 0.6 : 0.78 + 0.22 * Math.sin(t * 2 + p.fase);
       const alfa = Math.max(0.12, (p.pz + 1) / 2) * destello;
       ctx.beginPath();
       ctx.arc(p.px, p.py, tam, 0, Math.PI * 2);
-      ctx.fillStyle = p.pz > 0.35 ? tono(colA, alfa * 0.92) : tono(colB, alfa * 0.78);
+      ctx.fillStyle = p.pz > 0.35 ? tono(colA, Math.min(1, alfa * 1.15)) : tono(colB, alfa * 0.7);
       ctx.fill();
       if (p.pz > 0.55) {
         ctx.beginPath();

@@ -551,7 +551,7 @@ ruta("GET", "/api/health", async (ctx) => {
     instancia: process.env.SELAH_INSTANCIA || null,
     sse: { conexiones: conexionesSSE.size, suscripciones: busEventos.suscritos() }, // solo conteos, para medir fugas
     baseDatos: { motor: "SQLite nativo (node:sqlite)", archivo: "selah.db", bytes: tamanoDb },
-    ia: { claves: clavesIA(), proveedor: proveedorPreferido(), modelos: modelosSugeridos() },
+    ia: { claves: clavesIA(), proveedor: proveedorPreferido(), modelos: modelosSugeridos(), fijado: env("AI_PROVIDER").toLowerCase() || "auto" }, // fijado: AI_PROVIDER, sin claves
     voz: estadoVoz(),
     defensas: {
       sesiones: "cookie HttpOnly + SameSite=Lax",

@@ -45,6 +45,9 @@ async function ia(root, ctx) {
     registro = await api("/api/connectors/registry");
   } catch {}
 
+  // Con AI_PROVIDER fijado solo responde ese proveedor (si tiene clave) o el núcleo local: lib/providers.mjs.
+  const fijado = salud?.ia?.fijado && salud.ia.fijado !== "auto" ? salud.ia.fijado : null;
+  const activo = fijado ? (salud?.ia?.claves?.[fijado] ? fijado : "local") : salud?.ia?.proveedor || "local";
   const nombreProv = (p) => ({ local: "Núcleo local", gemini: "Gemini", anthropic: "Anthropic", openai: "OpenAI", github: "GitHub Models" })[p || "local"] || p;
   // Cuatro estados distintos: configurado no significa verificado.
   const regPorId = new Map((registro?.conectores || []).map((r) => [r.id === "github-models" ? "github" : r.id, r]));
@@ -73,11 +76,14 @@ async function ia(root, ctx) {
     </article>
     <div class="grid-2">
       <article class="tarjeta tarjeta--hud">
-        <header class="tarjeta__cab"><h3>Enrutamiento de IA</h3><span class="etiqueta-mini">${esc(nombreProv(salud?.ia?.proveedor))}</span></header>
+        <header class="tarjeta__cab"><h3>Quién responde</h3><span class="etiqueta-mini">${fijado ? "Fijado" : "Automático"}</span></header>
         <div class="tarjeta__cuerpo">
-          <p class="texto-suave" style="font-size:.8rem">En modo automático, SELAH usa la primera clave configurada en este orden: <b>Anthropic, OpenAI, Gemini, GitHub Models</b>. Si ese proveedor falla, prueba los demás configurados (OpenAI nunca se usa como respaldo) y, al final, su núcleo local de reglas. Si fijas un proveedor, solo usa ese.</p>
-          <div class="dato-linea mt-12"><span>Proveedor activo</span><b>${esc(nombreProv(salud?.ia?.proveedor))}</b></div>
-          <div class="dato-linea"><span>Modelo</span><b>${esc(salud?.ia?.modelos?.[salud?.ia?.proveedor] || "SELAH Core")}</b></div>
+          <p class="texto-suave" style="font-size:.82rem">${fijado
+            ? `Responde <b>${esc(nombreProv(fijado))}</b>. Si no contesta, responde el núcleo local de SELAH; nunca otro proveedor.`
+            : "Responde el primer proveedor con clave. Si falla, prueba los otros configurados (nunca OpenAI como respaldo) y al final el núcleo local."}</p>
+          <div class="dato-linea mt-12"><span>Proveedor activo</span><b>${esc(nombreProv(activo))}</b></div>
+          <div class="dato-linea"><span>Respaldo</span><b>${fijado ? "Solo núcleo local" : "Otros configurados y núcleo local"}</b></div>
+          <div class="dato-linea"><span>Modelo</span><b>${esc(salud?.ia?.modelos?.[activo] || "SELAH Core")}</b></div>
           <div class="dato-linea"><span>Voz</span><b>${voz?.configurado ? "ElevenLabs" : "Navegador"}</b></div>
           <div class="alerta alerta--oro mt-12"><span>${icono("candado", 15)}</span><div>Las claves se escriben en <b>.env</b>, no en esta pantalla. SELAH solo muestra si están configuradas; nunca las devuelve al navegador.</div></div>
         </div>
@@ -86,6 +92,9 @@ async function ia(root, ctx) {
       <article class="tarjeta">
         <header class="tarjeta__cab"><h3>Cómo conectar</h3><span class="etiqueta-mini">.env</span></header>
         <div class="tarjeta__cuerpo">
+          <p class="texto-suave" style="font-size:.82rem">Las claves van en el archivo <b>.env</b> de la carpeta de SELAH. Después, reinicia SELAH desde la bandeja.</p>
+          <details class="plegable">
+            <summary>Ver pasos y plantilla</summary>
           <div class="codigo">ANTHROPIC_API_KEY=
 OPENAI_API_KEY=
 GEMINI_API_KEY=
@@ -95,9 +104,10 @@ AI_PROVIDER=auto</div>
             <li>Abre la carpeta de SELAH y edita <b>.env</b>.</li>
             <li>Pega solo la clave del proveedor que tengas.</li>
             <li>Reinicia SELAH desde el icono de la bandeja (<b>Reiniciar SELAH</b>).</li>
-            <li>Vuelve aquí: el estado debe cambiar a <b>listo</b>.</li>
+            <li>Vuelve aquí: el proveedor debe aparecer como <b>Configurado</b>; pulsa <b>Probar</b> para verificarlo.</li>
           </ol>
           <button class="btn btn--fantasma btn--bloque mt-12" id="iaCopiarEnv">${icono("doc", 14)} Copiar plantilla</button>
+          </details>
         </div>
       </article>
     </div>

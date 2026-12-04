@@ -2350,3 +2350,85 @@ body::before, .mando-hero::after { display: none; }
 .dato-linea b { font-family: inherit; font-size: .8rem; font-weight: 600; color: var(--titulo); font-variant-numeric: tabular-nums; }
 .kpi b { font-family: inherit; font-size: 1.45rem; color: var(--titulo); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
 .canales, .canales span { text-transform: none; letter-spacing: .01em; font-family: inherit; font-size: .74rem; }
+
+/* ==========================================================
+   21. PRECISIÓN
+   ========================================================== */
+/* Panel: héroe equilibrado y tarjetas a la altura de su contenido. */
+.mando-hero { grid-template-columns: minmax(0, 1fr) clamp(200px, 22vw, 280px); gap: 24px; padding: 24px 32px; }
+.mando-hero h1 { margin-bottom: 6px; }
+.mando-esfera__lienzo { width: min(100%, 184px); }
+.mando-esfera__estado { margin-top: -6px; }
+.mando-brief { align-items: start; }
+.mando-vacio { padding: 6px 0 2px; }
+/* Ancho de lectura: la conversación es una columna centrada en pantallas grandes. */
+.mando-chat .chat-caja { max-width: 880px; margin-inline: auto; }
+.mando-chat .msg__burbuja { max-width: 72ch; }
+
+/* Fuentes del panel: color = estado real de cada fuente. */
+.canales span[data-fuente] { display: inline-flex; align-items: baseline; gap: 6px; }
+.canales span[data-fuente] .punto { box-shadow: none; align-self: center; }
+.canales small { color: var(--tenue); font-size: .7rem; }
+.canales [data-fuente="ok"] .punto { background: var(--ok); }
+.canales [data-fuente="vacio"] .punto { background: transparent; border: 1px solid var(--tenue); }
+.canales [data-fuente="error"] .punto { background: var(--alerta); }
+.canales [data-fuente="alerta"] .punto { background: var(--peligro); }
+.canales [data-fuente="alerta"] small { color: var(--peligro); }
+
+/* Móvil: saludo, acciones y tareas primero; la esfera queda como acento pequeño. */
+@media (max-width: 760px) {
+  .mando-hero { display: block; padding: 16px; }
+  .mando-esfera { position: absolute; top: 10px; right: 10px; min-height: 0; }
+  .mando-hero h1, .mando-hero__guia { padding-right: 70px; }
+  .mando-esfera__lienzo { width: 64px; }
+  .mando-esfera__anillos, .mando-esfera__estado small { display: none; }
+  .mando-esfera__estado b { font-size: .64rem; }
+  .mando-hero h1 { font-size: 1.5rem; }
+  .mando-hero__guia { margin: 0; }
+  .mando-hero__acciones { flex-wrap: nowrap; margin-top: 12px; }
+  .mando-hero__acciones { gap: 6px; }
+  .mando-hero__acciones .btn { padding-inline: 11px; font-size: .82rem; white-space: nowrap; }
+  .mando-hero__acciones .btn:not(.btn--oro):not(.btn--icono) .ico { display: none; }
+  .mando-hero__acciones .btn--icono { flex: 0 0 44px; justify-content: center; }
+  .mando-hero__acciones .btn--oro { flex: 1; justify-content: center; }
+}
+@media (pointer: coarse) {
+  .btn, .icono-btn, .btn-fantasma, .tabs button, .menu__item { min-height: 44px; }
+  .chip { min-height: 36px; }
+}
+
+/* Inmersivo: un solo bloque centrado; micrófono, campo y envío en una barra. */
+.asistente:not(.asistente--compacta) { gap: 10px; }
+.asistente:not(.asistente--compacta) .asistente__esfera { width: min(100%, 46vh, 380px); margin: -2vh 0 -7vh; }
+.asistente:not(.asistente--compacta) .asistente__historial { max-width: 640px; text-align: center; }
+.asistente__form { max-width: 640px; align-items: center; padding: 5px; border: 1px solid var(--borde-fuerte); border-radius: 16px; background: var(--tarjeta-solida); box-shadow: var(--sombra); }
+.asistente__form:focus-within { border-color: rgba(var(--cel-rgb), .55); }
+.asistente__form .entrada { border: 0; background: transparent; box-shadow: none; height: 42px; }
+.asistente__form .entrada:focus { outline: none; box-shadow: none; }
+.asistente__micro { width: 42px; height: 42px; padding: 0; border-radius: 12px; justify-content: center; flex: 0 0 auto; }
+.asistente__micro[aria-pressed="true"] { box-shadow: 0 0 0 3px rgba(var(--cel-rgb), .45); }
+.asistente__enviar { width: 42px; height: 42px; padding: 0; justify-content: center; border-radius: 12px; flex: 0 0 auto; }
+.asistente__controles { gap: 14px; }
+.asistente--compacta .asistente__form { box-shadow: none; }
+
+/* Barra lateral: legibilidad del menú. */
+.menu__titulo { font-family: inherit; font-size: .7rem; letter-spacing: .01em; text-transform: none; font-weight: 600; color: var(--tenue); opacity: 1; }
+.menu { gap: 12px; }
+.menu__item { font-size: .83rem; line-height: 1.35; color: var(--texto); padding-block: 4px; }
+.menu__titulo { padding-bottom: 3px; }
+.menu__item .ico { opacity: .7; }
+
+/* Tema claro: superficies, campos y código sin bloques grises pesados. */
+:root[data-tema="amanecer"] .codigo { background: var(--fondo-2); border-color: var(--borde); color: var(--titulo); }
+:root[data-tema="amanecer"] .buscador { background: var(--tarjeta-solida); border-color: var(--borde-fuerte); color: var(--suave); box-shadow: none; }
+:root[data-tema="amanecer"] .entrada, :root[data-tema="amanecer"] .campo input, :root[data-tema="amanecer"] .campo select, :root[data-tema="amanecer"] .campo textarea { background: var(--tarjeta-solida); border-color: var(--borde-fuerte); }
+:root[data-tema="amanecer"] .tarjeta, :root[data-tema="amanecer"] .mando-bloque, :root[data-tema="amanecer"] .mando-hero { box-shadow: 0 1px 2px rgba(20, 40, 60, .05); }
+:root[data-tema="amanecer"] .usuario-mini { background: var(--tarjeta-solida); border-color: var(--borde); }
+
+/* Conexiones: instrucciones largas plegadas. */
+.plegable { border-top: 1px solid var(--borde); margin-top: 12px; padding-top: 10px; }
+.plegable > summary { cursor: pointer; font-size: .82rem; font-weight: 600; color: var(--cel); list-style: none; }
+.plegable > summary::-webkit-details-marker { display: none; }
+.plegable > summary::before { content: "›"; display: inline-block; margin-right: 6px; transition: transform var(--vel-media) var(--curva-entrada); }
+.plegable[open] > summary::before { transform: rotate(90deg); }
+.plegable > :not(summary) { margin-top: 10px; }

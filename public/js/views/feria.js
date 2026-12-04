@@ -98,14 +98,14 @@ export async function feria(root, ctx) {
 
     <div class="grid-3 mt-16">
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3>${clima ? "DATO REAL · LLUVIA" : "LLUVIA · SIN DATO"}</h3></header>
+        <header class="tarjeta__cab"><h3>${clima ? "Lluvia · dato real" : "Lluvia · sin dato"}</h3></header>
         <div class="tarjeta__cuerpo">
           <p class="texto-suave" style="font-size:.78rem">${lluvia === null ? "Open-Meteo no devolvió datos; la demo no inventa cifras." : `${lluvia}% de probabilidad máxima para ${esc(estado.prefs.ciudad || "tu zona")}. ${lluvia >= 70 ? "Escenario ideal para el aviso de la demo." : "Puedes usar el escenario simulado si el clima está seco."}`}</p>
           <button class="btn btn--fantasma btn--bloque mt-8" data-ir="territorio/clima">Ver detalle del clima ›</button>
         </div>
       </article>
       <article class="tarjeta">
-        <header class="tarjeta__cab"><h3>${sismo ? "DATO REAL · SISMO" : "SISMO · SIN DATO"}</h3></header>
+        <header class="tarjeta__cab"><h3>${sismo ? "Sismo · dato real" : "Sismo · sin dato"}</h3></header>
         <div class="tarjeta__cuerpo">
           <p class="texto-suave" style="font-size:.78rem">${sismo ? `M${Number(sismo.magnitud).toFixed(1)} · ${esc(sismo.lugar)} · ${hace(sismo.hora)}` : "USGS no devolvió eventos ahora."}</p>
           <button class="btn btn--fantasma btn--bloque mt-8" data-ir="territorio/sismos">Abrir monitor sísmico ›</button>

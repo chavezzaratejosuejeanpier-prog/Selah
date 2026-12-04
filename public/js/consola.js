@@ -47,12 +47,12 @@ function crear() {
     <details class="asistente__historial"><summary>Historial</summary><div class="js-chat-log asistente__log"></div></details>
     <div class="asistente__rapidas">${RAPIDAS.map((r) => `<button class="chip" type="button" data-rapida="${esc(r)}">${esc(r)}</button>`).join("")}</div>
     <form class="asistente__form">
+      <button class="btn btn--oro asistente__micro" type="button" data-c="micro" aria-pressed="false" title="Micrófono">${icono("micro", 17)} <span class="sr-only">Micrófono</span></button>
       <input class="entrada" data-c-texto placeholder="Escribe o toca el micrófono…" autocomplete="off" aria-label="Mensaje para SELAH">
-      <button class="btn btn--oro" type="submit" aria-label="Enviar">${icono("send", 15)}</button>
+      <button class="btn asistente__enviar" type="submit" aria-label="Enviar">${icono("send", 15)}</button>
     </form>
     <div class="asistente__controles">
-      <button class="btn btn--oro" type="button" data-c="micro" aria-pressed="false">${icono("micro", 15)} <span>Micrófono</span></button>
-      <button class="btn" type="button" data-c="interrumpir">${icono("close", 15)} Interrumpir</button>
+      <button class="btn btn--fantasma btn--chico" type="button" data-c="interrumpir">${icono("close", 13)} Interrumpir</button>
       <label class="asistente__continua"><input type="checkbox" data-c="continua"> Conversación continua</label>
     </div>`;
   document.body.append(nodo);

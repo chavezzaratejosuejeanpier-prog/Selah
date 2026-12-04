@@ -77,10 +77,7 @@ export async function panel(root, ctx) {
               <div class="feed__item"><span class="feed__punto oro"></span><div class="feed__txt"><div class="feed__meta"><span>Cargando señales…</span><small>ahora</small></div><p>Consultando clima, sismos y avisos.</p></div></div>
             </div>
             <div class="canales" id="panelCanales">
-              <span><i class="punto"></i> Clima</span>
-              <span><i class="punto"></i> Sismos</span>
-              <span><i class="punto"></i> Tsunami</span>
-              <span><i class="punto"></i> Mapas</span>
+              <span data-fuente="vacio"><i class="punto"></i> Comprobando fuentes…</span>
             </div>
             <div class="mando-enlace-pie">
               <button class="enlace" data-ir="administracion/notificaciones">Ver todo ›</button>
@@ -352,9 +349,12 @@ export async function panel(root, ctx) {
     if (resumen) resumen.textContent = tareasActuales.length ? `${completadas} de ${tareasActuales.length} completadas` : "Avance del día";
     const guia = $("#panelGuia", root);
     const pendientes = tareasActuales.length - completadas;
-    if (guia) guia.textContent = !tareasActuales.length ? "Aún no tienes prioridades para hoy. Anota la primera abajo."
-      : pendientes ? `Te ${pendientes === 1 ? "queda 1 prioridad" : `quedan ${pendientes} prioridades`} de ${tareasActuales.length} para hoy.`
-      : `Completaste las ${tareasActuales.length} prioridades de hoy.`;
+    const total = tareasActuales.length;
+    const plural = (n) => (n === 1 ? "1 prioridad" : `${n} prioridades`);
+    if (guia) guia.textContent = !total ? "Aún no tienes prioridades para hoy. Anota la primera abajo."
+      : !completadas ? `Hoy tienes ${plural(total)}. Empieza por la primera.`
+      : pendientes ? `Llevas ${completadas} de ${total}; ${pendientes === 1 ? "te queda una" : `te quedan ${pendientes}`}.`
+      : total === 1 ? "Completaste tu prioridad de hoy." : `Completaste tus ${total} prioridades de hoy.`;
 
     lista.querySelectorAll("[data-tarea]").forEach((casilla) => {
       casilla.addEventListener("change", async () => {
@@ -503,14 +503,18 @@ export async function panel(root, ctx) {
 
   const canales = $("#panelCanales", root);
   if (canales) {
+    // Estado real de cada fuente: sin conexión (la petición falló), sin datos (respondió vacía) o aviso emitido.
+    const lista = sismos?.sismos;
+    const tsunami = !sismos ? ["error", "sin conexión"] : !lista?.length ? ["vacio", "sin datos"]
+      : lista.some((x) => x.tsunami) ? ["alerta", "aviso emitido"] : ["ok", "sin avisos"];
     const estados = [
-      ["Clima", Boolean(clima)],
-      ["Sismos", Boolean(sismos)],
-      ["Tsunami", null],
-      ["Mapas", true]
+      ["Clima", clima ? ["ok", "en línea"] : ["error", "sin conexión"]],
+      ["Sismos", !sismos ? ["error", "sin conexión"] : lista?.length ? ["ok", "en línea"] : ["vacio", "sin datos"]],
+      ["Tsunami", tsunami],
+      ["Mapas", ["ok", "en línea"]]
     ];
-    canales.innerHTML = estados.map(([nombreCanal, activo]) =>
-      `<span><i class="punto ${activo ? "" : "punto--rojo"}"></i> ${nombreCanal}</span>`).join("");
+    canales.innerHTML = estados.map(([nombreCanal, [tono, texto]]) =>
+      `<span data-fuente="${tono}" title="${esc(`${nombreCanal}: ${texto}`)}"><i class="punto"></i> ${nombreCanal} <small>${esc(texto)}</small></span>`).join("");
   }
 
   // Próximos eventos (agenda real)

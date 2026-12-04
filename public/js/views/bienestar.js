@@ -26,7 +26,7 @@ export async function bienestar(root, ctx) {
 // 1. ESCANEO 3D / RA
 // ==========================================================
 async function escaner(root, ctx) {
-  ctx.acciones(`<span class="chip chip--alerta">${icono("alerta", 12)} ESTIMACIÓN, NO DIAGNÓSTICO</span> ${badgeFuente("pulso")}`);
+  ctx.acciones(`<span class="chip chip--alerta">${icono("alerta", 12)} Estimación, no diagnóstico</span> ${badgeFuente("pulso")}`);
   root.innerHTML = `
     <div class="grid-2">
       <article class="tarjeta tarjeta--hud">
@@ -590,7 +590,7 @@ async function temperatura(root, ctx) {
   root.innerHTML = `
     <div class="grid-2">
       <article class="tarjeta tarjeta--hud">
-        <header class="tarjeta__cab"><h3>Ambiente y calor</h3><span class="etiqueta-mini">${esc(clima?.fuente || "SIN DATOS")}</span></header>
+        <header class="tarjeta__cab"><h3>Ambiente y calor</h3><span class="etiqueta-mini">${esc(clima?.fuente || "Sin datos")}</span></header>
         <div class="tarjeta__cuerpo">
           <div class="scan-resultados">
             <div class="scan-dato"><b>${temp != null ? `${Math.round(temp)}°` : "—"}</b><small>Aire</small></div>
